@@ -1,0 +1,11 @@
+{
+    "name": "Kolaborasi",
+    "alias": "kolaborasi",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Kolaborasi\\Providers\\KolaborasiServiceProvider"
+    ],
+    "files": []
+}

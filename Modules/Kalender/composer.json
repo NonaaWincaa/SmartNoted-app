@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/kalender",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Kalender\\": "app/",
+            "Modules\\Kalender\\Database\\Factories\\": "database/factories/",
+            "Modules\\Kalender\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Kalender\\Tests\\": "tests/"
+        }
+    }
+}

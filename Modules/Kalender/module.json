@@ -1,0 +1,11 @@
+{
+    "name": "Kalender",
+    "alias": "kalender",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Kalender\\Providers\\KalenderServiceProvider"
+    ],
+    "files": []
+}
