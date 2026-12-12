@@ -3,18 +3,24 @@
 namespace Modules\Kolaborasi\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Modules\Kolaborasi\Models\KolaborasiMessage;
 use Modules\Kolaborasi\Models\KolaborasiRoom;
+use Modules\Kolaborasi\Models\KolaborasiRoomMember;
 
 class KolaborasiController extends Controller
 {
     public function index(): JsonResponse
     {
-        $rooms = KolaborasiRoom::where('is_active', true)->latest()->get();
-        $messages = KolaborasiMessage::latest()->take(20)->get()->reverse()->values();
+        $rooms = KolaborasiRoom::with(['user:id,name,email', 'members.user:id,name,email'])
+            ->where('is_active', true)
+            ->latest()
+            ->get();
+
+        $messages = KolaborasiMessage::latest()->take(50)->get()->reverse()->values();
 
         return response()->json([
             'status' => 'success',
@@ -40,9 +46,17 @@ class KolaborasiController extends Controller
             'is_active' => true,
         ]);
 
+        KolaborasiRoomMember::create([
+            'room_id' => $room->id,
+            'user_id' => $request->user()->id,
+            'role' => 'admin',
+        ]);
+
+        $room->load(['user:id,name,email', 'members.user:id,name,email']);
+
         return response()->json([
             'status' => 'success',
-            'message' => 'Ruang rapat berhasil dibuat.',
+            'message' => 'Grup diskusi berhasil dibuat.',
             'data' => $room,
         ], 201);
     }
@@ -60,13 +74,79 @@ class KolaborasiController extends Controller
         if (! $room) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Kode rapat tidak ditemukan atau sudah berakhir.',
+                'message' => 'Kode rapat/grup tidak ditemukan atau sudah berakhir.',
             ], 404);
         }
+
+        KolaborasiRoomMember::firstOrCreate(
+            ['room_id' => $room->id, 'user_id' => $request->user()->id],
+            ['role' => 'member']
+        );
+
+        $room->load(['user:id,name,email', 'members.user:id,name,email']);
 
         return response()->json([
             'status' => 'success',
             'data' => $room,
+        ]);
+    }
+
+    public function addMember(Request $request, int $id): JsonResponse
+    {
+        $room = KolaborasiRoom::findOrFail($id);
+
+        if ($room->user_id !== $request->user()->id && $request->user()->role !== 'admin') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Hanya pengelola grup yang dapat menambahkan member.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'email' => 'required|email|exists:users,email',
+        ]);
+
+        $targetUser = User::where('email', $validated['email'])->first();
+
+        $member = KolaborasiRoomMember::firstOrCreate(
+            ['room_id' => $room->id, 'user_id' => $targetUser->id],
+            ['role' => 'member']
+        );
+
+        $member->load('user:id,name,email');
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Member berhasil ditambahkan ke grup.',
+            'data' => $member,
+        ], 201);
+    }
+
+    public function removeMember(Request $request, int $id, int $userId): JsonResponse
+    {
+        $room = KolaborasiRoom::findOrFail($id);
+
+        if ($room->user_id !== $request->user()->id && $request->user()->role !== 'admin') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Hanya pengelola grup yang dapat menghapus member.',
+            ], 403);
+        }
+
+        if ($room->user_id === $userId) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Pengelola utama grup tidak dapat dihapus.',
+            ], 400);
+        }
+
+        KolaborasiRoomMember::where('room_id', $room->id)
+            ->where('user_id', $userId)
+            ->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Member berhasil dihapus dari grup.',
         ]);
     }
 

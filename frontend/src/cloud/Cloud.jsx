@@ -39,6 +39,7 @@ const Cloud = () => {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setFiles([res.data.data, ...files]);
+      alert("File berhasil diunggah!");
     } catch (err) {
       setErrorMsg(err.response?.data?.message || "Gagal mengunggah file. Pastikan Anda sudah login.");
     } finally {

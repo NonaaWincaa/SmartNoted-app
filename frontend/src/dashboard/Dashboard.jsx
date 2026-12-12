@@ -6,6 +6,7 @@ import api from "../services/api";
 const Dashboard = () => {
   const [showNotif, setShowNotif] = useState(false);
   const [showTranslate, setShowTranslate] = useState(false);
+  const [lang, setLang] = useState(() => localStorage.getItem("lang") || (navigator.language?.startsWith("en") ? "en" : "id"));
   const [userName, setUserName] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("user"))?.name || "John Doe";
@@ -13,6 +14,11 @@ const Dashboard = () => {
       return "John Doe";
     }
   });
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    localStorage.setItem("lang", lang);
+  }, [lang]);
 
   useEffect(() => {
     api.get("/dashboard-summary")
@@ -24,12 +30,14 @@ const Dashboard = () => {
       .catch(() => {});
   }, []);
 
+  const isEn = lang === "en";
+
   return (
     <div className="dashboard-container">
       <div className="welcome-section">
         <div className="welcome-text">
-          <h2>Halo, {userName}!</h2>
-          <p>Ayo lanjutkan belajarmu hari ini.</p>
+          <h2>{isEn ? `Hello, ${userName}!` : `Halo, ${userName}!`}</h2>
+          <p>{isEn ? "Let's continue your learning today." : "Ayo lanjutkan belajarmu hari ini."}</p>
         </div>
 
         <div className="header-actions">
@@ -39,11 +47,11 @@ const Dashboard = () => {
             </div>
             {showTranslate && (
               <div className="translate-dropdown show">
-                <div className="translate-header">Pilih Bahasa</div>
-                {["en", "id", "zh", "es", "ar"].map(lang => (
-                  <div key={lang} className="lang-item" onClick={() => alert(`Bahasa diubah ke: ${lang}`)}>
-                    <img src={`https://flagcdn.com/w20/${lang === "en" ? "gb" : lang === "zh" ? "cn" : lang === "ar" ? "sa" : lang}.png`} alt={lang} />
-                    <span>{lang === "en" ? "Inggris" : lang === "id" ? "Indonesia" : lang === "zh" ? "Mandarin" : lang === "es" ? "Spanyol" : "Arab"}</span>
+                <div className="translate-header">{isEn ? "Select Language" : "Pilih Bahasa"}</div>
+                {["en", "id"].map(code => (
+                  <div key={code} className="lang-item" onClick={() => { setLang(code); setShowTranslate(false); }}>
+                    <img src={`https://flagcdn.com/w20/${code === "en" ? "gb" : "id"}.png`} alt={code} />
+                    <span>{code === "en" ? "English" : "Indonesia"} {lang === code ? "✓" : ""}</span>
                   </div>
                 ))}
               </div>
@@ -113,11 +121,6 @@ const Dashboard = () => {
           <i className="ri-group-line"></i>
           <h4>Kolaborasi</h4>
           <p>Belajar bareng teman di ruang diskusi.</p>
-        </Link>
-        <Link to="/scan-handwriting" className="feature-box">
-          <i className="ri-camera-lens-line"></i>
-          <h4>Scan Tulis Tangan</h4>
-          <p>Ubah tulisan tangan menjadi catatan digital.</p>
         </Link>
       </div>
     </div>

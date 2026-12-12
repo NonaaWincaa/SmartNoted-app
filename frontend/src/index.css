@@ -58,3 +58,20 @@ footer {
   padding: 0.9rem 5% !important;
   font-size: 0.85rem !important;
 }
+
+/* Widen Calendar right pane form container */
+.calendar-right-pane {
+  min-width: 360px !important;
+  flex: 1 !important;
+}
+
+/* Sticky footer at bottom of viewport */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  flex: 1;
+}

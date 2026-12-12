@@ -30,4 +30,9 @@ class KolaborasiRoom extends Model
     {
         return $this->hasMany(KolaborasiMessage::class, 'room_id');
     }
+
+    public function members(): HasMany
+    {
+        return $this->hasMany(KolaborasiRoomMember::class, 'room_id');
+    }
 }

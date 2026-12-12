@@ -59,9 +59,11 @@ const Calendar = () => {
         const res = await api.put(`/kalender/${editingTask.id}`, taskData);
         setAllTasks(allTasks.map(t => t.id === editingTask.id ? res.data.data : t));
         setEditingTask(null);
+        alert("Jadwal berhasil diperbarui!");
       } else {
         const res = await api.post("/kalender", taskData);
         setAllTasks([res.data.data, ...allTasks]);
+        alert("Jadwal berhasil ditambahkan!");
       }
       e.target.reset();
     } catch (err) {
@@ -135,9 +137,9 @@ const Calendar = () => {
                       <div className="form-group" style={{ flex: 1 }}>
                           <label>Prioritas</label>
                           <select name="priority" style={{ width: "100%", padding: "0.75rem", borderRadius: "0.75rem", border: "1.5px solid #e2e8f0" }}>
-                              <option value="Tinggi">Tinggi</option>
-                              <option value="Sedang">Sedang</option>
-                              <option value="Rendah">Rendah</option>
+                              <option value="high">Tinggi</option>
+                              <option value="medium">Sedang</option>
+                              <option value="low">Rendah</option>
                           </select>
                       </div>
                   </div>
