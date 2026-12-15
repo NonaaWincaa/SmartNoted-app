@@ -1,6 +1,5 @@
-﻿import React, { useState } from "react";
-import Sidebar from "../components/Sidebar";
-import "../styles/main.css";
+﻿import { useState } from "react";
+import "../styles/maindashboar.css";
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState("edit");

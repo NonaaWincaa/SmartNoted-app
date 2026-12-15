@@ -1,0 +1,89 @@
+:root {
+  --sn-paper: #ffffff;
+  --sn-bg: #eef4ff;
+  --sn-ink: #0f2557;
+  --sn-muted: #4b5d82;
+  --sn-line: #9bb8f5;
+  --sn-blue: #1d4ed8;
+  --sn-blue-dark: #1e3a8a;
+  --sn-blue-tint: #e8eefc;
+  --sn-danger: #c92a2a;
+  --sn-danger-tint: #fff5f5;
+  --sn-ok: #16a34a;
+
+  --sn-font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --sn-font-display: "Schibsted Grotesk", "Public Sans", system-ui, sans-serif;
+
+  /* Kompatibilitas variabel tema lama */
+  --primary-bg: var(--sn-bg);
+  --secondary-ui: var(--sn-blue-dark);
+  --accent-color: var(--sn-blue);
+  --accent-hover: var(--sn-blue-dark);
+  --text-main: var(--sn-ink);
+  --text-muted: var(--sn-muted);
+  --white: var(--sn-paper);
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+body {
+  font-family: var(--sn-font-sans);
+  color: var(--sn-ink);
+  background-color: var(--sn-paper);
+}
+
+h1, h2, h3, h4, .title {
+  font-family: var(--sn-font-display);
+  color: var(--sn-ink);
+}
+
+/* Kompatibilitas layout & tombol lintas halaman */
+.app-wrapper {
+  background-color: var(--primary-bg);
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.btn-primary,
+.btn-secondary {
+  padding: 0.75rem 1.8rem;
+  border-radius: 50px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: none;
+}
+
+.btn-primary {
+  background-color: var(--accent-color);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-secondary {
+  border: 2px solid var(--sn-line);
+  color: var(--text-main);
+  background: transparent;
+}
+
+.btn-secondary:hover {
+  background: var(--sn-bg);
+  border-color: var(--accent-color);
+  transform: translateY(-3px);
+}
