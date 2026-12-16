@@ -9,10 +9,6 @@ use App\Services\AdminMetrics;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Modules\Cloud\Models\CloudFile;
-use Modules\Kalender\Models\KalenderTask;
-use Modules\Kolaborasi\Models\KolaborasiMessage;
-use Modules\Kolaborasi\Models\KolaborasiRoom;
 
 /**
  * Controller khusus Admin untuk memantau statistik, mengelola pengguna, dan moderasi modul.
@@ -31,24 +27,6 @@ class AdminController extends Controller
         return response()->json([
             'status' => 'success',
             'data' => $this->metrics->getOverview(),
-        ]);
-    }
-
-    /**
-     * Mengambil statistik keseluruhan aplikasi (endpoint lama, dipertahankan hingga migrasi UI selesai).
-     */
-    public function stats(): JsonResponse
-    {
-        return response()->json([
-            'status' => 'success',
-            'data' => [
-                'total_users' => User::count(),
-                'total_admins' => User::where('role', 'admin')->count(),
-                'total_tasks' => KalenderTask::count(),
-                'total_files' => CloudFile::count(),
-                'total_rooms' => KolaborasiRoom::count(),
-                'total_messages' => KolaborasiMessage::count(),
-            ],
         ]);
     }
 
@@ -208,20 +186,5 @@ class AdminController extends Controller
                 'message' => 'Pengguna berhasil dihapus.',
             ]);
         });
-    }
-
-    /**
-     * Mengambil seluruh data lintas user dari modul Kalender, Cloud, dan Kolaborasi (endpoint lama).
-     */
-    public function modulesData(): JsonResponse
-    {
-        return response()->json([
-            'status' => 'success',
-            'data' => [
-                'kalender' => KalenderTask::with('user:id,name,email')->latest()->get(),
-                'cloud' => CloudFile::with('user:id,name,email')->latest()->get(),
-                'kolaborasi' => KolaborasiRoom::with('user:id,name,email')->latest()->get(),
-            ],
-        ]);
     }
 }
