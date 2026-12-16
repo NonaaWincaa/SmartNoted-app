@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect } from "react";
 import "../styles/mainkolaborasi.css";
 import api from "../services/api";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 const Collaboration = () => {
   const [meetingCode, setMeetingCode] = useState("");
@@ -10,6 +11,8 @@ const Collaboration = () => {
   const [newMessage, setNewMessage] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [sending, setSending] = useState(false);
+  const [memberToRemove, setMemberToRemove] = useState(null);
+  const [removingMember, setRemovingMember] = useState(false);
 
   let currentUser = null;
   try {
@@ -46,9 +49,8 @@ const Collaboration = () => {
       const newRoom = res.data.data;
       setRooms([newRoom, ...rooms]);
       setSelectedRoomId(newRoom.id);
-      alert("Grup diskusi berhasil dibuat! Kode: " + newRoom.meeting_code);
     } catch (err) {
-      alert(err.response?.data?.message || "Gagal membuat grup. Pastikan Anda sudah login.");
+      console.error("Gagal membuat grup:", err);
     }
   };
 
@@ -66,9 +68,8 @@ const Collaboration = () => {
       }
       setSelectedRoomId(joined.id);
       setMeetingCode("");
-      alert(`Berhasil bergabung ke grup: ${joined.title} (${joined.meeting_code})`);
     } catch (err) {
-      alert(err.response?.data?.message || "Kode grup/rapat tidak ditemukan.");
+      console.error("Gagal bergabung ke grup:", err);
     }
   };
 
@@ -79,20 +80,22 @@ const Collaboration = () => {
       await api.post(`/kolaborasi/rooms/${selectedRoom.id}/members`, { email: inviteEmail.trim() });
       setInviteEmail("");
       fetchKolaborasi();
-      alert("Member berhasil ditambahkan ke grup!");
     } catch (err) {
-      alert(err.response?.data?.message || "Gagal menambahkan member. Pastikan email terdaftar.");
+      console.error("Gagal menambahkan member:", err);
     }
   };
 
-  const handleRemoveMember = async (userId) => {
-    if (!selectedRoom || !window.confirm("Hapus member ini dari grup?")) return;
+  const handleRemoveMember = async () => {
+    if (!selectedRoom || !memberToRemove) return;
+    setRemovingMember(true);
     try {
-      await api.delete(`/kolaborasi/rooms/${selectedRoom.id}/members/${userId}`);
+      await api.delete(`/kolaborasi/rooms/${selectedRoom.id}/members/${memberToRemove}`);
+      setMemberToRemove(null);
       fetchKolaborasi();
-      alert("Member berhasil dihapus.");
     } catch (err) {
-      alert(err.response?.data?.message || "Gagal menghapus member.");
+      console.error("Gagal menghapus member:", err);
+    } finally {
+      setRemovingMember(false);
     }
   };
 
@@ -107,9 +110,8 @@ const Collaboration = () => {
       });
       setMessages([...messages, res.data.data]);
       setNewMessage("");
-      alert("Pesan berhasil dikirim!");
     } catch (err) {
-      alert(err.response?.data?.message || "Gagal mengirim pesan.");
+      console.error("Gagal mengirim pesan:", err);
     } finally {
       setSending(false);
     }
@@ -212,7 +214,7 @@ const Collaboration = () => {
                       </span>
                       {isRoomAdmin && m.role !== "admin" && (
                         <button
-                          onClick={() => handleRemoveMember(m.user_id)}
+                          onClick={() => setMemberToRemove(m.user_id)}
                           style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontWeight: "bold", padding: 0, marginLeft: "2px" }}
                           title="Hapus Member"
                         >
@@ -262,6 +264,15 @@ const Collaboration = () => {
                 </form>
             </div>
         </div>
+
+        <ConfirmDialog
+          open={memberToRemove !== null}
+          title="Hapus Anggota"
+          message="Apakah Anda yakin ingin menghapus anggota ini dari grup?"
+          loading={removingMember}
+          onCancel={() => setMemberToRemove(null)}
+          onConfirm={handleRemoveMember}
+        />
     </div>
   );
 };

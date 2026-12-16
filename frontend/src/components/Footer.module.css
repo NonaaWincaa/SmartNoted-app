@@ -1,0 +1,125 @@
+/* Footer bersama Smart Noted (varian publik & aplikasi) */
+/* Override aturan footer ringkas global di index.css dengan spesifisitas lebih tinggi */
+footer.footer {
+  background: var(--sn-navy, #14246b);
+  color: var(--sn-blue-ice, #eff4ff);
+  padding: 64px 0 32px !important;
+  font-size: 0.9375rem !important;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.footerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+  gap: 40px;
+}
+
+.footerBrandCol {
+  max-width: 300px;
+}
+
+.footerBrand {
+  margin-bottom: 14px;
+  border-radius: 8px;
+}
+
+.footerDesc {
+  color: var(--sn-blue-pale, #dce8ff);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.footerHeading {
+  margin-bottom: 14px;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.footerList {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.footerLink {
+  color: var(--sn-blue-pale, #dce8ff);
+  text-decoration: none;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+}
+
+.footerLink:hover {
+  color: #fbbf24;
+}
+
+.footerLinkBtn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.footerBrand:focus-visible,
+.footerLink:focus-visible {
+  outline: 3px solid var(--sn-amber, #f59e0b);
+  outline-offset: 3px;
+}
+
+.footerNote {
+  color: var(--sn-blue-pale, #dce8ff);
+}
+
+.footerBottom {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--sn-blue-pale, #dce8ff);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 960px) {
+  .footerGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+
+@media (max-width: 560px) {
+  .container {
+    padding: 0 20px;
+  }
+
+  footer.footer {
+    padding: 48px 0 28px !important;
+  }
+
+  .footerGrid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footerBottom {
+    margin-top: 32px;
+  }
+}
+
+@media (max-width: 360px) {
+  .container {
+    padding: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footerLink {
+    transition: none;
+  }
+}

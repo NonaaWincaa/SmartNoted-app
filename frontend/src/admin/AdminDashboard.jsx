@@ -177,7 +177,28 @@ function AdminDashboard() {
     <div className={styles.page}>
       <div className={styles.container}>
         <header className={styles.header}>
-          <div>
+          <svg
+            className={styles.headerDecor}
+            viewBox="0 0 240 120"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="196" cy="24" r="46" fill="#dce8ff" fillOpacity="0.6" />
+            <circle cx="142" cy="96" r="24" fill="#fde7b8" fillOpacity="0.65" />
+            <rect
+              x="168"
+              y="62"
+              width="38"
+              height="38"
+              rx="10"
+              transform="rotate(-12 168 62)"
+              fill="#e3f5ed"
+              stroke="#bfd0ff"
+              strokeWidth="1.5"
+            />
+          </svg>
+
+          <div className={styles.headerContent}>
             <span className={styles.eyebrow}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -186,7 +207,7 @@ function AdminDashboard() {
             </span>
             <h1 className={styles.title}>Panel Admin</h1>
             <p className={styles.subtitle}>
-              Pantau penggunaan, tindak lanjuti masalah, dan kelola pengguna.
+              Pantau statistik penggunaan utama, tindak lanjut masalah, dan kelola pengguna.
             </p>
           </div>
 

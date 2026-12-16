@@ -1,19 +1,23 @@
-﻿import React, { useState } from "react";
-import "../styles/mainregister.css";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import { getErrorMessage, getFieldErrors } from "../services/errors";
+import { AuthFormSection, Field, PasswordInput, FormAlert, SubmitButton } from "./AuthShell";
+import styles from "./Auth.module.css";
 
-const Register = () => {
+const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setFieldErrors({});
     setLoading(true);
     try {
       const res = await api.post("/register", {
@@ -26,74 +30,75 @@ const Register = () => {
       localStorage.setItem("user", JSON.stringify(res.data.user));
       navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.message || "Registrasi gagal. Periksa kembali data Anda.");
+      const perField = getFieldErrors(err);
+      if (Object.keys(perField).length > 0) {
+        setFieldErrors(perField);
+      } else {
+        setError(getErrorMessage(err, "Pendaftaran gagal. Periksa kembali datamu."));
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="auth-screen">
-      <div className="auth-card">
-          <div className="auth-header">
-              <Link to="/" className="auth-logo">
-                  <i className="ri-book-open-fill"></i> Smart Noted
-              </Link>
-              <h2>Buat Akun</h2>
-              <p>Daftar untuk mulai mencatat dengan cerdas</p>
-          </div>
+    <AuthFormSection
+      title="Buat akun baru"
+      subtitle="Mulai dengan nama, email, dan password."
+      switchText="Sudah punya akun?"
+      switchLabel="Masuk"
+      onSwitchMode={onSwitchMode || (() => navigate("/?auth=login"))}
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit}>
+        <FormAlert message={error} />
 
-          {error && (
-            <div style={{ background: "#fee2e2", color: "#b91c1c", padding: "0.75rem", borderRadius: "0.5rem", marginBottom: "1rem", fontSize: "0.85rem" }}>
-              {error}
-            </div>
-          )}
+        <Field id="fullname" label="Nama lengkap" error={fieldErrors.name}>
+          <input
+            ref={firstInputRef}
+            id="fullname"
+            type="text"
+            className={`${styles.input} ${fieldErrors.name ? styles.inputError : ""}`}
+            placeholder="Nama lengkap"
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        </Field>
 
-          <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                  <label htmlFor="fullname">Nama Lengkap</label>
-                  <div className="input-wrapper">
-                      <i className="ri-user-3-line"></i>
-                      <input type="text" id="fullname" placeholder="Nama lengkap Anda" value={name} onChange={(e) => setName(e.target.value)} required />
-                  </div>
-              </div>
+        <Field id="email" label="Email" error={fieldErrors.email}>
+          <input
+            id="email"
+            type="email"
+            className={`${styles.input} ${fieldErrors.email ? styles.inputError : ""}`}
+            placeholder="nama@email.com"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </Field>
 
-              <div className="form-group">
-                  <label htmlFor="email">Email</label>
-                  <div className="input-wrapper">
-                      <i className="ri-mail-line"></i>
-                      <input type="email" id="email" placeholder="nama@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                  </div>
-              </div>
+        <Field
+          id="password"
+          label="Password"
+          error={fieldErrors.password}
+          hint="Minimal 8 karakter."
+        >
+          <PasswordInput
+            id="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Buat password"
+            autoComplete="new-password"
+            error={fieldErrors.password}
+          />
+        </Field>
 
-              <div className="form-group">
-                  <label htmlFor="password">Password</label>
-                  <div className="input-wrapper">
-                      <i className="ri-lock-line"></i>
-                      <input type="password" id="password" placeholder="Minimal 8 karakter" value={password} onChange={(e) => setPassword(e.target.value)} required />
-                  </div>
-              </div>
-
-              <button type="submit" className="btn-submit" disabled={loading}>
-                {loading ? "Memproses..." : "Daftar Akun"}
-              </button>
-          </form>
-
-          <div className="divider">
-              <span>atau</span>
-          </div>
-
-          <div className="social-login">
-              <button className="btn-social">
-                  <i className="ri-google-fill"></i> Google
-              </button>
-          </div>
-
-          <p className="auth-footer">
-              Sudah punya akun? <Link to="/login">Masuk</Link>
-          </p>
-      </div>
-    </div>
+        <SubmitButton loading={loading}>Buat akun</SubmitButton>
+      </form>
+    </AuthFormSection>
   );
 };
 

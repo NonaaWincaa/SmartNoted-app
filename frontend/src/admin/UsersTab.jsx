@@ -8,7 +8,6 @@ import styles from "./AdminDashboard.module.css";
 import {
   adminApi,
   extractErrorMessage,
-  formatNumberId,
   formatRelativeTime,
   formatStorageBytes,
   getInitials,
@@ -287,10 +286,7 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
                       <td data-label="Pemakaian Cloud">
                         <div className={styles.storageCell}>
                           <div className={styles.storageTextRow}>
-                            <span>
-                              {formatStorageBytes(user.cloud_used_bytes)} (
-                              {formatNumberId(user.cloud_used_percent, 1)}%)
-                            </span>
+                            <span>{formatStorageBytes(user.cloud_used_bytes)}</span>
                             {nearFull && (
                               <span className={`${styles.pill} ${styles.pillWarning}`}>
                                 Hampir penuh

@@ -11,6 +11,40 @@
   --sn-danger-tint: #fff5f5;
   --sn-ok: #16a34a;
 
+  /* Design tokens dari aset SVG Smart Noted */
+  --sn-navy: #14246b;
+  --sn-navy-deep: #0b1b4d;
+  --sn-blue-mid: #2563eb;
+  --sn-blue-soft: #f4f8ff;
+  --sn-blue-ice: #eff4ff;
+  --sn-blue-pale: #dce8ff;
+  --sn-blue-border: #bfd0ff;
+  --sn-amber: #f59e0b;
+  --sn-amber-hover: #fbbf24;
+  --sn-amber-dark: #d98206;
+  --sn-amber-tint: #fde7b8;
+  --sn-amber-soft: #fde68a;
+  --sn-amber-ink: #92400e;
+  --sn-cream: #f4eadb;
+  --sn-cream-line: #e8d9c0;
+  --sn-tosca: #2f9e6b;
+  --sn-tosca-dark: #1f7a52;
+  --sn-tosca-soft: #e3f5ed;
+  --sn-purple: #6d28d9;
+  --sn-purple-soft: #ede9fe;
+
+  /* Radius, bayangan, fokus, dan container bersama */
+  --sn-container-max: 1120px;
+  --sn-profile-max: 720px;
+  --sn-radius-card: 20px;
+  --sn-radius-control: 12px;
+  --sn-radius-pill: 999px;
+  --sn-shadow-card: 0 12px 32px -12px rgba(20, 36, 107, 0.08), 0 2px 8px -2px rgba(20, 36, 107, 0.04);
+  --sn-shadow-card-hover: 0 18px 36px -12px rgba(20, 36, 107, 0.14), 0 4px 12px -4px rgba(20, 36, 107, 0.06);
+  --sn-shadow-amber: 0 6px 16px -6px rgba(245, 158, 11, 0.55);
+  --sn-shadow-amber-hover: 0 10px 22px -8px rgba(245, 158, 11, 0.65);
+  --sn-focus-ring: 0 0 0 3px rgba(29, 78, 216, 0.2);
+
   --sn-font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
   --sn-font-display: "Schibsted Grotesk", "Public Sans", system-ui, sans-serif;
 
