@@ -3,6 +3,7 @@ import EmptyState from "../components/EmptyState";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { useToast } from "../components/Toast";
 import AdminConfirmDialog from "./AdminConfirmDialog";
+import AdminPagination from "./AdminPagination";
 import styles from "./AdminDashboard.module.css";
 import {
   adminApi,
@@ -21,15 +22,15 @@ const FILTERS = [
   { key: "not_started", label: "Belum memulai" },
 ];
 
-function UsersTab({ filter, search, onFilterChange, onSearchChange, onMutated }) {
+function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterChange, onSearchChange, onMutated }) {
   const toast = useToast();
   const currentUser = getStoredCurrentUser();
 
   const [debouncedSearch, setDebouncedSearch] = useState(search);
   const [page, setPage] = useState(1);
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [localRefreshKey, setLocalRefreshKey] = useState(0);
   const [items, setItems] = useState([]);
-  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0 });
+  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, per_page: 10, total: 0 });
   const [adminCount, setAdminCount] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -63,7 +64,7 @@ function UsersTab({ filter, search, onFilterChange, onSearchChange, onMutated })
         if (!cancelled) {
           const payload = response.data?.data || {};
           setItems(payload.items || []);
-          setMeta(payload.meta || { current_page: 1, last_page: 1, total: 0 });
+          setMeta(payload.meta || { current_page: 1, last_page: 1, per_page: 10, total: 0 });
           setAdminCount(Number(payload.summary?.admin_count ?? 1));
           setError("");
         }
@@ -82,7 +83,7 @@ function UsersTab({ filter, search, onFilterChange, onSearchChange, onMutated })
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearch, filter, page, refreshKey]);
+  }, [debouncedSearch, filter, page, localRefreshKey, parentRefreshKey]);
 
   const handleFilterClick = (nextFilter) => {
     if (nextFilter === filter) return;
@@ -101,7 +102,7 @@ function UsersTab({ filter, search, onFilterChange, onSearchChange, onMutated })
   const handleRetry = () => {
     setLoading(true);
     setError("");
-    setRefreshKey((k) => k + 1);
+    setLocalRefreshKey((k) => k + 1);
   };
 
   const handleRoleChange = async (user, nextRole) => {
@@ -111,7 +112,7 @@ function UsersTab({ filter, search, onFilterChange, onSearchChange, onMutated })
       await adminApi.updateUserRole(user.id, nextRole);
       toast.success(`Peran ${user.name} diperbarui menjadi ${nextRole}.`);
       setLoading(true);
-      setRefreshKey((k) => k + 1);
+      setLocalRefreshKey((k) => k + 1);
       onMutated?.();
     } catch (err) {
       toast.error(extractErrorMessage(err, "Gagal memperbarui peran pengguna."));
@@ -132,7 +133,7 @@ function UsersTab({ filter, search, onFilterChange, onSearchChange, onMutated })
       if (nextPage !== page) {
         setPage(nextPage);
       } else {
-        setRefreshKey((k) => k + 1);
+        setLocalRefreshKey((k) => k + 1);
       }
       onMutated?.();
     } catch (err) {
@@ -143,66 +144,80 @@ function UsersTab({ filter, search, onFilterChange, onSearchChange, onMutated })
   };
 
   return (
-    <section className={styles.card} aria-label="Kelola Pengguna">
-      <div className={styles.toolbar}>
-        <div className={styles.filterGroup} role="group" aria-label="Filter pengguna">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className={`${styles.filterChip} ${filter === f.key ? styles.filterChipActive : ""}`}
-              onClick={() => handleFilterClick(f.key)}
-              aria-pressed={filter === f.key}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+    <section className={styles.tableCard} aria-label="Kelola Pengguna">
+      <div className={styles.tableCardHeader}>
+        <div className={styles.toolbar} style={{ width: "100%" }}>
+          <div className={styles.filterGroup} role="group" aria-label="Filter pengguna">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                className={`${styles.filterChip} ${filter === f.key ? styles.filterChipActive : ""}`}
+                onClick={() => handleFilterClick(f.key)}
+                aria-pressed={filter === f.key}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
 
-        <div>
-          <label htmlFor="admin-users-search" className={styles.srOnly}>
-            Cari nama atau email pengguna
-          </label>
-          <input
-            id="admin-users-search"
-            type="search"
-            className={styles.inputControl}
-            placeholder="Cari nama atau email..."
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
+          <div className={styles.searchWrap}>
+            <label htmlFor="admin-users-search" className={styles.srOnly}>
+              Cari nama atau email pengguna
+            </label>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.searchIcon} aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="admin-users-search"
+              type="search"
+              className={`${styles.inputControl} ${styles.inputControlWithIcon}`}
+              placeholder="Cari nama atau email..."
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+            />
+          </div>
         </div>
       </div>
 
-      {loading && <LoadingSpinner text="Memuat daftar pengguna..." />}
+      {loading && (
+        <div className={styles.tableCardBodyPadded}>
+          <LoadingSpinner text="Memuat daftar pengguna..." />
+        </div>
+      )}
 
       {!loading && error && (
-        <div className={styles.errorBox} role="alert">
-          <span>{error}</span>
-          <button type="button" className={styles.btnOutline} onClick={handleRetry}>
-            Coba lagi
-          </button>
+        <div className={styles.tableCardBodyPadded}>
+          <div className={styles.errorBox} role="alert">
+            <span>{error}</span>
+            <button type="button" className={styles.btnOutline} onClick={handleRetry}>
+              Coba lagi
+            </button>
+          </div>
         </div>
       )}
 
       {!loading && !error && items.length === 0 && (
-        <EmptyState
-          title="Tidak ada pengguna yang cocok"
-          description="Ubah kata kunci pencarian atau pilih filter lain."
-          actionLabel={filter !== "all" || search ? "Reset filter" : undefined}
-          onAction={
-            filter !== "all" || search
-              ? () => {
-                  setLoading(true);
-                  setError("");
-                  onFilterChange("all");
-                  onSearchChange("");
-                  setDebouncedSearch("");
-                  setPage(1);
-                }
-              : undefined
-          }
-        />
+        <div className={styles.tableCardBodyPadded}>
+          <EmptyState
+            title="Tidak ada pengguna yang cocok"
+            description="Ubah kata kunci pencarian atau pilih filter lain."
+            actionLabel={filter !== "all" || search ? "Reset filter" : undefined}
+            onAction={
+              filter !== "all" || search
+                ? () => {
+                    setLoading(true);
+                    setError("");
+                    onFilterChange("all");
+                    onSearchChange("");
+                    setDebouncedSearch("");
+                    setPage(1);
+                  }
+                : undefined
+            }
+          />
+        </div>
       )}
 
       {!loading && !error && items.length > 0 && (
@@ -228,6 +243,7 @@ function UsersTab({ filter, search, onFilterChange, onSearchChange, onMutated })
                     ? "Tidak dapat menurunkan atau menghapus admin terakhir"
                     : "";
                   const actionDisabled = Boolean(isSelf || isLastAdmin);
+                  const usedPct = Math.min(100, Math.max(0, Number(user.cloud_used_percent || 0)));
                   const nearFull = Number(user.cloud_used_percent) >= 90;
 
                   return (
@@ -258,16 +274,24 @@ function UsersTab({ filter, search, onFilterChange, onSearchChange, onMutated })
                         {formatRelativeTime(user.last_active_at)}
                       </td>
                       <td data-label="Pemakaian Cloud">
-                        <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                          <span>
-                            {formatStorageBytes(user.cloud_used_bytes)} (
-                            {formatNumberId(user.cloud_used_percent, 1)}%)
-                          </span>
-                          {nearFull && (
-                            <span className={`${styles.pill} ${styles.pillWarning}`}>
-                              Hampir penuh
+                        <div className={styles.storageCell}>
+                          <div className={styles.storageTextRow}>
+                            <span>
+                              {formatStorageBytes(user.cloud_used_bytes)} (
+                              {formatNumberId(user.cloud_used_percent, 1)}%)
                             </span>
-                          )}
+                            {nearFull && (
+                              <span className={`${styles.pill} ${styles.pillWarning}`}>
+                                Hampir penuh
+                              </span>
+                            )}
+                          </div>
+                          <div className={styles.storageTrack} aria-hidden="true">
+                            <div
+                              className={`${styles.storageFill} ${nearFull ? styles.storageFillWarn : ""}`}
+                              style={{ width: `${usedPct}%` }}
+                            />
+                          </div>
                         </div>
                       </td>
                       <td data-label="Tindakan">
@@ -305,29 +329,11 @@ function UsersTab({ filter, search, onFilterChange, onSearchChange, onMutated })
             </table>
           </div>
 
-          <div className={styles.pagination}>
-            <span className={styles.paginationInfo}>
-              Menampilkan halaman {meta.current_page} dari {meta.last_page} ({formatNumberId(meta.total)} pengguna)
-            </span>
-            <div className={styles.paginationButtons}>
-              <button
-                type="button"
-                className={styles.btnOutline}
-                disabled={meta.current_page <= 1}
-                onClick={() => handlePageChange(Math.max(1, page - 1))}
-              >
-                Sebelumnya
-              </button>
-              <button
-                type="button"
-                className={styles.btnOutline}
-                disabled={meta.current_page >= meta.last_page}
-                onClick={() => handlePageChange(page + 1)}
-              >
-                Berikutnya
-              </button>
-            </div>
-          </div>
+          <AdminPagination
+            meta={meta}
+            itemLabel="pengguna"
+            onPageChange={handlePageChange}
+          />
         </>
       )}
 

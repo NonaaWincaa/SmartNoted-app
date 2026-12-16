@@ -79,18 +79,37 @@ function OverviewTab({
         </div>
       )}
 
-      {/* Baris 1: 4 Kartu KPI */}
+      {/* Baris 1: 4 Kartu KPI Konsol */}
       <section aria-label="Ringkasan metrik utama" className={styles.kpiGrid}>
-        <article className={styles.card}>
-          <div className={styles.kpiLabel}>Pengguna aktif</div>
+        <article className={styles.kpiCard}>
+          <div className={styles.kpiTop}>
+            <span className={styles.kpiLabel}>Pengguna aktif</span>
+            <span className={styles.kpiIcon} aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <polyline points="16 11 18 13 22 9" />
+              </svg>
+            </span>
+          </div>
           <div className={styles.kpiValue}>{formatNumberId(kpi?.active_users?.count ?? 0)}</div>
           <div className={styles.kpiMeta}>
             <span>dari {formatNumberId(kpi?.active_users?.total_users ?? 0)} pengguna</span>
           </div>
         </article>
 
-        <article className={styles.card}>
-          <div className={styles.kpiLabel}>Pengguna baru</div>
+        <article className={styles.kpiCard}>
+          <div className={styles.kpiTop}>
+            <span className={styles.kpiLabel}>Pengguna baru</span>
+            <span className={styles.kpiIcon} aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                <line x1="20" y1="8" x2="20" y2="14" />
+                <line x1="23" y1="11" x2="17" y2="11" />
+              </svg>
+            </span>
+          </div>
           <div className={styles.kpiValue}>{formatNumberId(kpi?.new_users?.count ?? 0)}</div>
           <div className={styles.kpiMeta}>
             <span className={`${styles.trendChip} ${newUsersTrendClass}`}>{newUsersTrendLabel}</span>
@@ -98,8 +117,15 @@ function OverviewTab({
           </div>
         </article>
 
-        <article className={styles.card}>
-          <div className={styles.kpiLabel}>Penyimpanan Cloud</div>
+        <article className={styles.kpiCard}>
+          <div className={styles.kpiTop}>
+            <span className={styles.kpiLabel}>Penyimpanan Cloud</span>
+            <span className={styles.kpiIcon} aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+              </svg>
+            </span>
+          </div>
           <div className={styles.kpiValue}>{formatNumberId(kpi?.cloud_storage?.total_gb ?? 0, 1)} GB</div>
           <div className={styles.kpiMeta}>
             <span className={`${styles.trendChip} ${styles.trendInfo}`}>{addedGbLabel}</span>
@@ -109,8 +135,15 @@ function OverviewTab({
           </div>
         </article>
 
-        <article className={styles.card}>
-          <div className={styles.kpiLabel}>Room aktif</div>
+        <article className={styles.kpiCard}>
+          <div className={styles.kpiTop}>
+            <span className={styles.kpiLabel}>Room aktif</span>
+            <span className={styles.kpiIcon} aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </span>
+          </div>
           <div className={styles.kpiValue}>{formatNumberId(kpi?.active_rooms?.count ?? 0)}</div>
           <div className={styles.kpiMeta}>
             <span className={`${styles.trendChip} ${styles.trendPositive}`}>{roomsCreatedLabel}</span>
@@ -123,56 +156,76 @@ function OverviewTab({
       <div className={styles.twoColGrid}>
         <section className={styles.card} aria-labelledby="attention-heading">
           <div className={styles.cardHeader}>
-            <h2 id="attention-heading" className={styles.cardTitle}>
-              Perlu ditindaklanjuti
-            </h2>
+            <div className={styles.cardTitleGroup}>
+              <h2 id="attention-heading" className={styles.cardTitle}>
+                Perlu ditindaklanjuti
+              </h2>
+              <p className={styles.cardCaption}>
+                Peringatan kapasitas, ruang tidak aktif, dan aktivasi akun
+              </p>
+            </div>
           </div>
 
           {attention.length === 0 ? (
             <div className={styles.allClear}>
-              Semua beres. Tidak ada yang perlu ditindaklanjuti.
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.allClearIcon} aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              <span>Semua beres. Tidak ada yang perlu ditindaklanjuti.</span>
             </div>
           ) : (
             <div className={styles.attentionList}>
-              {attention.map((item) => (
-                <div key={item.key} className={styles.attentionItem}>
-                  <div className={styles.attentionBody}>
-                    <div className={styles.attentionTopRow}>
-                      <span
-                        className={`${styles.pill} ${
-                          item.severity === "important" ? styles.pillWarning : styles.pillInfo
-                        }`}
-                      >
-                        {item.badge_label}
-                      </span>
-                      <h3 className={styles.attentionTitle}>{item.title}</h3>
-                    </div>
-                    <p className={styles.attentionDesc}>{item.description}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className={styles.btnOutline}
-                    onClick={() => {
-                      if (item.target_tab === "users") {
-                        onNavigateUsers({ filter: item.target_filter || "all" });
-                      } else if (item.target_tab === "content") {
-                        onNavigateContent(item.target_subtab || "kolaborasi");
-                      }
-                    }}
+              {attention.map((item) => {
+                const isImportant = item.severity === "important";
+                return (
+                  <div
+                    key={item.key}
+                    className={`${styles.attentionItem} ${
+                      isImportant ? styles.attentionItemImportant : styles.attentionItemInfo
+                    }`}
                   >
-                    {item.action_label}
-                  </button>
-                </div>
-              ))}
+                    <div className={styles.attentionBody}>
+                      <div className={styles.attentionTopRow}>
+                        <span
+                          className={`${styles.pill} ${
+                            isImportant ? styles.pillWarning : styles.pillInfo
+                          }`}
+                        >
+                          {item.badge_label}
+                        </span>
+                        <h3 className={styles.attentionTitle}>{item.title}</h3>
+                      </div>
+                      <p className={styles.attentionDesc}>{item.description}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.btnOutline}
+                      onClick={() => {
+                        if (item.target_tab === "users") {
+                          onNavigateUsers({ filter: item.target_filter || "all" });
+                        } else if (item.target_tab === "content") {
+                          onNavigateContent(item.target_subtab || "kolaborasi");
+                        }
+                      }}
+                    >
+                      {item.action_label}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>
 
         <section className={styles.card} aria-labelledby="features-heading">
           <div className={styles.cardHeader}>
-            <h2 id="features-heading" className={styles.cardTitle}>
-              Penggunaan per fitur
-            </h2>
+            <div className={styles.cardTitleGroup}>
+              <h2 id="features-heading" className={styles.cardTitle}>
+                Penggunaan per fitur
+              </h2>
+              <p className={styles.cardCaption}>Aktivitas harian 7 hari terakhir</p>
+            </div>
           </div>
 
           {features.length === 0 ? (
@@ -207,7 +260,7 @@ function OverviewTab({
 
                     <div className={styles.sparkline} aria-hidden="true">
                       {series.map((val, idx) => {
-                        const barHeight = val === 0 ? 3 : Math.max(4, Math.round((val / maxVal) * 28));
+                        const barHeight = val === 0 ? 3 : Math.max(4, Math.round((val / maxVal) * 26));
                         return (
                           <div
                             key={idx}
@@ -231,36 +284,48 @@ function OverviewTab({
       <div className={styles.twoColGrid}>
         <section className={styles.card} aria-labelledby="recent-users-heading">
           <div className={styles.cardHeader}>
-            <h2 id="recent-users-heading" className={styles.cardTitle}>
-              Pengguna
-            </h2>
+            <div className={styles.cardTitleGroup}>
+              <h2 id="recent-users-heading" className={styles.cardTitle}>
+                Pengguna
+              </h2>
+              <p className={styles.cardCaption}>4 pengguna terakhir aktif</p>
+            </div>
             <button
               type="button"
               className={styles.linkButton}
               onClick={() => onNavigateUsers({ search: compactSearch.trim(), filter: "all" })}
             >
-              Kelola semua pengguna
+              <span>Kelola semua pengguna</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
             </button>
           </div>
 
-          <div className={styles.toolbar}>
+          <div style={{ marginBottom: "12px" }}>
             <label htmlFor="overview-user-search" className={styles.srOnly}>
               Cari pengguna terbaru aktif
             </label>
-            <input
-              id="overview-user-search"
-              type="search"
-              className={styles.inputControl}
-              style={{ width: "100%" }}
-              placeholder="Cari nama atau email..."
-              value={compactSearch}
-              onChange={(e) => setCompactSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && compactSearch.trim()) {
-                  onNavigateUsers({ search: compactSearch.trim(), filter: "all" });
-                }
-              }}
-            />
+            <div className={styles.searchWrap}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.searchIcon} aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                id="overview-user-search"
+                type="search"
+                className={`${styles.inputControl} ${styles.inputControlWithIcon}`}
+                style={{ width: "100%" }}
+                placeholder="Cari nama atau email..."
+                value={compactSearch}
+                onChange={(e) => setCompactSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && compactSearch.trim()) {
+                    onNavigateUsers({ search: compactSearch.trim(), filter: "all" });
+                  }
+                }}
+              />
+            </div>
           </div>
 
           {filteredRecentUsers.length === 0 ? (
@@ -281,12 +346,14 @@ function OverviewTab({
                       <div className={styles.userEmail}>{user.email}</div>
                     </div>
                   </div>
-                  <div style={{ textAlign: "right", flexShrink: 0 }}>
-                    <div className={styles.activityTime}>
-                      {formatRelativeTime(user.last_active_at)}
-                    </div>
-                    <div className={styles.userEmail}>
-                      {formatStorageBytes(user.cloud_used_bytes)}
+                  <div className={styles.userCompactMeta}>
+                    <div style={{ textAlign: "right" }}>
+                      <div className={styles.activityTime}>
+                        {formatRelativeTime(user.last_active_at)}
+                      </div>
+                      <div className={styles.userEmail}>
+                        {formatStorageBytes(user.cloud_used_bytes)}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -297,9 +364,12 @@ function OverviewTab({
 
         <section className={styles.card} aria-labelledby="activity-heading">
           <div className={styles.cardHeader}>
-            <h2 id="activity-heading" className={styles.cardTitle}>
-              Aktivitas terbaru
-            </h2>
+            <div className={styles.cardTitleGroup}>
+              <h2 id="activity-heading" className={styles.cardTitle}>
+                Aktivitas terbaru
+              </h2>
+              <p className={styles.cardCaption}>5 kejadian terakhir lintas modul</p>
+            </div>
           </div>
 
           {activity.length === 0 ? (

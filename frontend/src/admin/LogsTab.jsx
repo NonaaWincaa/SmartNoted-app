@@ -1,13 +1,23 @@
 import { useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
 import LoadingSpinner from "../components/LoadingSpinner";
+import AdminPagination from "./AdminPagination";
 import styles from "./AdminDashboard.module.css";
 import { adminApi, extractErrorMessage, formatDateTimeId, formatNumberId } from "./adminApi";
 
-function formatLogDescription(log) {
+function renderLogDescription(log) {
   const meta = log.meta || {};
   if (log.action === "update_role") {
-    return `${meta.old_role || "-"} -> ${meta.new_role || "-"}`;
+    return (
+      <span className={styles.logTransition}>
+        <span className={`${styles.pill} ${styles.pillMuted}`}>{meta.old_role || "-"}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+        <span className={`${styles.pill} ${styles.pillInfo}`}>{meta.new_role || "-"}</span>
+      </span>
+    );
   }
   if (log.action === "delete_user") {
     return `Peran terakhir: ${meta.role || "-"}${meta.target_email ? ` (${meta.target_email})` : ""}`;
@@ -19,7 +29,7 @@ function LogsTab({ refreshKey }) {
   const [page, setPage] = useState(1);
   const [localRefresh, setLocalRefresh] = useState(0);
   const [items, setItems] = useState([]);
-  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0 });
+  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, per_page: 10, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -32,7 +42,7 @@ function LogsTab({ refreshKey }) {
         if (!cancelled) {
           const payload = response.data?.data || {};
           setItems(payload.items || []);
-          setMeta(payload.meta || { current_page: 1, last_page: 1, total: 0 });
+          setMeta(payload.meta || { current_page: 1, last_page: 1, per_page: 10, total: 0 });
           setError("");
         }
       })
@@ -65,28 +75,39 @@ function LogsTab({ refreshKey }) {
   };
 
   return (
-    <section className={styles.card} aria-label="Log Aktivitas Admin">
-      <div className={styles.cardHeader}>
-        <h2 className={styles.cardTitle}>Riwayat Tindakan Admin</h2>
+    <section className={styles.tableCard} aria-label="Log Aktivitas Admin">
+      <div className={styles.tableCardHeader}>
+        <div className={styles.cardTitleGroup}>
+          <h2 className={styles.cardTitle}>Riwayat Tindakan Admin</h2>
+          <p className={styles.cardCaption}>Audit perubahan peran dan penghapusan akun pengguna</p>
+        </div>
         <span className={styles.paginationInfo}>Total {formatNumberId(meta.total)} catatan</span>
       </div>
 
-      {loading && <LoadingSpinner text="Memuat log aktivitas..." />}
+      {loading && (
+        <div className={styles.tableCardBodyPadded}>
+          <LoadingSpinner text="Memuat log aktivitas..." />
+        </div>
+      )}
 
       {!loading && error && (
-        <div className={styles.errorBox} role="alert">
-          <span>{error}</span>
-          <button type="button" className={styles.btnOutline} onClick={handleRetry}>
-            Coba lagi
-          </button>
+        <div className={styles.tableCardBodyPadded}>
+          <div className={styles.errorBox} role="alert">
+            <span>{error}</span>
+            <button type="button" className={styles.btnOutline} onClick={handleRetry}>
+              Coba lagi
+            </button>
+          </div>
         </div>
       )}
 
       {!loading && !error && items.length === 0 && (
-        <EmptyState
-          title="Belum ada log aktivitas"
-          description="Perubahan peran dan penghapusan pengguna oleh admin akan tercatat di sini."
-        />
+        <div className={styles.tableCardBodyPadded}>
+          <EmptyState
+            title="Belum ada log aktivitas"
+            description="Perubahan peran dan penghapusan pengguna oleh admin akan tercatat di sini."
+          />
+        </div>
       )}
 
       {!loading && !error && items.length > 0 && (
@@ -119,36 +140,18 @@ function LogsTab({ refreshKey }) {
                     <td data-label="Sasaran">
                       <strong>{log.target_name}</strong>
                     </td>
-                    <td data-label="Keterangan">{formatLogDescription(log)}</td>
+                    <td data-label="Keterangan">{renderLogDescription(log)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          <div className={styles.pagination}>
-            <span className={styles.paginationInfo}>
-              Halaman {meta.current_page} dari {meta.last_page}
-            </span>
-            <div className={styles.paginationButtons}>
-              <button
-                type="button"
-                className={styles.btnOutline}
-                disabled={meta.current_page <= 1}
-                onClick={() => handlePageChange(Math.max(1, page - 1))}
-              >
-                Sebelumnya
-              </button>
-              <button
-                type="button"
-                className={styles.btnOutline}
-                disabled={meta.current_page >= meta.last_page}
-                onClick={() => handlePageChange(page + 1)}
-              >
-                Berikutnya
-              </button>
-            </div>
-          </div>
+          <AdminPagination
+            meta={meta}
+            itemLabel="catatan"
+            onPageChange={handlePageChange}
+          />
         </>
       )}
     </section>

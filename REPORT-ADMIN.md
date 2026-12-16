@@ -15,6 +15,7 @@ Panel Admin dibangun ulang menjadi dashboard pemantauan dan pengelolaan pengguna
 - `frontend/src/admin/adminApi.js` — pembungkus panggilan API admin via `../services/api` dan helper pemformatan angka/waktu/ukuran.
 - `frontend/src/admin/AdminDashboard.module.css` — styling lokal CSS Modules sesuai token dan responsif (`<960px` dan `<560px`).
 - `frontend/src/admin/AdminConfirmDialog.jsx` — dialog konfirmasi hapus pengguna di dalam halaman.
+- `frontend/src/admin/AdminPagination.jsx` — footer paginasi seragam untuk tab Pengguna, Konten, dan Log aktivitas.
 - `frontend/src/admin/OverviewTab.jsx` — tab Ringkasan (KPI, Perlu ditindaklanjuti, Penggunaan per fitur 7 batang, Pengguna ringkas, Aktivitas terbaru).
 - `frontend/src/admin/UsersTab.jsx` — tab Pengguna (pencarian debounce 300ms, 4 filter, paginasi 10/halaman, ubah peran, hapus dengan proteksi).
 - `frontend/src/admin/ContentTab.jsx` — tab Konten read-only berhalaman (Kalender, Cloud, Kolaborasi).

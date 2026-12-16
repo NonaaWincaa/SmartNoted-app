@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import EmptyState from "../components/EmptyState";
 import LoadingSpinner from "../components/LoadingSpinner";
+import AdminPagination from "./AdminPagination";
 import styles from "./AdminDashboard.module.css";
 import { adminApi, extractErrorMessage, formatDateTimeId, formatNumberId, formatStorageBytes } from "./adminApi";
 
@@ -16,11 +17,11 @@ const PRIORITY_LABELS = {
   low: { label: "Rendah", cls: styles.pillMuted },
 };
 
-function ContentTab({ subtab, onSubtabChange }) {
+function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }) {
   const [page, setPage] = useState(1);
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [localRefreshKey, setLocalRefreshKey] = useState(0);
   const [items, setItems] = useState([]);
-  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0 });
+  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, per_page: 10, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -33,7 +34,7 @@ function ContentTab({ subtab, onSubtabChange }) {
         if (!cancelled) {
           const payload = response.data?.data || {};
           setItems(payload.items || []);
-          setMeta(payload.meta || { current_page: 1, last_page: 1, total: 0 });
+          setMeta(payload.meta || { current_page: 1, last_page: 1, per_page: 10, total: 0 });
           setError("");
         }
       })
@@ -51,7 +52,7 @@ function ContentTab({ subtab, onSubtabChange }) {
     return () => {
       cancelled = true;
     };
-  }, [subtab, page, refreshKey]);
+  }, [subtab, page, localRefreshKey, parentRefreshKey]);
 
   const handleSubtabSelect = (nextSubtab) => {
     if (nextSubtab === subtab) return;
@@ -70,18 +71,20 @@ function ContentTab({ subtab, onSubtabChange }) {
   const handleRetry = () => {
     setLoading(true);
     setError("");
-    setRefreshKey((k) => k + 1);
+    setLocalRefreshKey((k) => k + 1);
   };
 
+  const activeLabel = SUBTABS.find((t) => t.key === subtab)?.label || subtab;
+
   return (
-    <section className={styles.card} aria-label="Moderasi Konten Modul">
-      <div className={styles.toolbar}>
-        <div className={styles.filterGroup} role="group" aria-label="Pilih modul konten">
+    <section className={styles.tableCard} aria-label="Moderasi Konten Modul">
+      <div className={styles.tableCardHeader}>
+        <div className={styles.segmentedControl} role="group" aria-label="Pilih modul konten">
           {SUBTABS.map((tab) => (
             <button
               key={tab.key}
               type="button"
-              className={`${styles.filterChip} ${subtab === tab.key ? styles.filterChipActive : ""}`}
+              className={`${styles.segmentedBtn} ${subtab === tab.key ? styles.segmentedBtnActive : ""}`}
               onClick={() => handleSubtabSelect(tab.key)}
               aria-pressed={subtab === tab.key}
             >
@@ -89,27 +92,36 @@ function ContentTab({ subtab, onSubtabChange }) {
             </button>
           ))}
         </div>
+
         <span className={styles.paginationInfo}>
-          Total {formatNumberId(meta.total)} item (read-only)
+          Mode baca saja · {formatNumberId(meta.total)} item pada {activeLabel}
         </span>
       </div>
 
-      {loading && <LoadingSpinner text="Memuat daftar konten..." />}
+      {loading && (
+        <div className={styles.tableCardBodyPadded}>
+          <LoadingSpinner text="Memuat daftar konten..." />
+        </div>
+      )}
 
       {!loading && error && (
-        <div className={styles.errorBox} role="alert">
-          <span>{error}</span>
-          <button type="button" className={styles.btnOutline} onClick={handleRetry}>
-            Coba lagi
-          </button>
+        <div className={styles.tableCardBodyPadded}>
+          <div className={styles.errorBox} role="alert">
+            <span>{error}</span>
+            <button type="button" className={styles.btnOutline} onClick={handleRetry}>
+              Coba lagi
+            </button>
+          </div>
         </div>
       )}
 
       {!loading && !error && items.length === 0 && (
-        <EmptyState
-          title="Belum ada konten"
-          description={`Belum ada data pada modul ${SUBTABS.find((t) => t.key === subtab)?.label || subtab}.`}
-        />
+        <div className={styles.tableCardBodyPadded}>
+          <EmptyState
+            title="Belum ada konten"
+            description={`Belum ada data pada modul ${activeLabel}.`}
+          />
+        </div>
       )}
 
       {!loading && !error && items.length > 0 && (
@@ -200,6 +212,7 @@ function ContentTab({ subtab, onSubtabChange }) {
                             item.is_active ? styles.pillSuccess : styles.pillMuted
                           }`}
                         >
+                          <span className={styles.statusDot} aria-hidden="true" />
                           {item.is_active ? "Aktif" : "Nonaktif"}
                         </span>
                       </td>
@@ -214,29 +227,11 @@ function ContentTab({ subtab, onSubtabChange }) {
             )}
           </div>
 
-          <div className={styles.pagination}>
-            <span className={styles.paginationInfo}>
-              Halaman {meta.current_page} dari {meta.last_page}
-            </span>
-            <div className={styles.paginationButtons}>
-              <button
-                type="button"
-                className={styles.btnOutline}
-                disabled={meta.current_page <= 1}
-                onClick={() => handlePageChange(Math.max(1, page - 1))}
-              >
-                Sebelumnya
-              </button>
-              <button
-                type="button"
-                className={styles.btnOutline}
-                disabled={meta.current_page >= meta.last_page}
-                onClick={() => handlePageChange(page + 1)}
-              >
-                Berikutnya
-              </button>
-            </div>
-          </div>
+          <AdminPagination
+            meta={meta}
+            itemLabel="item"
+            onPageChange={handlePageChange}
+          />
         </>
       )}
     </section>
