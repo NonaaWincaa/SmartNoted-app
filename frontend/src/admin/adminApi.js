@@ -5,8 +5,10 @@ export const adminApi = {
   getUsers: (params) => api.get("/admin/users", { params }),
   updateUserRole: (userId, role) => api.put(`/admin/users/${userId}/role`, { role }),
   deleteUser: (userId) => api.delete(`/admin/users/${userId}`),
-  getContent: (module, page = 1, perPage = 10) =>
-    api.get(`/admin/content/${module}`, { params: { page, per_page: perPage } }),
+  getContent: (module, page = 1, perPage = 10, search = "") =>
+    api.get(`/admin/content/${module}`, {
+      params: { page, per_page: perPage, search: search || undefined },
+    }),
   getLogs: (page = 1, perPage = 10) =>
     api.get("/admin/logs", { params: { page, per_page: perPage } }),
 };

@@ -340,6 +340,11 @@ class AdminDashboardTest extends TestCase
         $this->assertStringNotContainsString('CATATAN_PRIBADI_USER', $kalRes->getContent());
         $this->assertArrayNotHasKey('note', $kalRes->json('data.items.0'));
 
+        // Pencarian konten tidak boleh membocorkan atau mencari di dalam catatan/pesan pribadi
+        $this->getJson('/api/admin/content/kalender?search=ujian')->assertStatus(200)->assertJsonCount(1, 'data.items');
+        $this->getJson('/api/admin/content/kalender?search=CATATAN_PRIBADI')->assertStatus(200)->assertJsonCount(0, 'data.items');
+        $this->getJson('/api/admin/content/kolaborasi?search=ISI_PESAN_PRIBADI')->assertStatus(200)->assertJsonCount(0, 'data.items');
+
         $cloudRes = $this->getJson('/api/admin/content/cloud')->assertStatus(200);
         $this->assertSame('Materi.pdf', $cloudRes->json('data.items.0.title'));
 

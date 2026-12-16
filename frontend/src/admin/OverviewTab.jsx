@@ -2,7 +2,14 @@ import { useMemo, useState } from "react";
 import EmptyState from "../components/EmptyState";
 import LoadingSpinner from "../components/LoadingSpinner";
 import styles from "./AdminDashboard.module.css";
-import { formatNumberId, formatRelativeTime, formatStorageBytes, getInitials } from "./adminApi";
+import { formatNumberId, formatRelativeTime, getInitials } from "./adminApi";
+
+function isActiveWithin7Days(isoString) {
+  if (!isoString) return false;
+  const ts = new Date(isoString).getTime();
+  if (Number.isNaN(ts)) return false;
+  return Date.now() - ts <= 7 * 24 * 60 * 60 * 1000;
+}
 
 function OverviewTab({
   data,
@@ -85,7 +92,7 @@ function OverviewTab({
           <div className={styles.kpiTop}>
             <span className={styles.kpiLabel}>Pengguna aktif</span>
             <span className={styles.kpiIcon} aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                 <circle cx="9" cy="7" r="4" />
                 <polyline points="16 11 18 13 22 9" />
@@ -102,7 +109,7 @@ function OverviewTab({
           <div className={styles.kpiTop}>
             <span className={styles.kpiLabel}>Pengguna baru</span>
             <span className={styles.kpiIcon} aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                 <circle cx="8.5" cy="7" r="4" />
                 <line x1="20" y1="8" x2="20" y2="14" />
@@ -121,7 +128,7 @@ function OverviewTab({
           <div className={styles.kpiTop}>
             <span className={styles.kpiLabel}>Penyimpanan Cloud</span>
             <span className={styles.kpiIcon} aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
               </svg>
             </span>
@@ -139,7 +146,7 @@ function OverviewTab({
           <div className={styles.kpiTop}>
             <span className={styles.kpiLabel}>Room aktif</span>
             <span className={styles.kpiIcon} aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
             </span>
@@ -179,12 +186,7 @@ function OverviewTab({
               {attention.map((item) => {
                 const isImportant = item.severity === "important";
                 return (
-                  <div
-                    key={item.key}
-                    className={`${styles.attentionItem} ${
-                      isImportant ? styles.attentionItemImportant : styles.attentionItemInfo
-                    }`}
-                  >
+                  <div key={item.key} className={styles.attentionItem}>
                     <div className={styles.attentionBody}>
                       <div className={styles.attentionTopRow}>
                         <span
@@ -200,7 +202,7 @@ function OverviewTab({
                     </div>
                     <button
                       type="button"
-                      className={styles.btnOutline}
+                      className={styles.btnPrimary}
                       onClick={() => {
                         if (item.target_tab === "users") {
                           onNavigateUsers({ filter: item.target_filter || "all" });
@@ -335,29 +337,38 @@ function OverviewTab({
             />
           ) : (
             <div className={styles.userCompactList}>
-              {filteredRecentUsers.map((user) => (
-                <div key={user.id} className={styles.userCompactRow}>
-                  <div className={styles.identityCell}>
-                    <span className={styles.avatar} aria-hidden="true">
-                      {getInitials(user.name)}
-                    </span>
-                    <div style={{ minWidth: 0 }}>
-                      <div className={styles.userName}>{user.name}</div>
-                      <div className={styles.userEmail}>{user.email}</div>
-                    </div>
-                  </div>
-                  <div className={styles.userCompactMeta}>
-                    <div style={{ textAlign: "right" }}>
-                      <div className={styles.activityTime}>
-                        {formatRelativeTime(user.last_active_at)}
-                      </div>
-                      <div className={styles.userEmail}>
-                        {formatStorageBytes(user.cloud_used_bytes)}
+              {filteredRecentUsers.map((user) => {
+                const activeRecent = isActiveWithin7Days(user.last_active_at);
+                return (
+                  <div key={user.id} className={styles.userCompactRow}>
+                    <div className={styles.identityCell}>
+                      <span className={styles.avatar} aria-hidden="true">
+                        {getInitials(user.name)}
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <div className={styles.userName}>{user.name}</div>
+                        <div className={styles.userEmail}>{user.email}</div>
                       </div>
                     </div>
+                    <div className={styles.userCompactMeta}>
+                      <span
+                        className={`${styles.pill} ${
+                          user.role === "admin" ? styles.pillInfo : styles.pillMuted
+                        }`}
+                      >
+                        {user.role === "admin" ? "Admin" : "User"}
+                      </span>
+                      {activeRecent ? (
+                        <span className={`${styles.pill} ${styles.pillSuccess}`}>Aktif</span>
+                      ) : (
+                        <span className={styles.activityTime}>
+                          {formatRelativeTime(user.last_active_at)}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

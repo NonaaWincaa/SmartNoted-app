@@ -245,6 +245,8 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
                   const actionDisabled = Boolean(isSelf || isLastAdmin);
                   const usedPct = Math.min(100, Math.max(0, Number(user.cloud_used_percent || 0)));
                   const nearFull = Number(user.cloud_used_percent) >= 90;
+                  const lastActiveLabel = formatRelativeTime(user.last_active_at);
+                  const isJustNow = lastActiveLabel === "Baru saja";
 
                   return (
                     <tr key={user.id}>
@@ -271,7 +273,16 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
                         </span>
                       </td>
                       <td data-label="Terakhir aktif">
-                        {formatRelativeTime(user.last_active_at)}
+                        {isJustNow ? (
+                          <span className={`${styles.pill} ${styles.pillSuccess}`}>
+                            <span className={styles.statusDot} aria-hidden="true" />
+                            {lastActiveLabel}
+                          </span>
+                        ) : (
+                          <span className={lastActiveLabel === "Belum pernah" ? styles.textMuted : undefined}>
+                            {lastActiveLabel}
+                          </span>
+                        )}
                       </td>
                       <td data-label="Pemakaian Cloud">
                         <div className={styles.storageCell}>

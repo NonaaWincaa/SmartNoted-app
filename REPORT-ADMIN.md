@@ -4,7 +4,7 @@ Branch: `feat/admin-dashboard` (bercabang dari `fix/regresi-tampilan`)
 
 ## 1. Ringkasan Hasil dan Daftar File
 
-Panel Admin dibangun ulang menjadi dashboard pemantauan dan pengelolaan pengguna berbasis agregasi SQL (`AdminMetrics`), REST API berhalaman, log tindakan administratif, serta antarmuka React dengan CSS Modules (`#FFFFFF` + `#F5F8FD` + `#1646C4`). Seluruh perubahan terisolasi di inti `app/`, `database/`, `routes/`, `tests/Feature/Admin/`, dan `frontend/src/admin/` tanpa menyentuh modul `Kalender`, `Kolaborasi`, atau file UI/CSS bersama lainnya.
+Panel Admin dibangun ulang menjadi dashboard pemantauan dan pengelolaan pengguna berbasis agregasi SQL (`AdminMetrics`), REST API berhalaman, log tindakan administratif, serta antarmuka React dengan CSS Modules bergaya Material Design 3 / Google Workspace (`#FFFFFF` + `#F8F9FA` + `#E0E3E7` + `#1A73E8`). Seluruh perubahan terisolasi di inti `app/`, `database/`, `routes/`, `tests/Feature/Admin/`, dan `frontend/src/admin/` tanpa menyentuh `Navbar.jsx`, modul `Kalender`, `Kolaborasi`, atau file UI/CSS bersama lainnya.
 
 ### File Ditambah
 - `app/Services/AdminMetrics.php` — layanan agregasi metrik ringkasan, pencarian/filter pengguna berhalaman, konten modul read-only, dan log aktivitas.
@@ -40,7 +40,7 @@ Semua endpoint berada di grup `prefix('admin')` dengan middleware `auth:sanctum`
 |---|---|---|---|
 | `GET` | `/api/admin/overview` | - | Mengembalikan KPI 7 hari, item perhatian, penggunaan per fitur, 4 pengguna terbaru aktif, dan 5 aktivitas terbaru. |
 | `GET` | `/api/admin/users` | `search`, `filter` (`all`\|`admin`\|`cloud_near_full`\|`not_started`), `page`, `per_page` | Daftar pengguna berhalaman (`items`, `meta`, `summary.admin_count`). |
-| `GET` | `/api/admin/content/{module}` | `{module}` = `kalender`\|`cloud`\|`kolaborasi`, `page`, `per_page` | Konten modul read-only berhalaman (404 jika modul tidak valid). Tanpa `note` tugas dan tanpa isi `message` chat. |
+| `GET` | `/api/admin/content/{module}` | `{module}` = `kalender`\|`cloud`\|`kolaborasi`, `search`, `page`, `per_page` | Konten modul read-only berhalaman (404 jika modul tidak valid). Pencarian hanya mencocokkan metadata & pemilik tanpa menyentuh `note` tugas atau `message` chat. |
 | `GET` | `/api/admin/logs` | `page`, `per_page` | Daftar log tindakan admin (`update_role`, `delete_user`) berhalaman. |
 | `PUT` | `/api/admin/users/{id}/role` | Body: `{ "role": "admin" \| "user" }` | Mengubah peran pengguna. Menolak `422` jika menurunkan diri sendiri atau admin terakhir. Mencatat log. |
 | `DELETE` | `/api/admin/users/{id}` | Path: `id` | Menghapus pengguna beserta token Sanctum-nya. Menolak `422` jika menghapus diri sendiri atau admin terakhir. Mencatat log dengan `target_name` tersimpan sebagai teks. |
@@ -124,10 +124,10 @@ Acuan jendela waktu 7 hari memakai `Carbon::now(config('app.timezone'))->startOf
 ### Hasil Verifikasi yang Dijalankan
 - **Rute Admin** (`php artisan route:list --path=admin`): menampilkan tepat 6 rute (`overview`, `users`, `PUT users/{id}/role`, `DELETE users/{id}`, `content/{module}`, `logs`).
 - **Migrasi MySQL lokal** (`php artisan migrate --force` dan uji `AdminMetrics::getOverview()` lewat `php artisan tinker`): tabel `admin_activity_logs` berhasil dibuat (`335.24ms`) dan query agregasi `getOverview()` berjalan di MySQL tanpa galat.
-- **Pengujian PHPUnit Admin** (`php artisan test tests/Feature/Admin/AdminDashboardTest.php`): **5 passed (86 assertions)** dalam `1.02s`.
+- **Pengujian PHPUnit Admin** (`php artisan test tests/Feature/Admin/AdminDashboardTest.php`): **5 passed (92 assertions)** dalam `1.08s`.
 - **Full test suite** (`php artisan test`): **6 passed (87 assertions), 1 failed**. Satu kegagalan berasal dari `Tests\Feature\ExampleTest` (pra-eksis di cabang dasar `fix/regresi-tampilan` karena `app/Http/Middleware/HandleInertiaRequests.php` telah dihapus sementara `bootstrap/app.php` masih mendaftarkannya; di luar cakupan tugas admin).
 - **ESLint** (`npx eslint src/admin`): keluar dengan kode `0` (0 error, 0 warning).
-- **Build produksi Vite** (`npm run build` di `frontend/`): sukses dalam `626ms`.
+- **Build produksi Vite** (`npm run build` di `frontend/`): sukses dalam `645ms`.
 - **Pemeriksaan file terlarang**: `git diff --name-only fix/regresi-tampilan...HEAD | findstr /i "Modules/Kalender Modules/Kolaborasi frontend/src/kalender frontend/src/kolaborasi"` kosong, dan seluruh perubahan frontend yang di-commit hanya berada di `frontend/src/admin/**`.
 
 ### Yang Tidak Bisa Diverifikasi

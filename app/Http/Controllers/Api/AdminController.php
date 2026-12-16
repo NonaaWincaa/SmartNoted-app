@@ -53,8 +53,9 @@ class AdminController extends Controller
     {
         $page = max(1, (int) $request->query('page', 1));
         $perPage = max(1, min(50, (int) $request->query('per_page', 10)));
+        $search = $request->query('search');
 
-        $data = $this->metrics->getContentByModule($module, $page, $perPage);
+        $data = $this->metrics->getContentByModule($module, $page, $perPage, $search);
         if ($data === null) {
             return response()->json([
                 'status' => 'error',

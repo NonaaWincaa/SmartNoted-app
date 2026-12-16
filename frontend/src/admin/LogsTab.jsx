@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import EmptyState from "../components/EmptyState";
 import LoadingSpinner from "../components/LoadingSpinner";
 import AdminPagination from "./AdminPagination";
 import styles from "./AdminDashboard.module.css";
@@ -103,10 +102,20 @@ function LogsTab({ refreshKey }) {
 
       {!loading && !error && items.length === 0 && (
         <div className={styles.tableCardBodyPadded}>
-          <EmptyState
-            title="Belum ada log aktivitas"
-            description="Perubahan peran dan penghapusan pengguna oleh admin akan tercatat di sini."
-          />
+          <div className={styles.dashedEmpty}>
+            <span className={styles.dashedEmptyIcon} aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <circle cx="12" cy="14" r="3" />
+                <polyline points="12 12.8 12 14 13 14.5" />
+              </svg>
+            </span>
+            <h3 className={styles.dashedEmptyTitle}>Belum ada log aktivitas</h3>
+            <p className={styles.dashedEmptyDesc}>
+              Perubahan peran dan penghapusan pengguna oleh admin akan tercatat di sini.
+            </p>
+          </div>
         </div>
       )}
 

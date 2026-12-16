@@ -250,14 +250,15 @@ class AdminMetrics
     /**
      * Konten modul secara read-only dan berhalaman tanpa membocorkan isi pesan chat atau catatan tugas.
      */
-    public function getContentByModule(string $module, int $page = 1, int $perPage = 10): ?array
+    public function getContentByModule(string $module, int $page = 1, int $perPage = 10, ?string $search = null): ?array
     {
         $perPage = max(1, min(50, $perPage));
+        $trimmedSearch = trim((string) $search);
 
         return match ($module) {
-            'kalender' => $this->getKalenderContent($page, $perPage),
-            'cloud' => $this->getCloudContent($page, $perPage),
-            'kolaborasi' => $this->getKolaborasiContent($page, $perPage),
+            'kalender' => $this->getKalenderContent($page, $perPage, $trimmedSearch),
+            'cloud' => $this->getCloudContent($page, $perPage, $trimmedSearch),
+            'kolaborasi' => $this->getKolaborasiContent($page, $perPage, $trimmedSearch),
             default => null,
         };
     }
@@ -303,10 +304,23 @@ class AdminMetrics
         ];
     }
 
-    private function getKalenderContent(int $page, int $perPage): array
+    private function getKalenderContent(int $page, int $perPage, string $search = ''): array
     {
-        $paginator = KalenderTask::with('user:id,name,email')
-            ->select(['id', 'user_id', 'title', 'date', 'time', 'priority', 'created_at'])
+        $query = KalenderTask::with('user:id,name,email')
+            ->select(['id', 'user_id', 'title', 'date', 'time', 'priority', 'created_at']);
+
+        if ($search !== '') {
+            $like = '%' . mb_strtolower($search) . '%';
+            $query->where(function (Builder $q) use ($like) {
+                $q->whereRaw('LOWER(title) LIKE ?', [$like])
+                    ->orWhereHas('user', function (Builder $uq) use ($like) {
+                        $uq->whereRaw('LOWER(name) LIKE ?', [$like])
+                            ->orWhereRaw('LOWER(email) LIKE ?', [$like]);
+                    });
+            });
+        }
+
+        $paginator = $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage, ['*'], 'page', $page);
@@ -335,10 +349,24 @@ class AdminMetrics
         ];
     }
 
-    private function getCloudContent(int $page, int $perPage): array
+    private function getCloudContent(int $page, int $perPage, string $search = ''): array
     {
-        $paginator = CloudFile::with('user:id,name,email')
-            ->select(['id', 'user_id', 'title', 'type', 'size_bytes', 'size_label', 'created_at'])
+        $query = CloudFile::with('user:id,name,email')
+            ->select(['id', 'user_id', 'title', 'type', 'size_bytes', 'size_label', 'created_at']);
+
+        if ($search !== '') {
+            $like = '%' . mb_strtolower($search) . '%';
+            $query->where(function (Builder $q) use ($like) {
+                $q->whereRaw('LOWER(title) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(type) LIKE ?', [$like])
+                    ->orWhereHas('user', function (Builder $uq) use ($like) {
+                        $uq->whereRaw('LOWER(name) LIKE ?', [$like])
+                            ->orWhereRaw('LOWER(email) LIKE ?', [$like]);
+                    });
+            });
+        }
+
+        $paginator = $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage, ['*'], 'page', $page);
@@ -367,12 +395,26 @@ class AdminMetrics
         ];
     }
 
-    private function getKolaborasiContent(int $page, int $perPage): array
+    private function getKolaborasiContent(int $page, int $perPage, string $search = ''): array
     {
-        $paginator = KolaborasiRoom::with('user:id,name,email')
+        $query = KolaborasiRoom::with('user:id,name,email')
             ->select(['id', 'user_id', 'title', 'meeting_code', 'is_active', 'created_at'])
             ->withCount('members')
-            ->withMax('messages', 'created_at')
+            ->withMax('messages', 'created_at');
+
+        if ($search !== '') {
+            $like = '%' . mb_strtolower($search) . '%';
+            $query->where(function (Builder $q) use ($like) {
+                $q->whereRaw('LOWER(title) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(meeting_code) LIKE ?', [$like])
+                    ->orWhereHas('user', function (Builder $uq) use ($like) {
+                        $uq->whereRaw('LOWER(name) LIKE ?', [$like])
+                            ->orWhereRaw('LOWER(email) LIKE ?', [$like]);
+                    });
+            });
+        }
+
+        $paginator = $query
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage, ['*'], 'page', $page);
