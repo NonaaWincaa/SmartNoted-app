@@ -182,12 +182,9 @@ const Home = () => {
                   <div className={`${styles.iconBox} ${styles[f.variant]}`}>
                     <i className={f.icon} aria-hidden="true"></i>
                   </div>
-                  <div className={styles.featureFloatWrap}>
-                    <span className={`${styles.featureFloatChip} ${styles[`chip_${f.variant}`]}`}>
-                      <i className={f.chipIcon} aria-hidden="true"></i>
-                      <span>{f.chip}</span>
-                    </span>
-                  </div>
+                  <span className={`${styles.featureTag} ${styles[`tag_${f.variant}`]}`}>
+                    {f.tag}
+                  </span>
                 </div>
                 <h3>{f.title}</h3>
                 <p>{f.text}</p>

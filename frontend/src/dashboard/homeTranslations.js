@@ -20,8 +20,6 @@ export const HOME_TRANSLATIONS = {
       {
         key: "calendar",
         tag: "Jadwal",
-        chip: "H-1 Deadline!",
-        chipIcon: "ri-alarm-line",
         title: "Kalender Tugas",
         text: "Catat deadline kuliahmu dan lihat semua tugas dalam satu pandangan rapi. Gak ada lagi tugas yang terlewat!",
         variant: "blue",
@@ -31,8 +29,6 @@ export const HOME_TRANSLATIONS = {
       {
         key: "cloud",
         tag: "Arsip",
-        chip: "Modul.pdf",
-        chipIcon: "ri-file-pdf-fill",
         title: "Cloud Materi",
         text: "Simpan modul PDF, foto papan tulis, sampai catatan penting. Cari file jadi secepat kilat!",
         variant: "amber",
@@ -42,8 +38,6 @@ export const HOME_TRANSLATIONS = {
       {
         key: "collab",
         tag: "Bareng Teman",
-        chip: "3 aktif",
-        chipIcon: "ri-chat-smile-2-line",
         title: "Ruang Kolaborasi",
         text: "Kerja kelompok makin seru. Bagikan kode room, diskusi di chat, dan selesaikan misi bareng teman.",
         variant: "mint",
@@ -53,8 +47,6 @@ export const HOME_TRANSLATIONS = {
       {
         key: "notes",
         tag: "Segera Hadir",
-        chip: "Disematkan",
-        chipIcon: "ri-pushpin-fill",
         title: "Catatan Pintar",
         text: "Tulis materi kuliah dengan editor simpel. Bisa di-pin, dikasih tag, dan terhubung langsung ke file Cloud-mu.",
         variant: "purple",
@@ -102,8 +94,6 @@ export const HOME_TRANSLATIONS = {
       {
         key: "calendar",
         tag: "Schedule",
-        chip: "Due Tomorrow!",
-        chipIcon: "ri-alarm-line",
         title: "Task Calendar",
         text: "Track every deadline in one clean monthly view. Never miss a submission again!",
         variant: "blue",
@@ -113,8 +103,6 @@ export const HOME_TRANSLATIONS = {
       {
         key: "cloud",
         tag: "Storage",
-        chip: "Module.pdf",
-        chipIcon: "ri-file-pdf-fill",
         title: "Material Cloud",
         text: "Keep PDF modules, whiteboard photos, and key handouts safe. Find files in seconds!",
         variant: "amber",
@@ -124,8 +112,6 @@ export const HOME_TRANSLATIONS = {
       {
         key: "collab",
         tag: "Teamwork",
-        chip: "3 online",
-        chipIcon: "ri-chat-smile-2-line",
         title: "Study Rooms",
         text: "Make group projects fun. Share a room code, chat live, and finish missions together.",
         variant: "mint",
@@ -135,8 +121,6 @@ export const HOME_TRANSLATIONS = {
       {
         key: "notes",
         tag: "Coming Soon",
-        chip: "Pinned",
-        chipIcon: "ri-pushpin-fill",
         title: "Smart Notes",
         text: "Write lecture notes in a simple editor. Pin, tag, and link straight to your Cloud files.",
         variant: "purple",
