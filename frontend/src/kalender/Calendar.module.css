@@ -53,6 +53,7 @@
 }
 
 .cell {
+  min-width: 0;
   min-height: 72px;
   background: var(--bg);
   border: 2px solid var(--line);
@@ -65,9 +66,10 @@
   justify-content: space-between;
 }
 
-.cell:hover {
-  border-color: var(--blue-500);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .cell:hover {
+    border-color: var(--blue-500);
+  }
 }
 
 .emptyCell {
@@ -276,9 +278,9 @@
 }
 
 .iconBtn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   border: 2px solid var(--line);
   background: var(--surface);
   display: flex;
@@ -288,8 +290,10 @@
   transition: var(--transition);
 }
 
-.iconBtn:hover {
-  border-color: var(--navy-900);
+@media (hover: hover) {
+  .iconBtn:hover {
+    border-color: var(--navy-900);
+  }
 }
 
 .taskNote {
@@ -309,6 +313,65 @@
 
 @media (max-width: 968px) {
   .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .calendarPage {
+    padding: 20px 14px 36px;
+  }
+
+  .pageTitle {
+    font-size: 28px;
+    margin-bottom: 24px;
+  }
+
+  .leftPane,
+  .summarySection {
+    padding: 16px;
+  }
+
+  .navContainer {
+    margin-bottom: 18px;
+    gap: 8px;
+  }
+
+  .navTitle {
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .grid {
+    gap: 4px;
+  }
+
+  .dayHeader {
+    font-size: 12px;
+    padding-bottom: 6px;
+  }
+
+  .cell {
+    min-height: 52px;
+    padding: 4px;
+    border-radius: 10px;
+  }
+
+  .todayCell .dayNum {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+
+  .dayNum {
+    font-size: 12px;
+  }
+
+  .formRow {
+    grid-template-columns: 1fr;
+  }
+
+  .taskGrid {
     grid-template-columns: 1fr;
   }
 }

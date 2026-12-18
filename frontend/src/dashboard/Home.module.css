@@ -61,6 +61,8 @@
 }
 
 .loginBtn {
+  min-height: 44px;
+  padding: 0 8px;
   background: none;
   border: none;
   font-family: var(--font-sans);
@@ -427,6 +429,25 @@
 }
 
 @media (max-width: 640px) {
+  .headerInner {
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .authActions {
+    gap: 10px;
+  }
+
+  .hero {
+    margin: 32px auto 64px;
+    gap: 32px;
+    padding: 0 16px;
+  }
+
+  .heroTitle {
+    font-size: 32px;
+  }
+
   .features {
     padding: 64px 16px;
   }

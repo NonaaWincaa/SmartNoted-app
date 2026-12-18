@@ -191,7 +191,15 @@ const Navbar = () => {
     ...(storedUser?.role === "admin" ? [{ to: "/admin", label: isEn ? "Admin Panel" : "Panel Admin" }] : []),
   ];
 
+  const bottomNavItems = [
+    { to: "/dashboard", label: "Dashboard", icon: "ri-home-5-line", activeIcon: "ri-home-5-fill" },
+    { to: "/calendar", label: isEn ? "Calendar" : "Kalender", icon: "ri-calendar-event-line", activeIcon: "ri-calendar-event-fill" },
+    { to: "/cloud", label: "Cloud", icon: "ri-cloud-line", activeIcon: "ri-cloud-fill" },
+    { to: "/collaboration", label: isEn ? "Collaboration" : "Kolaborasi", icon: "ri-team-line", activeIcon: "ri-team-fill" },
+  ];
+
   return (
+    <>
     <header className={styles.header}>
       <nav className={styles.inner} aria-label={isEn ? "Main navigation" : "Navigasi utama"}>
         <Brand to={homePath} onClick={closeAllMenus} />
@@ -396,11 +404,19 @@ const Navbar = () => {
             </div>
           </div>
 
-          {!isDashboardPage && (
+          {!isDashboardPage && storedUser?.role === "admin" && (
             <button
               type="button"
               className={styles.menuToggle}
-              aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-label={
+                menuOpen
+                  ? isEn
+                    ? "Close navigation menu"
+                    : "Tutup menu navigasi"
+                  : isEn
+                    ? "Open navigation menu"
+                    : "Buka menu navigasi"
+              }
               aria-expanded={menuOpen}
               aria-controls="navbar-mobile-drawer"
               onClick={() => {
@@ -416,7 +432,7 @@ const Navbar = () => {
         </div>
       </nav>
 
-      {!isDashboardPage && menuOpen && (
+      {!isDashboardPage && storedUser?.role === "admin" && menuOpen && (
         <>
           <div
             className={styles.drawerBackdrop}
@@ -458,6 +474,28 @@ const Navbar = () => {
         </>
       )}
     </header>
+
+    <nav className={styles.bottomNav} aria-label={isEn ? "Mobile navigation" : "Navigasi bawah"}>
+      <ul className={styles.bottomNavList}>
+        {bottomNavItems.map((item) => {
+          const active = isActive(item.to);
+          return (
+            <li key={item.to} className={styles.bottomNavItem}>
+              <Link
+                to={item.to}
+                className={`${styles.bottomNavLink} ${active ? styles.bottomNavActive : ""}`}
+                aria-current={active ? "page" : undefined}
+                onClick={closeAllMenus}
+              >
+                <i className={active ? item.activeIcon : item.icon} aria-hidden="true"></i>
+                <span className={styles.bottomNavLabel}>{item.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+    </>
   );
 };
 

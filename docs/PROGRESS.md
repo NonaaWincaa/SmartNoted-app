@@ -127,6 +127,38 @@
   - Grid fitur diberi ritme visual bervariasi: bento `7/5` & `5/7` dengan border atas berwarna & tag miring di desktop (`1280px`), `2 kolom` di tablet (`<=968px`), dan `1 kolom` rapi di mobile (`<=640px` / `375px`).
   - Semua teks Landing dipindahkan ke `frontend/src/dashboard/homeTranslations.js` (`id` + `en`, mendengarkan `sn-lang-change` & `storage`).
 
+## Tahap 9: Navbar, Footer Global, 404, & Audit Responsivitas (SELESAI)
+- [x] **Audit 5 file setengah jadi:** `Footer.jsx`, `Footer.module.css`, `Navbar.module.css`, `NotFound.jsx`, dan `NotFound.module.css` (untracked) sudah lolos `npm run build` awal dan tidak mengubah logika/routing/API/auth.
+- [x] **Navbar global (`Navbar.jsx` & `Navbar.module.css`):**
+  - Item aktif desktop memakai pill `blue-100` (`#E3EBFF`) + teks `blue-600` + garis kuning `sun-400` (`4px`) di bawah.
+  - Badge notifikasi memakai `coral-500` dengan teks `navy-900` (kontras `5.51:1`, lolos WCAG AA 4.5:1) + border putih `2px`.
+  - Tombol bahasa, notifikasi, profil, dan item dropdown punya `aria-label`, tap target min `44px`, dan `:focus-visible` (`sun-400`).
+  - Mobile (`<= 767px`): bottom navigation **4 tab** (`Dashboard`, `Kalender`, `Cloud`, `Kolaborasi`) dengan ikon `ri-*` + label, indikator aktif `blue-100` + garis `sun-400`, aman `env(safe-area-inset-bottom)`, dan padding bawah pada `.app .main-content` (`80px`) & `.app footer` (`92px`) di `index.css`.
+  - Navbar atas mobile disederhanakan menjadi logo, bahasa, notifikasi, dan profil (tombol hamburger hanya muncul untuk role `admin` agar akses `/admin` tetap terjaga di mobile).
+  - Semua `:hover` dibungkus `@media (hover: hover)` tanpa `translate`/`scale`/blur berlebihan; `prefers-reduced-motion` diperluas ke `.bottomNavLink`.
+- [x] **Footer global (`Footer.jsx` & `Footer.module.css`):**
+  - Semua teks sudah lewat i18n (`id` + `en`) dengan sinkronisasi `sn-lang-change` & `storage`.
+  - Kontras di atas `navy-900` (`#0F1E5C`): putih `15.4:1`, `blue-100` `12.8:1`, `sun-400` hover `7.5:1`.
+  - Fokus keyboard terlihat (`sun-400`), `:hover` di `@media (hover: hover)`, tap target tautan `min-height: 44px` di mobile, kolom menumpuk rapi 1 kolom di `375px`.
+  - Landing `Home.jsx` berada di luar `MainLayout` dan hanya merender `<Footer variant="publik" />` satu kali (tidak ada footer ganda).
+- [x] **Halaman 404 (`NotFound.jsx` & `NotFound.module.css`):**
+  - Maskot `Noti` berekspresi `bingung`, badge miring `-3deg`, copywriting santai lewat i18n (`id` + `en`), memakai `Button` global dengan `useNavigate` (menghindari nested `<a><button>`), tombol penuh lebar & `min-height: 44px` di mobile.
+  - Route catch-all `<Route path="*" element={<NotFound />} />` sudah terdaftar di `App.jsx` baris 93 tanpa perlu menyentuh `App.jsx`.
+- [x] **Audit & perbaikan responsivitas (375/768/1280px):**
+  - `index.css`: `.calendar-right-pane` `min-width: 360px` dipindah ke `@media (min-width: 768px)` agar tidak overflow di 375px; tambah ruang bawah untuk bottom nav mobile.
+  - `Calendar.module.css`: tambah breakpoint `@media (max-width: 640px)` (padding lebih lega, grid `gap: 4px`, `.cell` `min-width: 0; min-height: 52px`, `.formRow` & `.taskGrid` 1 kolom, `.iconBtn` `44x44px`, hover di `@media (hover: hover)`).
+  - `Home.module.css`: rapikan padding header/hero & tap target `.loginBtn` (`min-height: 44px`) di `<= 640px`.
+  - `Dashboard.module.css`: rapikan padding/ukuran judul di `<= 640px` & `.actionBtn` `min-height: 44px`.
+  - `Auth.module.css`: padding drawer `28px 20px` di `<= 480px`, `.switchBtn` `min-height: 44px`, hover di `@media (hover: hover)`.
+- [x] **Verifikasi:** `npm run build` lolos (0 error, `917ms`), ESLint bersih pada `Navbar.jsx`, `Footer.jsx`, dan `NotFound.jsx` (0 error/warning), smoke test Vite dev server `HTTP 200`.
+- **Utang teknis (untuk Fase B):**
+  - Pemeriksaan console browser interaktif & uji end-to-end dengan backend nyata (login, register, tugas kalender, upload Cloud, room/chat, admin) masih perlu tes manual pengguna.
+  - `Noti.jsx` memiliki `aria-label` berbahasa Indonesia (belum mengikuti toggle `en`).
+  - `Dashboard.module.css` `.globalError` memakai teks `coral-500` di atas `#FFF0EE` (kontras bisa dipertegas di Fase B).
+  - `Admin` mobile saat ini masih memakai tombol hamburger untuk menjangkau `/admin` karena bottom nav dikunci 4 tab utama.
+  - `Button.module.css` masih memiliki hover `translateY` global di luar `@media (hover: hover)`.
+  - Pin Cloud hanya di `localStorage` dan thumbnail Office butuh backend (Fase B7).
+
 ---
 **LANGKAH BERIKUTNYA:**
-Lanjut ke Tahap 9: Navbar + Footer global, 404 Page, & audit responsivitas akhir (tunggu "lanjut" dari pengguna).
+Fase A selesai, menunggu persetujuan pengguna sebelum Fase B.

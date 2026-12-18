@@ -59,10 +59,16 @@ footer {
   font-size: 0.85rem !important;
 }
 
-/* Widen Calendar right pane form container */
+/* Widen Calendar right pane form container on desktop */
 .calendar-right-pane {
-  min-width: 360px !important;
+  min-width: 0;
   flex: 1 !important;
+}
+
+@media (min-width: 768px) {
+  .calendar-right-pane {
+    min-width: 360px !important;
+  }
 }
 
 /* Sticky footer at bottom of viewport */
@@ -74,4 +80,15 @@ footer {
 
 .main-content {
   flex: 1;
+}
+
+/* Ruang aman untuk bottom navigation mobile (<= 767px) */
+@media (max-width: 767px) {
+  .app .main-content {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }

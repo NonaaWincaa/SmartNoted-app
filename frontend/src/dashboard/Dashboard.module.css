@@ -215,6 +215,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 44px;
   text-decoration: none;
   color: var(--blue-600);
   font-weight: 700;
@@ -235,5 +236,29 @@
     flex-direction: column;
     text-align: center;
     gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard {
+    padding: 20px 14px 36px;
+  }
+
+  .welcome {
+    padding: 20px;
+    margin-bottom: 24px;
+    gap: 16px;
+  }
+
+  .greeting {
+    font-size: 28px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+  }
+
+  .grid {
+    gap: 20px;
   }
 }
