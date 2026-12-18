@@ -38,11 +38,17 @@ const Calendar = () => {
       const dayTasks = allTasks.filter(t => t.date === fullDate);
       const hasTask = dayTasks.length > 0;
       const isSelected = selectedDate === fullDate;
+      
+      const today = new Date();
+      const isToday = 
+        d === today.getDate() && 
+        currentDate.getMonth() === today.getMonth() && 
+        currentDate.getFullYear() === today.getFullYear();
 
       days.push(
         <div 
           key={d} 
-          className={`${styles.cell} ${isSelected ? styles.selectedCell : ""}`} 
+          className={`${styles.cell} ${isSelected ? styles.selectedCell : ""} ${isToday ? styles.todayCell : ""}`} 
           onClick={() => { setSelectedDate(fullDate); setEditingTask(null); }}
         >
           <span className={styles.dayNum}>{d}</span>

@@ -57,10 +57,12 @@
 
 ## Tahap 5: Redesain Kalender (SELESAI)
 - [x] Pembuatan `Calendar.module.css` dengan sel ukuran min 72px.
+- [x] Indikator hari ini dengan lingkaran biru pada nomor tanggal.
 - [x] Indikator prioritas berwarna (Coral, Sun, Mint) pada sel tanggal.
 - [x] Panel samping untuk tambah/edit tugas yang interaktif.
 - [x] Integrasi maskot Noti untuk empty state di kalender dan form.
 - [x] Daftar alarm dan tugas terjadwal dengan kartu bergaris prioritas.
+- [x] Verifikasi fitur: navigasi bulan, pilih tanggal, tambah, edit, dan hapus tugas.
 
 ---
 **LANGKAH BERIKUTNYA:**
