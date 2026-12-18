@@ -1,9 +1,16 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./Cloud.module.css";
-import api from "../services/api";
+import api, { getInitialLang } from "../services/api";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useToast } from "../components/Toast";
+import Button from "../components/Button";
+import Card from "../components/Card";
+import Noti from "../components/Noti";
+import { CLOUD_TRANSLATIONS } from "./cloudTranslations";
 
+// Selaras dengan validasi Laravel: 'file' => 'nullable|file|max:20480' (20 MB)
+const MAX_UPLOAD_MB = 20;
+const DOCUMENT_EXTENSIONS = new Set(["doc", "docx", "ppt", "pptx", "txt", "rtf", "odt"]);
 const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "gif", "bmp", "svg"]);
 const SPREADSHEET_EXTENSIONS = new Set(["xls", "xlsx", "csv", "ods"]);
 const AUDIO_EXTENSIONS = new Set(["mp3", "wav", "ogg", "m4a", "flac", "aac"]);
@@ -98,25 +105,25 @@ const getFileBadgeLabel = (file) => {
   return typeUpper || "FILE";
 };
 
+const isDocumentFile = (file) =>
+  DOCUMENT_EXTENSIONS.has(getFileExtension(file));
+
 const getFileToneClass = (file, stylesObj) => {
+  if (isPdfFile(file)) return stylesObj.tonePdf;
   if (isSpreadsheetFile(file)) return stylesObj.toneSpreadsheet;
   if (isImageFile(file)) return stylesObj.toneImage;
   if (isMediaFile(file)) return stylesObj.toneMedia;
-  return stylesObj.toneDocument;
+  if (isDocumentFile(file)) return stylesObj.toneDocument;
+  return stylesObj.toneOther;
 };
 
-const FILE_FILTERS = [
-  { key: "ALL", label: "Semua File" },
-  { key: "IMAGE", label: "Gambar" },
-  { key: "DOCUMENT", label: "Dokumen" },
-  { key: "MEDIA", label: "Audio/Video" },
-];
+const FILE_FILTER_KEYS = ["ALL", "IMAGE", "DOCUMENT", "MEDIA"];
 
-const formatTotalSizeId = (bytes) => {
+const formatTotalSizeId = (bytes, locale = "id-ID") => {
   const num = Number(bytes || 0);
   if (num <= 0) return "0 MB";
   const fmt = (val, decimals) =>
-    new Intl.NumberFormat("id-ID", {
+    new Intl.NumberFormat(locale, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     }).format(val);
@@ -130,22 +137,22 @@ const formatTotalSizeId = (bytes) => {
   return `${num} B`;
 };
 
-const formatUploadedTime = (isoString) => {
+const formatUploadedTime = (isoString, t, lang = "id") => {
   if (!isoString) return "";
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return "";
 
   const diffMinutes = Math.floor((Date.now() - date.getTime()) / 60000);
-  if (diffMinutes < 5) return "Baru saja";
-  if (diffMinutes < 60) return `${diffMinutes} mnt lalu`;
+  if (diffMinutes < 5) return t.justNow;
+  if (diffMinutes < 60) return t.minutesAgo(diffMinutes);
 
   const diffHours = Math.floor(diffMinutes / 60);
-  if (diffHours < 24) return `${diffHours} jam lalu`;
+  if (diffHours < 24) return t.hoursAgo(diffHours);
 
   const diffDays = Math.floor(diffHours / 24);
-  if (diffDays === 1) return "Kemarin";
+  if (diffDays === 1) return t.yesterday;
 
-  return date.toLocaleDateString("id-ID", {
+  return date.toLocaleDateString(lang === "en" ? "en-US" : "id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -153,102 +160,68 @@ const formatUploadedTime = (isoString) => {
 };
 
 function ThumbIllustration({ file }) {
+  if (isPdfFile(file)) {
+    return (
+      <div className={styles.thumbIconWrap} aria-hidden="true">
+        <i className="ri-file-pdf-2-line" />
+      </div>
+    );
+  }
+
   if (isSpreadsheetFile(file)) {
     return (
-      <svg
-        width="56"
-        height="56"
-        viewBox="0 0 64 64"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect
-          x="10"
-          y="12"
-          width="44"
-          height="40"
-          rx="6"
-          fill="#FFFFFF"
-          stroke="currentColor"
-          strokeWidth="2.2"
-        />
-        <path
-          d="M10 18C10 14.6863 12.6863 12 16 12H48C51.3137 12 54 14.6863 54 18V24H10V18Z"
-          fill="currentColor"
-        />
-        <line x1="10" y1="33" x2="54" y2="33" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.8" />
-        <line x1="10" y1="42" x2="54" y2="42" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.8" />
-        <line x1="26" y1="24" x2="26" y2="52" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.8" />
-        <line x1="40" y1="24" x2="40" y2="52" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.8" />
-      </svg>
+      <div className={styles.thumbIconWrap} aria-hidden="true">
+        <i className="ri-file-excel-2-line" />
+      </div>
     );
   }
 
   if (isImageFile(file)) {
     return (
-      <svg
-        width="56"
-        height="56"
-        viewBox="0 0 64 64"
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect
-          x="10"
-          y="14"
-          width="44"
-          height="36"
-          rx="6"
-          fill="#FFFFFF"
-          stroke="currentColor"
-          strokeWidth="2.2"
-        />
-        <circle cx="23" cy="26" r="4" fill="currentColor" />
-        <path
-          d="M14 44L27 31L36 40L42 34L50 44H14Z"
-          fill="currentColor"
-          fillOpacity="0.22"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <div className={styles.thumbIconWrap} aria-hidden="true">
+        <i className="ri-image-2-line" />
+      </div>
+    );
+  }
+
+  if (isAudioFile(file)) {
+    return (
+      <div className={styles.thumbIconWrap} aria-hidden="true">
+        <i className="ri-music-2-line" />
+      </div>
+    );
+  }
+
+  if (isVideoFile(file)) {
+    return (
+      <div className={styles.thumbIconWrap} aria-hidden="true">
+        <i className="ri-film-line" />
+      </div>
+    );
+  }
+
+  if (isDocumentFile(file)) {
+    return (
+      <div className={styles.thumbIconWrap} aria-hidden="true">
+        <i className="ri-file-text-line" />
+      </div>
     );
   }
 
   return (
-    <svg
-      width="56"
-      height="56"
-      viewBox="0 0 64 64"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M16 10H38L48 20V52C48 53.6569 46.6569 55 45 55H19C17.3431 55 16 53.6569 16 52V10Z"
-        fill="#FFFFFF"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M38 10V20H48"
-        fill="currentColor"
-        fillOpacity="0.18"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-      <line x1="23" y1="29" x2="41" y2="29" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      <line x1="23" y1="36" x2="41" y2="36" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      <line x1="23" y1="43" x2="34" y2="43" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
+    <div className={styles.thumbIconWrap} aria-hidden="true">
+      <i className="ri-file-3-line" />
+    </div>
   );
 }
 
 const Cloud = () => {
   const toast = useToast();
+  const [lang, setLang] = useState(getInitialLang);
+  const t = CLOUD_TRANSLATIONS[lang] || CLOUD_TRANSLATIONS.id;
+  const locale = lang === "en" ? "en-US" : "id-ID";
   const [files, setFiles] = useState([]);
+  const [storageInfo, setStorageInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -262,6 +235,7 @@ const Cloud = () => {
   const [previewTarget, setPreviewTarget] = useState(null);
   const [previewError, setPreviewError] = useState(false);
   const [brokenThumbs, setBrokenThumbs] = useState({});
+  const [isDragging, setIsDragging] = useState(false);
 
   const fileInputRef = useRef(null);
   const editInputRef = useRef(null);
@@ -270,20 +244,74 @@ const Cloud = () => {
   const previewPreviousFocusRef = useRef(null);
   const savingEditRef = useRef(false);
 
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    if (!uploading) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    if (!e.currentTarget.contains(e.relatedTarget)) {
+      setIsDragging(false);
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (uploading) return;
+    const droppedFile = e.dataTransfer?.files?.[0];
+    if (droppedFile) {
+      uploadSingleFile(droppedFile);
+    }
+  };
+
+  const handleDropZoneKeyDown = (e) => {
+    if (uploading) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInputRef.current?.click();
+    }
+  };
+
   const fetchFiles = () => {
     api
       .get("/cloud")
       .then((res) => {
         setFiles(res.data.data || []);
+        setStorageInfo(res.data.storage || null);
         setErrorMsg("");
       })
       .catch(() => {
-        setErrorMsg("Gagal memuat daftar file Cloud.");
+        setErrorMsg(t.loadError);
       })
       .finally(() => {
         setLoading(false);
       });
   };
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    const handleLangChange = (e) => {
+      if (e.detail === "id" || e.detail === "en") {
+        setLang(e.detail);
+      }
+    };
+    const handleStorage = (e) => {
+      if (e.key === "lang" || e.key === "lang_manual") {
+        setLang(getInitialLang());
+      }
+    };
+    window.addEventListener("sn-lang-change", handleLangChange);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener("sn-lang-change", handleLangChange);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
 
   useEffect(() => {
     fetchFiles();
@@ -341,8 +369,7 @@ const Cloud = () => {
     };
   }, [previewTarget]);
 
-  const handleUpload = async (e) => {
-    const file = e.target.files?.[0];
+  const uploadSingleFile = async (file) => {
     if (!file) return;
 
     const formData = new FormData();
@@ -356,15 +383,22 @@ const Cloud = () => {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setFiles((prev) => [res.data.data, ...prev]);
-      toast.success(`"${file.name}" berhasil diunggah.`);
+      toast.success(t.uploadSuccess(file.name));
     } catch (err) {
-      const msg =
-        err.response?.data?.message ||
-        "Gagal mengunggah file. Pastikan Anda sudah login.";
+      const msg = err.response?.data?.message || t.uploadError;
       setErrorMsg(msg);
       toast.error(msg);
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await uploadSingleFile(file);
+    } finally {
       e.target.value = "";
     }
   };
@@ -397,10 +431,10 @@ const Cloud = () => {
       setFiles((prev) =>
         prev.map((f) => (f.id === editTarget.id ? res.data.data : f))
       );
-      toast.success("Nama file berhasil diperbarui.");
+      toast.success(t.renameSuccess);
       setEditTarget(null);
     } catch (err) {
-      const msg = err.response?.data?.message || "Gagal memperbarui nama file.";
+      const msg = err.response?.data?.message || t.renameError;
       setErrorMsg(msg);
       toast.error(msg);
       setEditTarget(null);
@@ -415,10 +449,10 @@ const Cloud = () => {
     try {
       await api.delete(`/cloud/${deleteTarget.id}`);
       setFiles((prev) => prev.filter((f) => f.id !== deleteTarget.id));
-      toast.success("File berhasil dihapus.");
+      toast.success(t.deleteSuccess);
       setDeleteTarget(null);
     } catch (err) {
-      const msg = err.response?.data?.message || "Gagal menghapus file.";
+      const msg = err.response?.data?.message || t.deleteError;
       setErrorMsg(msg);
       toast.error(msg);
     } finally {
@@ -467,6 +501,15 @@ const Cloud = () => {
 
   const summaryBytes = useMemo(
     () =>
+      files.reduce(
+        (acc, item) => acc + Number(item?.size_bytes || 0),
+        0
+      ),
+    [files]
+  );
+
+  const filteredBytes = useMemo(
+    () =>
       filteredFiles.reduce(
         (acc, item) => acc + Number(item?.size_bytes || 0),
         0
@@ -474,114 +517,140 @@ const Cloud = () => {
     [filteredFiles]
   );
 
+  const hasQuota = Number(storageInfo?.quota_bytes) > 0;
+  const quotaBytes = hasQuota ? Number(storageInfo.quota_bytes) : 0;
+  const quotaPercentage = hasQuota
+    ? Math.min(Math.round((summaryBytes / quotaBytes) * 100), 100)
+    : 0;
+  const quotaHintText = !hasQuota
+    ? t.quotaHintNoLimit
+    : quotaPercentage > 90
+      ? t.quotaHintFull
+      : quotaPercentage > 80
+        ? t.quotaHintWarm
+        : t.quotaHintOk;
+
   const previewUrl = previewTarget ? resolveFileUrl(previewTarget) : "";
   const isPreviewPdf = previewTarget ? isPdfFile(previewTarget) : false;
 
   return (
-    <div className={`cloud-page ${styles.cloudPage}`}>
+    <div className={styles.cloudPage}>
       <div className={styles.container}>
-        <header className={styles.headerRow}>
-          <svg
-            className={styles.headerDecor}
-            viewBox="0 0 240 120"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle cx="198" cy="24" r="48" fill="#dce8ff" fillOpacity="0.6" />
-            <circle cx="144" cy="96" r="22" fill="#fde7b8" fillOpacity="0.65" />
-            <path
-              d="M178 74h-1.1a7 7 0 1 0-6.9 8.4h8a4.4 4.4 0 0 0 0-8.4z"
-              fill="#e3f5ed"
-              stroke="#bfd0ff"
-              strokeWidth="1.5"
-            />
-          </svg>
-
-          <div className={styles.headerText}>
-            <span className={styles.headerEyebrow}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
-              </svg>
-              Penyimpanan Materi
-            </span>
-            <h1 className={styles.title}>Ruang Cloud</h1>
-            <p className={styles.subtitle}>
-              Simpan, rapikan, dan buka file belajarmu kapan saja.
-            </p>
+        <header className={styles.header}>
+          <div className={styles.headerInfo}>
+            <div className={styles.badge}>
+              <i className="ri-cloud-line" aria-hidden="true" />
+              <span>{t.badge}</span>
+            </div>
+            <h1 className={styles.title}>{t.title}</h1>
+            <p className={styles.subtitle}>{t.subtitle}</p>
           </div>
 
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleUpload}
-            className={styles.hiddenInput}
-          />
-          <button
-            type="button"
-            className={styles.uploadBtn}
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploading}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-            <span>{uploading ? "Mengunggah..." : "Upload File"}</span>
-          </button>
+          <Card className={styles.quotaCard}>
+            <div className={styles.quotaInfo}>
+              <span className={styles.quotaLabel}>
+                {hasQuota ? t.quotaLabel : t.quotaUsedOnlyLabel}
+              </span>
+              <span className={styles.quotaValue}>
+                {formatTotalSizeId(summaryBytes, locale)}
+                {hasQuota ? ` / ${formatTotalSizeId(quotaBytes, locale)}` : ""}
+              </span>
+            </div>
+            {hasQuota && (
+              <div
+                className={styles.progressBar}
+                role="progressbar"
+                aria-valuenow={quotaPercentage}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={t.quotaLabel}
+              >
+                <div
+                  className={`${styles.progressFill} ${quotaPercentage > 90 ? styles.progressFillDanger : ""}`}
+                  style={{ width: `${quotaPercentage}%` }}
+                />
+              </div>
+            )}
+            <p className={styles.quotaHint}>{quotaHintText}</p>
+          </Card>
         </header>
 
-        <div className={styles.toolbarCard}>
-          <div className={styles.toolbar}>
-            <div className={styles.searchWrap}>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className={styles.searchIcon}
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-                type="text"
-                aria-label="Cari nama file"
-                placeholder="Cari nama file..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={styles.searchInput}
-              />
+        <div className={styles.mainActions}>
+          <div
+            role="button"
+            tabIndex={uploading ? -1 : 0}
+            aria-disabled={uploading}
+            aria-label={t.dropAriaLabel}
+            className={`${styles.dropZone} ${isDragging ? styles.dropZoneActive : ""} ${uploading ? styles.dropZoneDisabled : ""}`}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onKeyDown={handleDropZoneKeyDown}
+            onClick={() => {
+              if (!uploading) fileInputRef.current?.click();
+            }}
+          >
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleUpload}
+              className={styles.hiddenInput}
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+            <div className={styles.dropZoneContent}>
+              <div className={styles.dropIcon} aria-hidden="true">
+                <i className={uploading ? "ri-loader-4-line ri-spin" : "ri-upload-cloud-2-line"} />
+              </div>
+              <div className={styles.dropText}>
+                <h3>{uploading ? t.dropUploadingTitle : t.dropTitle}</h3>
+                <p>{t.dropSubtitle(MAX_UPLOAD_MB)}</p>
+              </div>
+              <span className={styles.dropCta} aria-hidden="true">
+                <i className={uploading ? "ri-time-line" : "ri-add-line"} />
+                <span>{uploading ? t.dropUploadingCta : t.dropCta}</span>
+              </span>
             </div>
-
-            {!loading && (
-              <p className={styles.summaryLine}>
-                {filteredFiles.length} file disimpan &middot;{" "}
-                {formatTotalSizeId(summaryBytes)}
-              </p>
-            )}
           </div>
 
-          <div className={styles.filterChips} role="group" aria-label="Filter tipe file">
-            {FILE_FILTERS.map((f) => {
-              const active = filterType === f.key;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  aria-pressed={active}
-                  className={`${styles.filterChip} ${active ? styles.filterChipActive : ""}`}
-                  onClick={() => setFilterType(f.key)}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
+          <div className={styles.toolbarCard}>
+            <div className={styles.toolbar}>
+              <div className={styles.searchBox}>
+                <i className="ri-search-line" aria-hidden="true" />
+                <input
+                  type="text"
+                  aria-label={t.searchAriaLabel}
+                  placeholder={t.searchPlaceholder}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+              {!loading && (
+                <p className={styles.summaryLine}>
+                  {t.summaryLine(
+                    filteredFiles.length,
+                    formatTotalSizeId(filteredBytes, locale)
+                  )}
+                </p>
+              )}
+            </div>
+
+            <div className={styles.filters} role="group" aria-label={t.filterAriaLabel}>
+              {FILE_FILTER_KEYS.map((key) => {
+                const active = filterType === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={active}
+                    className={`${styles.filterBtn} ${active ? styles.filterActive : ""}`}
+                    onClick={() => setFilterType(key)}
+                  >
+                    {t.filters[key]}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -610,7 +679,7 @@ const Cloud = () => {
           <div
             className={styles.cardGrid}
             aria-busy="true"
-            aria-label="Memuat file Cloud..."
+            aria-label={t.loadingAriaLabel}
           >
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div key={n} className={styles.skeletonCard} aria-hidden="true">
@@ -626,43 +695,26 @@ const Cloud = () => {
           </div>
         ) : filteredFiles.length === 0 ? (
           <div className={styles.emptyState}>
-            <div className={styles.emptyIllustration} aria-hidden="true">
-              <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-                <path
-                  d="M10 20C10 16.6863 12.6863 14 16 14H26L31 20H48C51.3137 20 54 22.6863 54 26V46C54 49.3137 51.3137 52 48 52H16C12.6863 52 10 49.3137 10 46V20Z"
-                  fill="#FFFFFF"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M32 42V30M32 30L27 35M32 30L37 35"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+            <Noti
+              expression={files.length === 0 ? "tidur" : "bingung"}
+              size={108}
+              className={styles.emptyNoti}
+            />
             <h2 className={styles.emptyTitle}>
-              {files.length === 0
-                ? "Ruang Cloud masih kosong"
-                : "File tidak ditemukan"}
+              {files.length === 0 ? t.emptyTitle : t.noResultTitle}
             </h2>
             <p className={styles.emptyText}>
-              {files.length === 0
-                ? "Unggah catatan kuliah, PDF, atau gambar pertamamu agar tersimpan rapi di sini."
-                : "Coba ubah kata kunci pencarian atau pilih filter tipe file lainnya."}
+              {files.length === 0 ? t.emptyText : t.noResultText}
             </p>
             {files.length === 0 && (
-              <button
-                type="button"
-                className={styles.uploadBtn}
+              <Button
+                variant="primary"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
               >
-                {uploading ? "Mengunggah..." : "+ Upload File"}
-              </button>
+                <i className="ri-upload-cloud-2-line" aria-hidden="true" />
+                <span>{uploading ? t.dropUploadingCta : t.emptyCta}</span>
+              </Button>
             )}
           </div>
         ) : (
@@ -670,10 +722,10 @@ const Cloud = () => {
             {filteredFiles.map((file) => {
               const badgeLabel = getFileBadgeLabel(file);
               const toneClass = getFileToneClass(file, styles);
-              const uploadedText = formatUploadedTime(file.created_at);
+              const uploadedText = formatUploadedTime(file.created_at, t, lang);
               const sizeDisplay =
                 file.size_bytes > 0
-                  ? formatTotalSizeId(file.size_bytes)
+                  ? formatTotalSizeId(file.size_bytes, locale)
                   : file.size_label || "0 MB";
               const fileUrl = resolveFileUrl(file);
               const serverThumb = resolveThumbnailUrl(file);
@@ -691,7 +743,7 @@ const Cloud = () => {
                     type="button"
                     className={styles.cardOpenTrigger}
                     onClick={() => handleOpenPreview(file)}
-                    aria-label={`Buka ${file.title}`}
+                    aria-label={t.openFileAria(file.title)}
                   />
 
                   <div className={`${styles.thumbArea} ${toneClass}`}>
@@ -725,25 +777,11 @@ const Cloud = () => {
                         className={`${styles.actionBtn} ${styles.downloadBtn}`}
                         disabled={!fileUrl}
                         onClick={() => handleDownload(file)}
-                        aria-label={`Unduh ${file.title}`}
-                        title="Unduh"
+                        aria-label={t.downloadAria(file.title)}
+                        title={t.download}
                       >
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                          <polyline points="7 10 12 15 17 10" />
-                          <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        <span className={styles.btnText}>Unduh</span>
+                        <i className="ri-download-2-line" aria-hidden="true" />
+                        <span className={styles.btnText}>{t.download}</span>
                       </button>
                     </div>
 
@@ -752,23 +790,10 @@ const Cloud = () => {
                         type="button"
                         className={`${styles.iconActionBtn} ${styles.editBtn}`}
                         onClick={() => handleEdit(file)}
-                        title={`Ubah nama ${file.title}`}
-                        aria-label="Ubah nama"
+                        title={t.renameTitleAttr(file.title)}
+                        aria-label={t.rename}
                       >
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                        </svg>
+                        <i className="ri-pencil-line" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -777,29 +802,14 @@ const Cloud = () => {
                           setDeleteTarget({
                             type: "file",
                             id: file.id,
-                            title: "Hapus File",
-                            message: "Apakah Anda yakin ingin menghapus file ini?",
+                            title: t.deleteDialogTitle,
+                            message: t.deleteDialogMessage,
                           })
                         }
-                        title={`Hapus ${file.title}`}
-                        aria-label="Hapus"
+                        title={t.deleteTitleAttr(file.title)}
+                        aria-label={t.delete}
                       >
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <polyline points="3 6 5 6 21 6" />
-                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                          <path d="M10 11v6" />
-                          <path d="M14 11v6" />
-                        </svg>
+                        <i className="ri-delete-bin-6-line" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -842,42 +852,27 @@ const Cloud = () => {
                   type="button"
                   className={styles.iconActionBtn}
                   onClick={handleClosePreview}
-                  aria-label="Tutup pratinjau"
-                  title="Tutup"
+                  aria-label={t.previewCloseAria}
+                  title={t.close}
                 >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <line x1="18" y1="6" x2="6" y2="18" />
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
+                  <i className="ri-close-line" aria-hidden="true" />
                 </button>
               </div>
 
               <div className={styles.previewModalBody}>
                 {!previewUrl ? (
-                  <p className={styles.previewFallback}>
-                    Pratinjau tidak tersedia karena file ini belum memiliki lampiran URL.
-                  </p>
+                  <p className={styles.previewFallback}>{t.previewNoUrl}</p>
                 ) : previewError ? (
                   <div className={styles.previewFallback}>
                     <p className={styles.previewFallbackText}>
-                      Pratinjau gagal dimuat. Pastikan file masih tersedia atau unduh file secara langsung.
+                      {t.previewLoadError}
                     </p>
                     <button
                       type="button"
                       className={`${styles.actionBtn} ${styles.downloadBtn}`}
                       onClick={() => handleDownload(previewTarget)}
                     >
-                      Unduh File
+                      {t.downloadFile}
                     </button>
                   </div>
                 ) : isImageFile(previewTarget) ? (
@@ -910,7 +905,7 @@ const Cloud = () => {
                 ) : (
                   <div className={styles.previewFallback}>
                     <p className={styles.previewFallbackText}>
-                      Pratinjau langsung tidak didukung untuk tipe file{" "}
+                      {t.previewUnsupportedPrefix}{" "}
                       <strong>{getFileBadgeLabel(previewTarget)}</strong>.
                     </p>
                     <button
@@ -918,7 +913,7 @@ const Cloud = () => {
                       className={`${styles.actionBtn} ${styles.downloadBtn}`}
                       onClick={() => handleDownload(previewTarget)}
                     >
-                      Unduh File
+                      {t.downloadFile}
                     </button>
                   </div>
                 )}
@@ -927,10 +922,10 @@ const Cloud = () => {
               <div className={styles.previewModalFooter}>
                 <span className={styles.summaryText}>
                   {previewTarget.size_bytes > 0
-                    ? formatTotalSizeId(previewTarget.size_bytes)
+                    ? formatTotalSizeId(previewTarget.size_bytes, locale)
                     : previewTarget.size_label || "0 MB"}
                   {previewTarget.created_at
-                    ? ` · ${formatUploadedTime(previewTarget.created_at)}`
+                    ? ` · ${formatUploadedTime(previewTarget.created_at, t, lang)}`
                     : ""}
                 </span>
                 <div className={styles.modalActions}>
@@ -940,7 +935,7 @@ const Cloud = () => {
                       className={`${styles.actionBtn} ${styles.downloadBtn}`}
                       onClick={() => handleDownload(previewTarget)}
                     >
-                      Unduh
+                      {t.download}
                     </button>
                   )}
                   <button
@@ -948,7 +943,7 @@ const Cloud = () => {
                     className={styles.modalCancelBtn}
                     onClick={handleClosePreview}
                   >
-                    Tutup
+                    {t.close}
                   </button>
                 </div>
               </div>
@@ -968,7 +963,7 @@ const Cloud = () => {
             >
               <div className={styles.modalHeader}>
                 <h3 id="rename-dialog-title" className={styles.modalTitle}>
-                  Ubah Nama File
+                  {t.renameModalTitle}
                 </h3>
                 <div className={styles.modalMeta}>
                   <span
@@ -987,7 +982,7 @@ const Cloud = () => {
 
               <form onSubmit={handleSaveEdit}>
                 <label htmlFor="rename-file-input" className={styles.modalLabel}>
-                  Nama file
+                  {t.renameInputLabel}
                 </label>
                 <input
                   id="rename-file-input"
@@ -995,7 +990,7 @@ const Cloud = () => {
                   type="text"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  placeholder="Masukkan nama file..."
+                  placeholder={t.renameInputPlaceholder}
                   className={styles.modalInput}
                   disabled={savingEdit}
                 />
@@ -1007,14 +1002,14 @@ const Cloud = () => {
                     onClick={handleCloseEditModal}
                     disabled={savingEdit}
                   >
-                    Batal
+                    {t.cancel}
                   </button>
                   <button
                     type="submit"
                     className={styles.modalSaveBtn}
                     disabled={savingEdit || !editTitle.trim()}
                   >
-                    {savingEdit ? "Menyimpan..." : "Simpan"}
+                    {savingEdit ? t.saving : t.save}
                   </button>
                 </div>
               </form>
@@ -1024,10 +1019,8 @@ const Cloud = () => {
 
         <ConfirmDialog
           open={deleteTarget !== null}
-          title={deleteTarget?.title || "Konfirmasi Hapus"}
-          message={
-            deleteTarget?.message || "Apakah Anda yakin ingin menghapus data ini?"
-          }
+          title={deleteTarget?.title || t.confirmDeleteTitle}
+          message={deleteTarget?.message || t.confirmDeleteMessage}
           loading={deleting}
           onCancel={() => setDeleteTarget(null)}
           onConfirm={handleConfirmDelete}

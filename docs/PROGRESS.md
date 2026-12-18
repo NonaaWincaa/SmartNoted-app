@@ -64,6 +64,21 @@
 - [x] Daftar alarm dan tugas terjadwal dengan kartu bergaris prioritas.
 - [x] Verifikasi fitur: navigasi bulan, pilih tanggal, tambah, edit, dan hapus tugas.
 
+## Tahap 6: Redesain Cloud (SELESAI)
+- [x] Pembuatan `frontend/src/cloud/cloudTranslations.js` (`id` + `en`) mengikuti pola `dashboardTranslations.js` & `profileTranslations.js`, dengan sinkronisasi `sn-lang-change` & `storage`.
+- [x] Perbaikan audit C1–C7:
+  - C1: Build Vite bersih (`npm run build` lolos 0 error, ESLint 0 error).
+  - C2: Ekstrak fungsi pembantu `uploadSingleFile(file)` agar `handleDrop` tidak memanggil `handleUpload` dengan event palsu (`e.target.value = ""` tetap di `handleUpload`).
+  - C3: Kuota & batas file disesuaikan dengan backend Laravel (`Modules/Cloud/app/Http/Controllers/Api/CloudController.php`): kuota **20 GB** dibaca dari `res.data.storage` (jika tidak tersedia, hanya tampil total terpakai tanpa angka palsu) dan batas unggah **20 MB** (`max:20480`, PHP Laragon `2G`).
+  - C4: Kembalikan aksesibilitas toolbar (`aria-label` cari, `role="group"` + `aria-label` filter, `aria-pressed`, baris ringkasan jumlah & ukuran file) dan keyboard access pada `dropZone` (`role="button"`, `tabIndex=0`, Enter/Space, tanpa `<button>` bersarang).
+  - C5: Semua teks Cloud (header, kuota, dropZone, filter, empty state, modal, toast, dialog hapus, waktu relatif) lewat i18n `cloudTranslations.js`.
+  - C6: Verifikasi class global `cloud-page` tidak dipakai di CSS/JS mana pun di `frontend/src`.
+  - C7: Verifikasi `remixicon` (`^4.7.0`) terpasang di `package.json`, di-import di `src/main.jsx`, dan font ter-bundle ke `dist/assets/`.
+  - C8: Smoke test server Vite dev (`HTTP 200`). Pemeriksaan console browser interaktif & alur backend nyata perlu tes manual pengguna.
+- [x] Pembaruan `Cloud.module.css` sesuai token `tokens.css`: drop zone dashed 2px + state aktif drag, kartu kuota dengan progress bar (biru normal, coral >90%), grid file 4 kolom desktop / 3 kolom tablet / min 2 kolom di mobile (375px), ikon tipe berwarna (PDF coral, gambar mint, dokumen biru, spreadsheet mint-tua, audio/video violet hemat, lainnya netral), efek 3D pressed, tap target min 44px, fokus keyboard terlihat, animasi hemat (`transform`/`opacity`) & `prefers-reduced-motion`.
+- [x] EmptyState menggunakan maskot `Noti` (`tidur` saat kosong, `bingung` saat hasil cari kosong) + komponen `Button`, `Card`, `ConfirmDialog`, dan `useToast`.
+- [x] Semua handler lama dipertahankan utuh (upload, preview PDF/gambar/audio/video, rename, hapus lewat `ConfirmDialog`, filter, pencarian, `brokenThumbs`).
+
 ---
 **LANGKAH BERIKUTNYA:**
-Lanjut ke Tahap 6: Cloud - Grid file dengan ikon berwarna, drag-drop area, dan progress bar kuota.
+Lanjut ke Tahap 7: Kolaborasi — Room cards, chat, dan input join.
