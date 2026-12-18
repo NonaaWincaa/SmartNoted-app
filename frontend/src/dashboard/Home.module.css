@@ -248,40 +248,34 @@
 
 .featureCard {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   border: 2px solid var(--line-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-3d);
   padding: 28px;
   display: flex;
   flex-direction: column;
-  will-change: transform;
-  animation: floatCard 3.4s ease-in-out infinite;
   transition: opacity 0.45s ease;
 }
 
 .featureCard_blue {
   background: #F4F7FF;
   border-top: 6px solid var(--blue-600);
-  animation-delay: 0s;
 }
 
 .featureCard_amber {
   background: #FFF9EE;
   border-top: 6px solid var(--sun-400);
-  animation-delay: -0.9s;
 }
 
 .featureCard_mint {
   background: #F0FCF7;
   border-top: 6px solid var(--mint-500);
-  animation-delay: -1.8s;
 }
 
 .featureCard_purple {
   background: #F7F4FF;
   border-top: 6px solid var(--violet-500);
-  animation-delay: -2.7s;
 }
 
 .featureCardTop {
@@ -314,24 +308,36 @@
   animation: floatSoft 2.8s ease-in-out infinite;
 }
 
-.featureTag {
-  display: inline-flex;
+.featureFloatWrap {
+  display: flex;
   align-items: center;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 0.76rem;
-  font-weight: 800;
-  border: 2px solid var(--navy-900);
-  transform: rotate(2deg);
-  white-space: nowrap;
-  will-change: transform;
-  animation: floatTag 3.2s ease-in-out infinite;
+  padding-top: 12px;
 }
 
-.tag_blue { background: var(--blue-100); color: var(--blue-600); }
-.tag_amber { background: #FDE7B8; color: #8A5100; }
-.tag_mint { background: #D7F7EA; color: #0B6E4F; }
-.tag_purple { background: #EAE4FF; color: #4D2EC9; }
+.featureFloatChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  box-shadow: var(--shadow-3d);
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+  will-change: transform;
+  animation: float 4s ease-in-out infinite;
+}
+
+.featureFloatChip i {
+  font-size: 1.05rem;
+}
+
+.chip_blue { color: var(--blue-600); animation-delay: 0s; }
+.chip_amber { color: #B45309; animation-delay: -2s; }
+.chip_mint { color: #0B6E4F; animation-delay: -1s; }
+.chip_purple { color: #5636D6; animation-delay: -3s; }
 
 .featureCard h3 {
   position: relative;
@@ -492,8 +498,8 @@
   .notiMain,
   .floatingCard1,
   .floatingCard2,
+  .featureFloatChip,
   .iconBox,
-  .featureTag,
   .featureNoti,
   .stepsMedia {
     opacity: 1 !important;
