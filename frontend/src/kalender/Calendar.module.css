@@ -4,11 +4,59 @@
   padding: 40px 24px;
 }
 
+.headerBand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 28px;
+  margin-bottom: 24px;
+  background: var(--page-accent-soft, #FFE9E4);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3d);
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.headerBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--navy-900);
+  border: 2px solid var(--page-accent, var(--coral-500));
+  font-size: 0.8rem;
+  font-weight: 800;
+  transform: rotate(-1.5deg);
+}
+
 .pageTitle {
   text-align: left;
   font-size: clamp(1.75rem, 3vw, 2.25rem);
   color: var(--navy-900);
-  margin-bottom: 24px;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.pageSubtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.96rem;
+  line-height: 1.45;
+  max-width: 560px;
+}
+
+.headerNoti {
+  flex-shrink: 0;
 }
 
 .layout {
@@ -333,9 +381,13 @@
     padding: 20px 16px 36px;
   }
 
+  .headerBand {
+    padding: 18px;
+    gap: 12px;
+  }
+
   .pageTitle {
-    font-size: 28px;
-    margin-bottom: 24px;
+    font-size: 26px;
   }
 
   .leftPane,

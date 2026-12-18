@@ -17,7 +17,7 @@
 
 /* Header Hero */
 .hero {
-  background: var(--surface);
+  background: var(--page-accent-soft, #D3F2E5);
   border: 2px solid var(--line-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-3d);
@@ -38,8 +38,8 @@
   width: 180px;
   height: 180px;
   border-radius: 50%;
-  background: var(--blue-100);
-  opacity: 0.7;
+  background: var(--surface);
+  opacity: 0.45;
   pointer-events: none;
 }
 

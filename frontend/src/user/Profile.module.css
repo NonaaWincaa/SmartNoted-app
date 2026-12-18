@@ -7,6 +7,11 @@
 
 .pageHeader {
   margin-bottom: 24px;
+  padding: 22px 26px;
+  background: var(--page-accent-soft, #E9E2FF);
+  border: 2px solid var(--line-strong, #bdc9e1);
+  border-radius: var(--radius-lg, 24px);
+  box-shadow: var(--shadow-3d, 0 4px 0 #bdc9e1);
   display: flex;
   align-items: center;
   justify-content: space-between;

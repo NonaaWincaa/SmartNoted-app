@@ -21,6 +21,19 @@
   --line-strong: #BDC9E1;
   --muted: #4A5A8A;
 
+  /* Per-Page Background & Accent Tokens */
+  --bg-dashboard: #EEF3FF;
+  --bg-calendar: #EEF3FF;
+  --bg-calendar-blob: #FFE9E4;
+  --bg-cloud: #FFF7E6;
+  --bg-collab: #E6F7F0;
+  --bg-profile: #F2EFFF;
+  --bg-admin: #F1F4FB;
+  --page-bg: var(--bg);
+  --page-accent: var(--blue-600);
+  --page-accent-soft: var(--blue-100);
+  --page-accent-blob: #DBE6FF;
+
   /* Typography */
   --font-display: 'Baloo 2', system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -111,9 +124,53 @@ body::before {
   z-index: -1;
 }
 
+/* Theme per halaman (di-set lewat data-page di MainLayout) */
+[data-page="dashboard"] {
+  --page-bg: var(--bg-dashboard);
+  --page-accent: var(--blue-600);
+  --page-accent-soft: var(--blue-100);
+  --page-accent-blob: #D6E3FF;
+}
+
+[data-page="calendar"] {
+  --page-bg: var(--bg-calendar);
+  --page-accent: var(--coral-500);
+  --page-accent-soft: #FFE9E4;
+  --page-accent-blob: var(--bg-calendar-blob);
+}
+
+[data-page="cloud"] {
+  --page-bg: var(--bg-cloud);
+  --page-accent: var(--sun-400);
+  --page-accent-soft: #FFF0C8;
+  --page-accent-blob: #FFE8B3;
+}
+
+[data-page="collab"] {
+  --page-bg: var(--bg-collab);
+  --page-accent: var(--mint-500);
+  --page-accent-soft: #D3F2E5;
+  --page-accent-blob: #C7EFE0;
+}
+
+[data-page="profile"] {
+  --page-bg: var(--bg-profile);
+  --page-accent: var(--violet-500);
+  --page-accent-soft: #E9E2FF;
+  --page-accent-blob: #DFD5FF;
+}
+
+[data-page="admin"] {
+  --page-bg: var(--bg-admin);
+  --page-accent: var(--navy-800);
+  --page-accent-soft: #E1E7F5;
+  --page-accent-blob: #D8E0F2;
+}
+
 /* Mode Gelap (Placeholder) */
 @media (prefers-color-scheme: dark) {
   :root {
-    /* TODO: Define dark mode tokens */
+    /* TODO Fase B10: definisikan versi gelap --bg-dashboard, --bg-calendar,
+       --bg-cloud, --bg-collab, --bg-profile, --bg-admin, dan --surface */
   }
 }

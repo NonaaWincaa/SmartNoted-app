@@ -132,7 +132,17 @@ const Calendar = () => {
 
   return (
     <div className={styles.calendarPage}>
-      <h1 className={styles.pageTitle}>{t.title}</h1>
+      <header className={styles.headerBand}>
+        <div className={styles.headerText}>
+          <span className={styles.headerBadge}>
+            <i className="ri-calendar-check-line" aria-hidden="true" />
+            <span>{t.badge}</span>
+          </span>
+          <h1 className={styles.pageTitle}>{t.title}</h1>
+          <p className={styles.pageSubtitle}>{t.subtitle}</p>
+        </div>
+        <Noti size={76} expression="semangat" className={styles.headerNoti} />
+      </header>
 
       <div className={styles.layout}>
         <div className={styles.leftPane}>

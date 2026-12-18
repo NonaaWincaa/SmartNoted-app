@@ -21,6 +21,11 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
   gap: 20px;
   align-items: center;
+  padding: 22px 26px;
+  background: var(--page-accent-soft, #FFF0C8);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3d);
 }
 
 .headerInfo {
@@ -36,11 +41,11 @@
   width: fit-content;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
-  background: var(--blue-100);
-  color: var(--blue-600);
-  border: 2px solid var(--blue-500);
+  background: var(--surface);
+  color: var(--navy-900);
+  border: 2px solid var(--page-accent, var(--sun-400));
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.02em;
   transform: rotate(-1.5deg);
 }

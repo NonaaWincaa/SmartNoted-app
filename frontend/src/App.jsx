@@ -1,7 +1,8 @@
 ﻿import { Suspense, lazy } from "react";
-import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import PageBackground from "./components/PageBackground";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ErrorBoundary from "./components/ErrorBoundary";
 import LoadingSpinner from "./components/LoadingSpinner";
@@ -16,9 +17,22 @@ const Cloud = lazy(() => import("./cloud/Cloud"));
 const Collaboration = lazy(() => import("./kolaborasi/Collaboration"));
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
 
+const resolvePageTheme = (pathname) => {
+  if (pathname.startsWith("/calendar")) return "calendar";
+  if (pathname.startsWith("/cloud")) return "cloud";
+  if (pathname.startsWith("/collaboration")) return "collab";
+  if (pathname.startsWith("/profile")) return "profile";
+  if (pathname.startsWith("/admin")) return "admin";
+  return "dashboard";
+};
+
 function MainLayout() {
+  const { pathname } = useLocation();
+  const pageTheme = resolvePageTheme(pathname);
+
   return (
-    <div className="app-wrapper">
+    <div className="app-wrapper" data-page={pageTheme}>
+      <PageBackground page={pageTheme} />
       <div className="app">
         <Navbar />
         <main className="main-content">

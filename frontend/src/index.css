@@ -72,7 +72,14 @@ footer {
 }
 
 /* Sticky footer at bottom of viewport */
+.app-wrapper {
+  position: relative;
+  min-height: 100vh;
+}
+
 .app {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;

@@ -8,11 +8,11 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 48px;
-  background: var(--surface);
-  padding: 32px;
+  margin-bottom: 32px;
+  background: var(--page-accent-soft, var(--blue-100));
+  padding: 24px 32px;
   border-radius: var(--radius-lg);
-  border: 2px solid var(--line);
+  border: 2px solid var(--line-strong);
   box-shadow: var(--shadow-3d);
   position: relative;
   overflow: hidden;
@@ -21,14 +21,15 @@
 .welcome::after {
   content: "";
   position: absolute;
-  top: -20px;
-  right: -20px;
-  width: 150px;
-  height: 150px;
-  background: var(--blue-100);
-  filter: blur(40px);
+  top: -32px;
+  right: -32px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: var(--surface);
   z-index: 0;
-  opacity: 0.5;
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .welcomeText {
