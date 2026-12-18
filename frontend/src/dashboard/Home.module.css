@@ -184,26 +184,32 @@
 
 @keyframes float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
+  50% { transform: translateY(-16px); }
+}
+
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 @keyframes floatSoft {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  50% { transform: translateY(-10px); }
 }
 
 @keyframes floatTag {
-  0%, 100% { transform: translateY(0) rotate(2deg); }
-  50% { transform: translateY(-4px) rotate(-1.5deg); }
+  0%, 100% { transform: translateY(0) rotate(3deg); }
+  50% { transform: translateY(-6px) rotate(-3deg); }
 }
 
 @keyframes floatNoti {
   0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-8px) rotate(4deg); }
+  50% { transform: translateY(-10px) rotate(6deg); }
 }
 
 .notiMain {
-  animation: floatSoft 5s ease-in-out infinite;
+  will-change: transform;
+  animation: floatSoft 3.8s ease-in-out infinite;
 }
 
 /* Features */
@@ -249,35 +255,33 @@
   padding: 28px;
   display: flex;
   flex-direction: column;
-  transition: opacity 0.45s ease, transform 0.45s ease;
-}
-
-.featureWide {
-  grid-column: span 7;
-}
-
-.featureCompact {
-  grid-column: span 5;
+  will-change: transform;
+  animation: floatCard 3.4s ease-in-out infinite;
+  transition: opacity 0.45s ease;
 }
 
 .featureCard_blue {
   background: #F4F7FF;
   border-top: 6px solid var(--blue-600);
+  animation-delay: 0s;
 }
 
 .featureCard_amber {
   background: #FFF9EE;
   border-top: 6px solid var(--sun-400);
+  animation-delay: -0.9s;
 }
 
 .featureCard_mint {
   background: #F0FCF7;
   border-top: 6px solid var(--mint-500);
+  animation-delay: -1.8s;
 }
 
 .featureCard_purple {
   background: #F7F4FF;
   border-top: 6px solid var(--violet-500);
+  animation-delay: -2.7s;
 }
 
 .featureCardTop {
@@ -286,6 +290,14 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 18px;
+}
+
+.featureWide {
+  grid-column: span 7;
+}
+
+.featureCompact {
+  grid-column: span 5;
 }
 
 .iconBox {
@@ -298,7 +310,8 @@
   font-size: 24px;
   border: 2px solid var(--navy-900);
   flex-shrink: 0;
-  animation: floatSoft 4.2s ease-in-out infinite;
+  will-change: transform;
+  animation: floatSoft 2.8s ease-in-out infinite;
 }
 
 .featureTag {
@@ -311,7 +324,8 @@
   border: 2px solid var(--navy-900);
   transform: rotate(2deg);
   white-space: nowrap;
-  animation: floatTag 4.8s ease-in-out infinite;
+  will-change: transform;
+  animation: floatTag 3.2s ease-in-out infinite;
 }
 
 .tag_blue { background: var(--blue-100); color: var(--blue-600); }
@@ -368,7 +382,8 @@
 .stepsMedia {
   display: flex;
   justify-content: center;
-  animation: floatSoft 5.5s ease-in-out infinite;
+  will-change: transform;
+  animation: floatSoft 4s ease-in-out infinite;
 }
 
 /* Steps */
@@ -422,7 +437,6 @@
 
 .visible {
   opacity: 1;
-  transform: translateY(0);
 }
 
 /* Responsive */
