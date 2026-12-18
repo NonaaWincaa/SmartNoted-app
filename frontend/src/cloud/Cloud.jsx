@@ -237,6 +237,7 @@ const Cloud = () => {
   const [previewTarget, setPreviewTarget] = useState(null);
   const [previewError, setPreviewError] = useState(false);
   const [brokenThumbs, setBrokenThumbs] = useState({});
+  const [loadedThumbs, setLoadedThumbs] = useState({});
   const [isDragging, setIsDragging] = useState(false);
   const { isPinned, togglePin } = useCloudPins(files, loading);
 
@@ -490,6 +491,10 @@ const Cloud = () => {
     setBrokenThumbs((prev) => (prev[fileId] ? prev : { ...prev, [fileId]: true }));
   };
 
+  const markThumbLoaded = (fileId) => {
+    setLoadedThumbs((prev) => (prev[fileId] ? prev : { ...prev, [fileId]: true }));
+  };
+
   const handleTogglePin = (e, file) => {
     e.stopPropagation();
     const nowPinned = togglePin(file.id);
@@ -603,13 +608,19 @@ const Cloud = () => {
             </span>
           )}
           {showThumbImage ? (
-            <img
-              src={thumbSrc}
-              alt={file.title}
-              className={styles.thumbImage}
-              loading="lazy"
-              onError={() => markThumbBroken(file.id)}
-            />
+            <>
+              {!loadedThumbs[file.id] && (
+                <div className={styles.thumbSkeleton} aria-hidden="true" />
+              )}
+              <img
+                src={thumbSrc}
+                alt={file.title}
+                className={`${styles.thumbImage} ${loadedThumbs[file.id] ? styles.thumbImageLoaded : styles.thumbImageLoading}`}
+                loading="lazy"
+                onLoad={() => markThumbLoaded(file.id)}
+                onError={() => markThumbBroken(file.id)}
+              />
+            </>
           ) : showPdfThumb ? (
             <PdfThumbnail
               url={fileUrl}

@@ -113,6 +113,12 @@
   - Penambahan maskot `Noti` (`semangat`) di header, eyebrow badge miring `-1.5deg`, font **Baloo 2** / **Plus Jakarta Sans**, kartu/KPI/tabel 3D (`border: 2px`, `shadow 0 4px 0`), tab & tombol `min-height: 44px` dengan efek pressed 3D.
   - Logika, tab hash, endpoint `adminApi.js`, `OverviewTab`, `UsersTab`, `ContentTab`, `LogsTab`, dan `AdminConfirmDialog` tidak diubah.
 
+### Perbaikan Thumbnail Gambar Asli & Kurangi Hover Cloud
+- [x] **Diagnosis thumbnail PNG:** `Cloud.jsx` sudah benar merender `<img>` via URL publik `http://127.0.0.1:8000/storage/...` (`asset('storage/' . $file_path)`). Penyebab gambar tampil sebagai ikon adalah **symlink `public/storage` belum ada** (`php artisan storage:link` belum dijalankan) sehingga semua request `/storage/...` menghasilkan 404 → `brokenThumbs` fallback ikon.
+- [x] Menjalankan `php artisan storage:link` → symlink `public/storage` tersambung ke `storage/app/public`, dan verifikasi `HEAD http://127.0.0.1:8000/storage/cloud_files/9/qFZ2SR1rW2h4LZq8yC4k2z9mwVMbVWcrN9H1F89Q.png` mengembalikan **`HTTP 200 (image/png)`**.
+- [x] Menambahkan skeleton loading tipis berbasis `opacity` saat `<img>` memuat (`loadedThumbs` + fade `150ms`), tetap menjaga `object-fit: cover`, `loading="lazy"`, badge putih solid kiri atas, pin kanan atas, dan fallback `brokenThumbs`.
+- [x] **Kurangi hover di `Cloud.module.css`:** Menghapus efek hover pada `.fileCard` dan `.dropZone`, menghapus `translateY`/`scale`/bayangan tambahan saat hover, dan membungkus sisa hover warna latar/border (`150ms`) pada tombol Unduh/edit/hapus/pin/filter/modal di dalam `@media (hover: hover)`. Efek `:active` (turun `3px`) dan `:focus-visible` dipertahankan.
+
 ---
 **LANGKAH BERIKUTNYA:**
 Lanjut ke Tahap 9: Navbar + Footer global, 404 Page, & audit responsivitas akhir (tunggu "lanjut" dari pengguna).

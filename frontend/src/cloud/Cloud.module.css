@@ -154,11 +154,6 @@
     box-shadow var(--transition);
 }
 
-.dropZone:hover:not(.dropZoneDisabled) {
-  border-color: var(--blue-500);
-  background: #F6F9FF;
-}
-
 .dropZone:active:not(.dropZoneDisabled) {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--line);
@@ -330,13 +325,14 @@
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 3px 0 var(--line-strong);
-  transition: transform var(--transition), box-shadow var(--transition),
-    background-color var(--transition), border-color var(--transition);
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-.filterBtn:hover {
-  background: var(--blue-100);
-  border-color: var(--blue-500);
+@media (hover: hover) {
+  .filterBtn:hover {
+    background: var(--blue-100);
+    border-color: var(--blue-500);
+  }
 }
 
 .filterBtn:active {
@@ -351,9 +347,11 @@
   box-shadow: 0 3px 0 var(--navy-900);
 }
 
-.filterActive:hover {
-  background: var(--blue-500);
-  border-color: var(--navy-900);
+@media (hover: hover) {
+  .filterActive:hover {
+    background: var(--blue-500);
+    border-color: var(--navy-900);
+  }
 }
 
 .filterActive:active {
@@ -453,23 +451,12 @@
   border-radius: var(--radius-md);
   padding: 12px;
   box-shadow: 0 4px 0 var(--line-strong);
-  transition: transform 200ms cubic-bezier(.2, .8, .2, 1),
-    box-shadow 200ms cubic-bezier(.2, .8, .2, 1),
-    border-color 200ms cubic-bezier(.2, .8, .2, 1);
 }
 
 .fileCardPinned {
   border-color: #B77109;
   box-shadow: 0 4px 0 var(--sun-400);
   animation: pinCardPop 200ms cubic-bezier(.2, .8, .2, 1);
-}
-
-@media (hover: hover) {
-  .fileCard:hover {
-    border-color: var(--blue-500);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 0 var(--line-strong);
-  }
 }
 
 .fileCard:active {
@@ -514,6 +501,15 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: opacity 150ms ease;
+}
+
+.thumbImageLoading {
+  opacity: 0;
+}
+
+.thumbImageLoaded {
+  opacity: 1;
 }
 
 .typePill {
@@ -549,13 +545,14 @@
   font-size: 1.15rem;
   cursor: pointer;
   box-shadow: 0 3px 0 rgba(15, 30, 92, 0.16);
-  transition: transform 180ms cubic-bezier(.2, .8, .2, 1),
-    opacity 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
-.pinBtn:hover {
-  border-color: var(--navy-900);
-  background: #FFF6E0;
+@media (hover: hover) {
+  .pinBtn:hover {
+    border-color: var(--navy-900);
+    background: #FFF6E0;
+  }
 }
 
 .pinBtn:active {
@@ -569,8 +566,10 @@
   transform: rotate(-8deg);
 }
 
-.pinBtnActive:hover {
-  background: #FFB63D;
+@media (hover: hover) {
+  .pinBtnActive:hover {
+    background: #FFB63D;
+  }
 }
 
 .pinnedSticker {
@@ -714,8 +713,8 @@
   font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform var(--transition), box-shadow var(--transition),
-    background-color var(--transition), border-color var(--transition);
+  transition: background-color 150ms ease, border-color 150ms ease,
+    color 150ms ease;
 }
 
 .actionBtn i {
@@ -730,11 +729,12 @@
   box-shadow: 0 3px 0 var(--blue-500);
 }
 
-.downloadBtn:hover:not(:disabled) {
-  background: var(--blue-600);
-  color: var(--surface);
-  border-color: var(--navy-900);
-  box-shadow: 0 3px 0 var(--navy-900);
+@media (hover: hover) {
+  .downloadBtn:hover:not(:disabled) {
+    background: var(--blue-600);
+    color: var(--surface);
+    border-color: var(--navy-900);
+  }
 }
 
 .downloadBtn:active:not(:disabled) {
@@ -767,9 +767,8 @@
   font-size: 1.1rem;
   cursor: pointer;
   box-shadow: 0 3px 0 var(--line-strong);
-  transition: transform var(--transition), box-shadow var(--transition),
-    background-color var(--transition), border-color var(--transition),
-    color var(--transition);
+  transition: background-color 150ms ease, border-color 150ms ease,
+    color 150ms ease;
 }
 
 .iconActionBtn:active {
@@ -777,18 +776,18 @@
   box-shadow: 0 0 0 var(--line-strong);
 }
 
-.editBtn:hover {
-  background: #FFF6E0;
-  border-color: var(--sun-400);
-  color: #9A5B00;
-  box-shadow: 0 3px 0 var(--sun-400);
-}
+@media (hover: hover) {
+  .editBtn:hover {
+    background: #FFF6E0;
+    border-color: var(--sun-400);
+    color: #9A5B00;
+  }
 
-.deleteBtn:hover {
-  background: #FFF0ED;
-  border-color: var(--coral-500);
-  color: var(--coral-500);
-  box-shadow: 0 3px 0 var(--coral-500);
+  .deleteBtn:hover {
+    background: #FFF0ED;
+    border-color: var(--coral-500);
+    color: var(--coral-500);
+  }
 }
 
 /* Focus Visibility */
@@ -1113,8 +1112,7 @@
   font-size: 0.95rem;
   font-weight: 800;
   cursor: pointer;
-  transition: transform var(--transition), box-shadow var(--transition),
-    background-color var(--transition);
+  transition: background-color 150ms ease;
 }
 
 .modalCancelBtn {
@@ -1124,8 +1122,10 @@
   box-shadow: 0 3px 0 var(--line-strong);
 }
 
-.modalCancelBtn:hover:not(:disabled) {
-  background: var(--bg);
+@media (hover: hover) {
+  .modalCancelBtn:hover:not(:disabled) {
+    background: var(--bg);
+  }
 }
 
 .modalCancelBtn:active:not(:disabled) {
@@ -1140,8 +1140,10 @@
   box-shadow: 0 3px 0 var(--navy-900);
 }
 
-.modalSaveBtn:hover:not(:disabled) {
-  background: var(--blue-500);
+@media (hover: hover) {
+  .modalSaveBtn:hover:not(:disabled) {
+    background: var(--blue-500);
+  }
 }
 
 .modalSaveBtn:active:not(:disabled) {
@@ -1240,6 +1242,7 @@
   .modalSaveBtn,
   .progressFill,
   .thumbSkeleton,
+  .thumbImage,
   .pdfCanvas,
   .skeletonThumb,
   .skeletonLineLg,
@@ -1249,7 +1252,6 @@
     transition: none !important;
   }
 
-  .fileCard:hover,
   .fileCard:active,
   .dropZoneActive,
   .dropZone:active,
