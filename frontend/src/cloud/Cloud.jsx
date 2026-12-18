@@ -602,11 +602,6 @@ const Cloud = () => {
               aria-hidden="true"
             />
           </button>
-          {pinned && (
-            <span className={styles.pinnedSticker} aria-hidden="true">
-              {t.pinnedSticker}
-            </span>
-          )}
           {showThumbImage ? (
             <>
               {!loadedThumbs[file.id] && (
