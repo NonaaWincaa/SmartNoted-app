@@ -119,6 +119,14 @@
 - [x] Menambahkan skeleton loading tipis berbasis `opacity` saat `<img>` memuat (`loadedThumbs` + fade `150ms`), tetap menjaga `object-fit: cover`, `loading="lazy"`, badge putih solid kiri atas, pin kanan atas, dan fallback `brokenThumbs`.
 - [x] **Kurangi hover di `Cloud.module.css`:** Menghapus efek hover pada `.fileCard` dan `.dropZone`, menghapus `translateY`/`scale`/bayangan tambahan saat hover, dan membungkus sisa hover warna latar/border (`150ms`) pada tombol Unduh/edit/hapus/pin/filter/modal di dalam `@media (hover: hover)`. Efek `:active` (turun `3px`) dan `:focus-visible` dipertahankan.
 
+### Perbaikan Seksi Fitur Kosong di Landing Page
+- [x] **Akar masalah:** Komponen `Card.jsx` tidak meneruskan prop `ref` ke elemen `<div>`. Di `Home.jsx`, keempat kartu fitur memakai `<Card ref={...} />`, sehingga `scrollRefs.current[1..4]` tidak pernah berisi node DOM dan `IntersectionObserver` tidak pernah menambahkan class `.visible`. Karena `.featureCard` sebelumnya di-set default `opacity: 0` di `Home.module.css`, keempat kartu terkunci tak terlihat di semua ukuran layar (375/768/1280px).
+- [x] **Perbaikan:**
+  - `Card.jsx` sekarang meneruskan prop `ref` ke elemen `<div>`.
+  - Animasi reveal di `Home.jsx` & `Home.module.css` diubah menjadi **progressive enhancement**: default terlihat (`opacity: 1; transform: none`), hanya menyembunyikan sementara (`.revealInit`) elemen di bawah lipatan layar saat `IntersectionObserver` tersedia & tidak `prefers-reduced-motion`, lalu langsung `unobserve` setelah muncul.
+  - Grid fitur diberi ritme visual bervariasi: bento `7/5` & `5/7` dengan border atas berwarna & tag miring di desktop (`1280px`), `2 kolom` di tablet (`<=968px`), dan `1 kolom` rapi di mobile (`<=640px` / `375px`).
+  - Semua teks Landing dipindahkan ke `frontend/src/dashboard/homeTranslations.js` (`id` + `en`, mendengarkan `sn-lang-change` & `storage`).
+
 ---
 **LANGKAH BERIKUTNYA:**
 Lanjut ke Tahap 9: Navbar + Footer global, 404 Page, & audit responsivitas akhir (tunggu "lanjut" dari pengguna).
