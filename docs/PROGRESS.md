@@ -91,6 +91,17 @@
   - Pin saat ini hanya tersimpan di `localStorage` browser/perangkat (belum sinkron lintas perangkat via API backend).
   - Thumbnail asli dokumen Office (`DOCX/XLSX/PPTX`) butuh konversi di backend (Fase B7).
 
+## Tahap 7: Redesain Kolaborasi (SELESAI)
+- [x] Pembuatan `frontend/src/kolaborasi/collaborationTranslations.js` (`id` + `en`) dengan sinkronisasi `sn-lang-change` & `storage` (menggantikan teks Inggris hardcode `"Invite member via email..."` dll.).
+- [x] Pembuatan `frontend/src/kolaborasi/Collaboration.module.css` sesuai `tokens.css` (menggantikan inline styles & `mainkolaborasi.css` pada `Collaboration.jsx`).
+- [x] Redesain `Collaboration.jsx`:
+  - Hero gamified dengan badge miring, judul **Baloo 2**, maskot `Noti` (`semangat`), tombol 3D **Buat Grup / Rapat**, serta quick-link **Google Meet** & **Zoom**.
+  - Kartu **Join Input** (mendukung `Enter` maupun klik tombol **Gabung**, tetap membuka tautan `http/https` langsung atau `POST /kolaborasi/rooms/join`).
+  - Layout 2 kolom desktop / 1 kolom mobile: kartu room 3D dengan kode grup + tombol salin kode (tanpa nested `<button>`), panel anggota grup (form undang email, chip role, hapus via `ConfirmDialog`), dan **Live Chat** dengan gelembung pesan (milik sendiri vs teman), empty state `Noti` (`bingung` / `senang`), dan composer `min 44px`.
+  - Toast feedback (`useToast`) untuk aksi buat/gabung/salin kode/undang/hapus/kirim.
+  - Aksesibilitas (`aria-label`, `aria-pressed`, `role="log"`, `aria-live="polite"`, `:focus-visible`, kontras >= 4.5:1) & `prefers-reduced-motion`.
+  - Semua API/endpoint & logika lama dipertahankan utuh (tidak menyentuh Laravel).
+
 ---
 **LANGKAH BERIKUTNYA:**
-Lanjut ke Tahap 7: Kolaborasi — Room cards, chat, dan input join (tunggu "lanjut" dari pengguna).
+Lanjut ke Tahap 8: Profil + Admin Panel (tunggu "lanjut" dari pengguna).

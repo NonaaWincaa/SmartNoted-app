@@ -1,9 +1,17 @@
-﻿import React, { useState, useEffect } from "react";
-import "../styles/mainkolaborasi.css";
-import api from "../services/api";
+﻿import { useEffect, useRef, useState } from "react";
+import styles from "./Collaboration.module.css";
+import api, { getInitialLang } from "../services/api";
 import ConfirmDialog from "../components/ConfirmDialog";
+import { useToast } from "../components/Toast";
+import Button from "../components/Button";
+import Noti from "../components/Noti";
+import { COLLABORATION_TRANSLATIONS } from "./collaborationTranslations";
 
 const Collaboration = () => {
+  const toast = useToast();
+  const [lang, setLang] = useState(getInitialLang);
+  const t = COLLABORATION_TRANSLATIONS[lang] || COLLABORATION_TRANSLATIONS.id;
+
   const [meetingCode, setMeetingCode] = useState("");
   const [rooms, setRooms] = useState([]);
   const [selectedRoomId, setSelectedRoomId] = useState(null);
@@ -13,6 +21,7 @@ const Collaboration = () => {
   const [sending, setSending] = useState(false);
   const [memberToRemove, setMemberToRemove] = useState(null);
   const [removingMember, setRemovingMember] = useState(false);
+  const chatEndRef = useRef(null);
 
   let currentUser = null;
   try {
@@ -21,8 +30,32 @@ const Collaboration = () => {
     currentUser = null;
   }
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    const handleLangChange = (e) => {
+      if (e.detail === "id" || e.detail === "en") {
+        setLang(e.detail);
+      }
+    };
+    const handleStorage = (e) => {
+      if (e.key === "lang" || e.key === "lang_manual") {
+        setLang(getInitialLang());
+      }
+    };
+    window.addEventListener("sn-lang-change", handleLangChange);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener("sn-lang-change", handleLangChange);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
+
   const fetchKolaborasi = () => {
-    api.get("/kolaborasi")
+    api
+      .get("/kolaborasi")
       .then((res) => {
         const fetchedRooms = res.data.data?.rooms || [];
         setRooms(fetchedRooms);
@@ -38,38 +71,59 @@ const Collaboration = () => {
     fetchKolaborasi();
   }, []);
 
-  const selectedRoom = rooms.find((r) => r.id === selectedRoomId) || rooms[0] || null;
-  const isRoomAdmin = selectedRoom && currentUser && (selectedRoom.user_id === currentUser.id || currentUser.role === "admin");
+  const selectedRoom =
+    rooms.find((r) => r.id === selectedRoomId) || rooms[0] || null;
+  const isRoomAdmin =
+    selectedRoom &&
+    currentUser &&
+    (selectedRoom.user_id === currentUser.id || currentUser.role === "admin");
 
   const handleCreateRoom = async () => {
-    const title = window.prompt("Nama Grup Diskusi / Rapat Baru:", "Grup Belajar Baru");
+    const title = window.prompt(t.createRoomPrompt, t.createRoomDefault);
     if (!title || !title.trim()) return;
     try {
       const res = await api.post("/kolaborasi/rooms", { title: title.trim() });
       const newRoom = res.data.data;
       setRooms([newRoom, ...rooms]);
       setSelectedRoomId(newRoom.id);
+      toast.success(t.createRoomSuccess(newRoom.title || title.trim()));
     } catch (err) {
       console.error("Gagal membuat grup:", err);
+      toast.error(err.response?.data?.message || t.createRoomError);
     }
   };
 
-  const handleJoinRoom = async () => {
+  const handleJoinRoom = async (e) => {
+    if (e?.preventDefault) e.preventDefault();
     if (!meetingCode) return;
     if (meetingCode.startsWith("http://") || meetingCode.startsWith("https://")) {
       window.open(meetingCode, "_blank");
       return;
     }
     try {
-      const res = await api.post("/kolaborasi/rooms/join", { meeting_code: meetingCode });
+      const res = await api.post("/kolaborasi/rooms/join", {
+        meeting_code: meetingCode,
+      });
       const joined = res.data.data;
       if (!rooms.some((r) => r.id === joined.id)) {
         setRooms([joined, ...rooms]);
       }
       setSelectedRoomId(joined.id);
       setMeetingCode("");
+      toast.success(t.joinRoomSuccess(joined.title || joined.meeting_code));
     } catch (err) {
       console.error("Gagal bergabung ke grup:", err);
+      toast.error(err.response?.data?.message || t.joinRoomError);
+    }
+  };
+
+  const handleCopyCode = async (code) => {
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      toast.success(t.copyCodeSuccess(code));
+    } catch {
+      toast.error(t.copyCodeError);
     }
   };
 
@@ -77,11 +131,15 @@ const Collaboration = () => {
     e.preventDefault();
     if (!selectedRoom || !inviteEmail.trim()) return;
     try {
-      await api.post(`/kolaborasi/rooms/${selectedRoom.id}/members`, { email: inviteEmail.trim() });
+      await api.post(`/kolaborasi/rooms/${selectedRoom.id}/members`, {
+        email: inviteEmail.trim(),
+      });
       setInviteEmail("");
+      toast.success(t.addMemberSuccess);
       fetchKolaborasi();
     } catch (err) {
       console.error("Gagal menambahkan member:", err);
+      toast.error(err.response?.data?.message || t.addMemberError);
     }
   };
 
@@ -89,11 +147,15 @@ const Collaboration = () => {
     if (!selectedRoom || !memberToRemove) return;
     setRemovingMember(true);
     try {
-      await api.delete(`/kolaborasi/rooms/${selectedRoom.id}/members/${memberToRemove}`);
+      await api.delete(
+        `/kolaborasi/rooms/${selectedRoom.id}/members/${memberToRemove}`
+      );
       setMemberToRemove(null);
+      toast.success(t.removeMemberSuccess);
       fetchKolaborasi();
     } catch (err) {
       console.error("Gagal menghapus member:", err);
+      toast.error(err.response?.data?.message || t.removeMemberError);
     } finally {
       setRemovingMember(false);
     }
@@ -110,169 +172,337 @@ const Collaboration = () => {
       });
       setMessages([...messages, res.data.data]);
       setNewMessage("");
+      requestAnimationFrame(() => {
+        chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
     } catch (err) {
       console.error("Gagal mengirim pesan:", err);
+      toast.error(err.response?.data?.message || t.sendError);
     } finally {
       setSending(false);
     }
   };
 
   const roomMessages = selectedRoom
-    ? messages.filter((m) => m.room_id === selectedRoom.id || m.room_id === null)
+    ? messages.filter(
+        (m) => m.room_id === selectedRoom.id || m.room_id === null
+      )
     : messages;
 
   return (
-    <div className="meet-container" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", minHeight: "calc(100vh - 160px)", gap: "2.5rem", padding: "2rem 5%", flexWrap: "wrap" }}>
-        <div className="meet-left" style={{ flex: 1, minWidth: "300px", maxWidth: "520px" }}>
-            <h1 style={{ fontSize: "2.5rem", color: "#111827", lineHeight: "1.2", marginBottom: "1rem" }}>Kolaborasi video & diskusi berkualitas tinggi untuk semua orang.</h1>
-            <p style={{ fontSize: "1.05rem", color: "#6b7280", marginBottom: "1.75rem" }}>Smart Noted kini menyediakan ruang rapat & grup diskusi instan dengan manajemen member.</p>
+    <div className={styles.collabPage}>
+      <div className={styles.container}>
+        {/* Hero */}
+        <header className={styles.hero}>
+          <div className={styles.heroContent}>
+            <span className={styles.badge}>
+              <i className="ri-team-line" aria-hidden="true" />
+              <span>{t.badge}</span>
+            </span>
+            <h1 className={styles.title}>{t.title}</h1>
+            <p className={styles.subtitle}>{t.subtitle}</p>
 
-            <div className="action-row" style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
-                <button className="btn-new-meeting" style={{ background: "#4f46e5", color: "white", padding: "0.8rem 1.25rem", borderRadius: "4px", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.5rem" }} onClick={handleCreateRoom}>
-                    <i className="ri-video-add-line"></i> Buat Grup / Rapat
-                </button>
-                <a href="https://meet.google.com/new" target="_blank" rel="noreferrer" style={{ background: "#eef2ff", color: "#4f46e5", padding: "0.8rem 1rem", borderRadius: "4px", textDecoration: "none", fontWeight: 600, fontSize: "0.9rem", display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                    <i className="ri-video-chat-line"></i> Google Meet
-                </a>
-                <a href="https://zoom.us/start/videomeeting" target="_blank" rel="noreferrer" style={{ background: "#eef2ff", color: "#1e3a8a", padding: "0.8rem 1rem", borderRadius: "4px", textDecoration: "none", fontWeight: 600, fontSize: "0.9rem", display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                    <i className="ri-vidicon-line"></i> Zoom
-                </a>
+            <div className={styles.heroActions}>
+              <Button variant="primary" onClick={handleCreateRoom}>
+                <i className="ri-video-add-line" aria-hidden="true" />
+                <span>{t.createRoom}</span>
+              </Button>
+              <a
+                href="https://meet.google.com/new"
+                target="_blank"
+                rel="noreferrer"
+                className={`${styles.quickLink} ${styles.quickLinkMeet}`}
+              >
+                <i className="ri-video-chat-line" aria-hidden="true" />
+                <span>{t.googleMeet}</span>
+              </a>
+              <a
+                href="https://zoom.us/start/videomeeting"
+                target="_blank"
+                rel="noreferrer"
+                className={`${styles.quickLink} ${styles.quickLinkZoom}`}
+              >
+                <i className="ri-vidicon-line" aria-hidden="true" />
+                <span>{t.zoom}</span>
+              </a>
             </div>
+          </div>
 
-            <div className="action-row" style={{ display: "flex", gap: "1rem", alignItems: "center", marginTop: "1rem" }}>
-                <div className="join-input-group" style={{ display: "flex", alignItems: "center", border: "1px solid #747775", borderRadius: "4px", padding: "0.4rem 0.8rem", background: "white", flex: 1 }}>
-                    <i className="ri-keyboard-line" style={{ color: "#5f6368", marginRight: "0.5rem" }}></i>
-                    <input type="text" placeholder="Masukkan kode grup atau tautan Meet/Zoom" value={meetingCode} onChange={(e) => setMeetingCode(e.target.value)} style={{ border: "none", outline: "none", width: "100%" }} />
-                </div>
-                <button className="btn-join" disabled={!meetingCode} onClick={handleJoinRoom} style={{ color: meetingCode ? "#4f46e5" : "#bdc1c6", fontWeight: "600", background: "none", border: "none", cursor: "pointer" }}>Gabung</button>
+          <div className={styles.heroMascot}>
+            <Noti expression="semangat" size={112} />
+          </div>
+        </header>
+
+        {/* Join Room Input */}
+        <section className={styles.joinCard} aria-label={t.joinAriaLabel}>
+          <form className={styles.joinForm} onSubmit={handleJoinRoom}>
+            <div className={styles.joinInputWrap}>
+              <i className="ri-keyboard-line" aria-hidden="true" />
+              <input
+                type="text"
+                aria-label={t.joinAriaLabel}
+                placeholder={t.joinPlaceholder}
+                value={meetingCode}
+                onChange={(e) => setMeetingCode(e.target.value)}
+              />
             </div>
+            <Button type="submit" variant="accent" disabled={!meetingCode}>
+              <i className="ri-login-circle-line" aria-hidden="true" />
+              <span>{t.joinBtn}</span>
+            </Button>
+          </form>
+        </section>
 
-            {/* Daftar Grup Diskusi */}
-            {rooms.length > 0 && (
-              <div style={{ marginTop: "1.75rem", background: "white", padding: "1.25rem", borderRadius: "1rem", boxShadow: "var(--shadow)" }}>
-                <h4 style={{ fontSize: "0.95rem", color: "#1e3a8a", marginBottom: "0.75rem" }}>Grup Diskusi Aktif</h4>
-                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-                  {rooms.map((r) => (
-                    <button
-                      key={r.id}
-                      onClick={() => setSelectedRoomId(r.id)}
-                      style={{
-                        padding: "0.45rem 0.9rem",
-                        borderRadius: "999px",
-                        border: selectedRoom?.id === r.id ? "none" : "1px solid #cbd5e1",
-                        background: selectedRoom?.id === r.id ? "#4f46e5" : "white",
-                        color: selectedRoom?.id === r.id ? "white" : "#374151",
-                        fontSize: "0.82rem",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {r.title} ({r.meeting_code})
-                    </button>
-                  ))}
-                </div>
+        {/* Main Workspace */}
+        <div className={styles.workspace}>
+          {/* Left Column: Active Room Cards */}
+          <div className={styles.leftCol}>
+            <section
+              className={styles.panelCard}
+              aria-labelledby="collab-rooms-heading"
+            >
+              <div className={styles.panelHeader}>
+                <h2 id="collab-rooms-heading" className={styles.panelTitle}>
+                  <i className="ri-group-2-line" aria-hidden="true" />
+                  <span>{t.activeRoomsTitle}</span>
+                  <span className={styles.countPill}>{rooms.length}</span>
+                </h2>
               </div>
-            )}
-        </div>
 
-        <div className="meet-right" style={{ flex: 1, minWidth: "320px", display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-            {/* Panel Kelola Member & Pengelola Grup */}
+              {rooms.length === 0 ? (
+                <div className={styles.emptyBox}>
+                  <Noti expression="bingung" size={88} />
+                  <h3 className={styles.emptyTitle}>{t.roomsEmptyTitle}</h3>
+                  <p className={styles.emptyText}>{t.roomsEmptyText}</p>
+                </div>
+              ) : (
+                <div className={styles.roomList} role="list">
+                  {rooms.map((room) => {
+                    const active = selectedRoom?.id === room.id;
+                    const memberCount = Array.isArray(room.members)
+                      ? room.members.length
+                      : 0;
+                    return (
+                      <div
+                        key={room.id}
+                        role="listitem"
+                        className={`${styles.roomCard} ${active ? styles.roomCardActive : ""}`}
+                      >
+                        <button
+                          type="button"
+                          className={styles.roomOpenTrigger}
+                          onClick={() => setSelectedRoomId(room.id)}
+                          aria-pressed={active}
+                          aria-label={`${room.title} (${room.meeting_code})`}
+                        />
+                        <div className={styles.roomCardTop}>
+                          <h3 className={styles.roomName}>{room.title}</h3>
+                          {room.meeting_code && (
+                            <button
+                              type="button"
+                              className={styles.copyBtn}
+                              onClick={() => handleCopyCode(room.meeting_code)}
+                              aria-label={t.copyCodeAria(room.meeting_code)}
+                              title={t.copyCodeAria(room.meeting_code)}
+                            >
+                              <i className="ri-file-copy-line" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                        <div className={styles.roomMeta}>
+                          {room.meeting_code && (
+                            <span className={styles.codePill}>
+                              <i className="ri-key-2-line" aria-hidden="true" />
+                              <span>{room.meeting_code}</span>
+                            </span>
+                          )}
+                          <span className={styles.roomMembersText}>
+                            <i className="ri-user-3-line" aria-hidden="true" />
+                            <span>{t.membersCount(memberCount)}</span>
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right Column: Members & Live Chat */}
+          <div className={styles.rightCol}>
             {selectedRoom && (
-              <div style={{ background: "white", borderRadius: "1rem", padding: "1.25rem", boxShadow: "var(--shadow)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
-                  <h4 style={{ margin: 0, color: "#1e3a8a", fontSize: "0.95rem" }}>
-                    <i className="ri-group-line" style={{ marginRight: "6px" }}></i>
-                    Anggota Grup: {selectedRoom.title}
-                  </h4>
-                  <span style={{ fontSize: "0.75rem", background: "#eef2ff", color: "#4f46e5", padding: "2px 8px", borderRadius: "999px", fontWeight: 600 }}>
-                    Pengelola: {selectedRoom.user?.name || "Admin"}
+              <section
+                className={styles.panelCard}
+                aria-labelledby="collab-members-heading"
+              >
+                <div className={styles.panelHeader}>
+                  <h2 id="collab-members-heading" className={styles.panelTitle}>
+                    <i className="ri-group-line" aria-hidden="true" />
+                    <span>
+                      {t.membersPanelTitle}: {selectedRoom.title}
+                    </span>
+                  </h2>
+                  <span className={styles.managerBadge}>
+                    <i className="ri-shield-user-line" aria-hidden="true" />
+                    <span>
+                      {t.managerLabel}:{" "}
+                      {selectedRoom.user?.name || t.defaultAdmin}
+                    </span>
                   </span>
                 </div>
 
                 {isRoomAdmin && (
-                  <form onSubmit={handleAddMember} style={{ display: "flex", gap: "0.5rem", marginBottom: "0.75rem" }}>
+                  <form className={styles.inviteForm} onSubmit={handleAddMember}>
                     <input
                       type="email"
-                      placeholder="Invite member via email..."
+                      className={styles.inviteInput}
+                      aria-label={t.inviteAriaLabel}
+                      placeholder={t.invitePlaceholder}
                       value={inviteEmail}
                       onChange={(e) => setInviteEmail(e.target.value)}
-                      style={{ flex: 1, padding: "0.45rem 0.75rem", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "0.85rem", outline: "none" }}
                       required
                     />
-                    <button type="submit" style={{ background: "#4f46e5", color: "white", border: "none", borderRadius: "6px", padding: "0 0.9rem", cursor: "pointer", fontSize: "0.82rem", fontWeight: 600 }}>
-                      + Tambah
-                    </button>
+                    <Button type="submit" variant="primary" size="sm">
+                      <i className="ri-user-add-line" aria-hidden="true" />
+                      <span>{t.inviteBtn}</span>
+                    </Button>
                   </form>
                 )}
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-                  {(selectedRoom.members || []).map((m) => (
-                    <div key={m.id} style={{ display: "flex", alignItems: "center", gap: "0.4rem", background: "#f8fafc", border: "1px solid #e2e8f0", padding: "0.3rem 0.65rem", borderRadius: "999px", fontSize: "0.78rem" }}>
-                      <span>{m.user?.name || "User"}</span>
-                      <span style={{ color: m.role === "admin" ? "#4f46e5" : "#64748b", fontWeight: 600 }}>
-                        ({m.role === "admin" ? "Pengelola" : "Member"})
-                      </span>
-                      {isRoomAdmin && m.role !== "admin" && (
-                        <button
-                          onClick={() => setMemberToRemove(m.user_id)}
-                          style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", fontWeight: "bold", padding: 0, marginLeft: "2px" }}
-                          title="Hapus Member"
+                <div className={styles.memberList} role="list">
+                  {(selectedRoom.members || []).map((m) => {
+                    const memberName = m.user?.name || "User";
+                    const initial = memberName.charAt(0).toUpperCase();
+                    const isManager = m.role === "admin";
+                    return (
+                      <div
+                        key={m.id}
+                        role="listitem"
+                        className={styles.memberChip}
+                      >
+                        <span className={styles.memberAvatar} aria-hidden="true">
+                          {initial}
+                        </span>
+                        <span>{memberName}</span>
+                        <span
+                          className={`${styles.memberRoleTag} ${isManager ? styles.memberRoleManager : ""}`}
                         >
-                          &times;
-                        </button>
-                      )}
-                    </div>
-                  ))}
+                          ({isManager ? t.memberRoleManager : t.memberRoleMember})
+                        </span>
+                        {isRoomAdmin && !isManager && (
+                          <button
+                            type="button"
+                            className={styles.removeMemberBtn}
+                            onClick={() => setMemberToRemove(m.user_id)}
+                            aria-label={t.removeMemberAria(memberName)}
+                            title={t.removeMemberTitle}
+                          >
+                            <i className="ri-close-line" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-              </div>
+              </section>
             )}
 
-            {/* Panel Ruang Diskusi / Chat */}
-            <div className="chat-teaser-panel" style={{ background: "#f1f3f4", borderRadius: "1rem", padding: "1.5rem", border: "1px dashed #dadce0" }}>
-                <div className="chat-teaser-header" style={{ display: "flex", justifyContent: "space-between", marginBottom: "1rem" }}>
-                    <h4 style={{ fontSize: "0.9rem", color: "#1e3a8a", textTransform: "uppercase" }}>
-                      Ruang Diskusi {selectedRoom ? `— ${selectedRoom.title}` : ""}
-                    </h4>
-                    <span style={{ background: "#4f46e5", color: "white", fontSize: "0.7rem", padding: "2px 8px", borderRadius: "10px" }}>Live Chat</span>
-                </div>
-                <div style={{ maxHeight: "240px", overflowY: "auto", marginBottom: "0.75rem" }}>
-                  {roomMessages.map((chat, i) => (
-                    <div key={chat.id || i} className="chat-msg-preview" style={{ display: "flex", gap: "0.75rem", marginBottom: "0.75rem", background: "white", padding: "0.75rem", borderRadius: "8px" }}>
-                        <div className="avatar" style={{ width: "32px", height: "32px", flexShrink: 0, borderRadius: "50%", background: chat.avatar_color || "#6366f1", color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.8rem", fontWeight: "bold" }}>{chat.sender_initial}</div>
-                        <div className="chat-msg-content">
-                            <div className="name" style={{ fontSize: "0.8rem", fontWeight: "600" }}>{chat.sender_name}</div>
-                            <div className="text" style={{ fontSize: "0.75rem", color: "#6b7280" }}>"{chat.message}"</div>       
+            {/* Live Chat */}
+            <section
+              className={styles.chatCard}
+              aria-labelledby="collab-chat-heading"
+            >
+              <div className={styles.chatHeader}>
+                <h2 id="collab-chat-heading" className={styles.panelTitle}>
+                  <i className="ri-chat-3-line" aria-hidden="true" />
+                  <span>
+                    {t.chatTitle}
+                    {selectedRoom ? ` — ${selectedRoom.title}` : ""}
+                  </span>
+                </h2>
+                <span className={styles.liveBadge}>
+                  <span className={styles.liveDot} aria-hidden="true" />
+                  <span>{t.liveBadge}</span>
+                </span>
+              </div>
+
+              <div className={styles.chatBody} role="log" aria-live="polite">
+                {roomMessages.length === 0 ? (
+                  <div className={styles.emptyBox}>
+                    <Noti expression="senang" size={88} />
+                    <h3 className={styles.emptyTitle}>{t.chatEmptyTitle}</h3>
+                    <p className={styles.emptyText}>{t.chatEmptyText}</p>
+                  </div>
+                ) : (
+                  roomMessages.map((chat, i) => {
+                    const isSelf =
+                      currentUser?.id != null &&
+                      chat.user_id != null &&
+                      String(chat.user_id) === String(currentUser.id);
+                    return (
+                      <div
+                        key={chat.id || i}
+                        className={`${styles.chatRow} ${isSelf ? styles.chatRowSelf : ""}`}
+                      >
+                        <div
+                          className={styles.chatAvatar}
+                          style={
+                            chat.avatar_color
+                              ? { backgroundColor: chat.avatar_color }
+                              : undefined
+                          }
+                          aria-hidden="true"
+                        >
+                          {chat.sender_initial ||
+                            (chat.sender_name || "U").charAt(0).toUpperCase()}
                         </div>
-                    </div>
-                  ))}
-                </div>
-                <form onSubmit={handleSendMessage} style={{ display: "flex", gap: "0.5rem" }}>
-                  <input
-                    type="text"
-                    placeholder="Tulis pesan atau tempel link Meet/Zoom..."
-                    value={newMessage}
-                    onChange={(e) => setNewMessage(e.target.value)}
-                    style={{ flex: 1, padding: "0.55rem 0.75rem", borderRadius: "6px", border: "1px solid #cbd5e1", outline: "none", fontSize: "0.85rem" }}
-                  />
-                  <button
-                    type="submit"
-                    disabled={sending || !newMessage.trim()}
-                    style={{ background: "var(--accent-color)", color: "white", border: "none", borderRadius: "6px", padding: "0 1rem", cursor: "pointer", fontWeight: 600, fontSize: "0.85rem" }}
-                  >
-                    {sending ? "..." : "Kirim"}
-                  </button>
-                </form>
-            </div>
+                        <div
+                          className={`${styles.chatBubble} ${isSelf ? styles.chatBubbleSelf : ""}`}
+                        >
+                          <div className={styles.chatSender}>
+                            {chat.sender_name}
+                          </div>
+                          <div className={styles.chatText}>{chat.message}</div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+                <div ref={chatEndRef} />
+              </div>
+
+              <form className={styles.chatComposer} onSubmit={handleSendMessage}>
+                <input
+                  type="text"
+                  className={styles.chatInput}
+                  aria-label={t.chatInputAria}
+                  placeholder={t.chatPlaceholder}
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={sending || !newMessage.trim()}
+                >
+                  <i className="ri-send-plane-2-line" aria-hidden="true" />
+                  <span>{sending ? t.sendingBtn : t.sendBtn}</span>
+                </Button>
+              </form>
+            </section>
+          </div>
         </div>
 
         <ConfirmDialog
           open={memberToRemove !== null}
-          title="Hapus Anggota"
-          message="Apakah Anda yakin ingin menghapus anggota ini dari grup?"
+          title={t.removeDialogTitle}
+          message={t.removeDialogMessage}
           loading={removingMember}
           onCancel={() => setMemberToRemove(null)}
           onConfirm={handleRemoveMember}
         />
+      </div>
     </div>
   );
 };

@@ -1,0 +1,769 @@
+/* Collaboration.module.css — Smart Noted Gamified UI (Tahap 7) */
+
+.collabPage {
+  min-height: calc(100vh - 72px);
+  padding: 28px 20px 64px;
+  color: var(--navy-900);
+  font-family: var(--font-sans);
+}
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header Hero */
+.hero {
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3d);
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: var(--blue-100);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: #E6F8F1;
+  color: #0B6E4F;
+  border: 2px solid var(--mint-500);
+  font-size: 0.8rem;
+  font-weight: 800;
+  transform: rotate(-1.5deg);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+  font-weight: 800;
+  color: var(--navy-900);
+  line-height: 1.15;
+}
+
+.subtitle {
+  font-size: 0.96rem;
+  color: var(--muted);
+  line-height: 1.5;
+  max-width: 580px;
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.quickLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--navy-900);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 3px 0 var(--line-strong);
+  transition: transform var(--transition), box-shadow var(--transition),
+    background-color var(--transition), border-color var(--transition);
+}
+
+.quickLink:hover {
+  background: var(--blue-100);
+  border-color: var(--blue-500);
+}
+
+.quickLink:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--line-strong);
+}
+
+.quickLinkMeet i {
+  color: #0B6E4F;
+  font-size: 1.1rem;
+}
+
+.quickLinkZoom i {
+  color: var(--blue-600);
+  font-size: 1.1rem;
+}
+
+.heroMascot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  filter: drop-shadow(0 6px 0 rgba(29, 78, 216, 0.14));
+}
+
+/* Join Room Bar */
+.joinCard {
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-3d);
+  padding: 14px 16px;
+}
+
+.joinForm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.joinInputWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 2px solid var(--line-strong);
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.joinInputWrap:focus-within {
+  border-color: var(--blue-500);
+  background: var(--surface);
+}
+
+.joinInputWrap i {
+  font-size: 1.15rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.joinInputWrap input {
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--navy-900);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  outline: none;
+}
+
+.joinInputWrap input::placeholder {
+  color: var(--muted);
+}
+
+/* Main 2-Column Workspace */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.35fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.leftCol,
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* Panel Cards */
+.panelCard {
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3d);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panelTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+.panelTitle i {
+  color: var(--blue-600);
+  font-size: 1.15rem;
+}
+
+.countPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-100);
+  color: var(--blue-600);
+  border: 2px solid var(--blue-500);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.managerBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: #FFF6E0;
+  color: #8A5100;
+  border: 2px solid var(--sun-400);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+/* Room Cards */
+.roomList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.roomCard {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  background: var(--bg);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 3px 0 var(--line-strong);
+  transition: transform var(--transition), box-shadow var(--transition),
+    border-color var(--transition), background-color var(--transition);
+}
+
+@media (hover: hover) {
+  .roomCard:hover {
+    border-color: var(--blue-500);
+    background: #F6F9FF;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--line-strong);
+  }
+}
+
+.roomCard:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--line-strong);
+}
+
+.roomCardActive {
+  background: var(--blue-100);
+  border-color: var(--blue-600);
+  box-shadow: 0 4px 0 var(--blue-600);
+}
+
+.roomCardActive:hover {
+  background: var(--blue-100);
+  border-color: var(--blue-600);
+  box-shadow: 0 5px 0 var(--blue-600);
+}
+
+.roomOpenTrigger {
+  position: absolute;
+  inset: 0;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  z-index: 1;
+}
+
+.roomCard:focus-within {
+  outline: 3px solid var(--blue-500);
+  outline-offset: 2px;
+}
+
+.roomOpenTrigger:focus-visible {
+  outline: none;
+}
+
+.roomCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.roomName {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.roomMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.codePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--navy-900);
+  border: 2px solid var(--line-strong);
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.roomCardActive .codePill {
+  border-color: var(--blue-500);
+  color: var(--blue-600);
+}
+
+.roomMembersText {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.copyBtn {
+  position: relative;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--navy-900);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform var(--transition), background-color var(--transition),
+    border-color var(--transition);
+}
+
+.copyBtn:hover {
+  border-color: var(--blue-500);
+  background: var(--blue-100);
+  color: var(--blue-600);
+}
+
+.copyBtn:active {
+  transform: translateY(2px);
+}
+
+/* Members Section */
+.inviteForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inviteInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--navy-900);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.inviteInput:focus {
+  border-color: var(--blue-500);
+  background: var(--surface);
+}
+
+.memberList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.memberChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  border: 2px solid var(--line-strong);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--navy-900);
+}
+
+.memberAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue-600);
+  color: var(--surface);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.memberRoleTag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.memberRoleManager {
+  color: var(--blue-600);
+}
+
+.removeMemberBtn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid #F2B5AD;
+  background: #FFF0ED;
+  color: #B92B1B;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color var(--transition), transform var(--transition);
+}
+
+.removeMemberBtn:hover {
+  background: var(--coral-500);
+  color: var(--surface);
+  border-color: var(--coral-500);
+}
+
+/* Chat Panel */
+.chatCard {
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3d);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.chatHeader {
+  padding: 16px 20px;
+  border-bottom: 2px solid var(--line);
+  background: #F6F9FF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.liveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: #E6F8F1;
+  color: #0B6E4F;
+  border: 2px solid var(--mint-500);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mint-500);
+}
+
+.chatBody {
+  padding: 18px 20px;
+  background: var(--bg);
+  min-height: 280px;
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chatRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: 88%;
+}
+
+.chatRowSelf {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.chatAvatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--blue-500);
+  color: var(--surface);
+  border: 2px solid var(--navy-900);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.chatBubble {
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: 16px 16px 16px 6px;
+  padding: 10px 14px;
+  box-shadow: 0 3px 0 var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.chatBubbleSelf {
+  background: var(--blue-600);
+  border-color: var(--navy-900);
+  border-radius: 16px 16px 6px 16px;
+  color: var(--surface);
+  box-shadow: 0 3px 0 var(--navy-900);
+}
+
+.chatSender {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--blue-600);
+}
+
+.chatBubbleSelf .chatSender {
+  color: var(--blue-100);
+}
+
+.chatText {
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--navy-900);
+  word-break: break-word;
+}
+
+.chatBubbleSelf .chatText {
+  color: var(--surface);
+}
+
+.chatComposer {
+  padding: 14px 16px;
+  border-top: 2px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chatInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--navy-900);
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.chatInput:focus {
+  border-color: var(--blue-500);
+  background: var(--surface);
+}
+
+/* Empty States */
+.emptyBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 16px;
+  gap: 10px;
+}
+
+.emptyTitle {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+.emptyText {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.5;
+  max-width: 320px;
+}
+
+/* Focus Rings */
+.quickLink:focus-visible,
+.roomCard:focus-visible,
+.copyBtn:focus-visible,
+.removeMemberBtn:focus-visible,
+.inviteInput:focus-visible,
+.chatInput:focus-visible {
+  outline: 3px solid var(--blue-500);
+  outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .collabPage {
+    padding: 20px 14px 48px;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 20px 18px;
+    text-align: center;
+  }
+
+  .heroContent {
+    align-items: center;
+  }
+
+  .heroActions {
+    justify-content: center;
+  }
+
+  .heroMascot {
+    order: -1;
+  }
+
+  .joinForm,
+  .inviteForm {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .copyBtn,
+  .removeMemberBtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .chatRow {
+    max-width: 96%;
+  }
+
+  .chatComposer {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quickLink,
+  .roomCard,
+  .copyBtn,
+  .removeMemberBtn {
+    transition: none !important;
+  }
+
+  .roomCard:hover,
+  .roomCard:active,
+  .quickLink:active,
+  .copyBtn:active {
+    transform: none !important;
+  }
+}
