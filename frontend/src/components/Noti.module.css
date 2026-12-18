@@ -1,0 +1,281 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+/* ---------- Badan melayang ---------- */
+.floatGroup {
+  transform-box: view-box;
+  transform-origin: 65px 65px;
+  animation: notiFloat 3.6s ease-in-out infinite;
+}
+
+.excitedFloat {
+  animation: notiFloatExcited 2.2s ease-in-out infinite;
+}
+
+.sleepFloat {
+  animation: notiFloatSleep 4.8s ease-in-out infinite;
+}
+
+/* ---------- Interaksi klik / tap ---------- */
+.bounceGroup {
+  transform-box: view-box;
+  transform-origin: 65px 100px;
+}
+
+.isBouncing .bounceGroup {
+  animation: notiHop 320ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* ---------- Mata & pupil ---------- */
+.eyeBlink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: notiBlink 8.8s ease-in-out infinite;
+}
+
+.pupilDrift {
+  animation: notiPupil 6.4s ease-in-out infinite;
+}
+
+/* ---------- Senyum senang ---------- */
+.smilePulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: notiSmilePulse 3.8s ease-in-out infinite;
+}
+
+/* ---------- Tangan ---------- */
+.handLeft {
+  transform-box: view-box;
+  transform-origin: 18px 78px;
+  animation: notiSwayLeft 4.8s ease-in-out infinite;
+}
+
+.handRight {
+  transform-box: view-box;
+  transform-origin: 112px 76px;
+  animation: notiWave 4.2s ease-in-out infinite;
+}
+
+.handRightQuiet {
+  transform-box: view-box;
+  transform-origin: 112px 76px;
+  animation: notiSwayRight 5.2s ease-in-out infinite;
+}
+
+.isBouncing .handRight,
+.isBouncing .handRightQuiet {
+  animation: notiWaveOnce 320ms ease-in-out 1;
+}
+
+/* ---------- Tidur (zZ) & Bingung (?) ---------- */
+.sleepZ1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: notiSleepZ 2.8s ease-in-out infinite;
+}
+
+.sleepZ2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: notiSleepZ 2.8s ease-in-out 1.2s infinite;
+}
+
+.questionMark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: notiQuestion 2.6s ease-in-out infinite;
+}
+
+/* ---------- Keyframes (hanya transform & opacity) ---------- */
+@keyframes notiFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes notiFloatExcited {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-8px);
+  }
+  55% {
+    transform: translateY(-1px);
+  }
+  75% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes notiFloatSleep {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes notiHop {
+  0% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes notiBlink {
+  0%, 35%, 39%, 93%, 97%, 100% {
+    transform: scaleY(1);
+  }
+  37%, 95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes notiPupil {
+  0%, 18%, 100% {
+    transform: translateX(0);
+  }
+  38%, 52% {
+    transform: translateX(2.5px);
+  }
+  72%, 86% {
+    transform: translateX(-2.5px);
+  }
+}
+
+@keyframes notiSmilePulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes notiWave {
+  0%, 34%, 100% {
+    transform: rotate(0deg);
+  }
+  6% {
+    transform: rotate(-15deg);
+  }
+  12% {
+    transform: rotate(25deg);
+  }
+  18% {
+    transform: rotate(-15deg);
+  }
+  24% {
+    transform: rotate(22deg);
+  }
+  30% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes notiWaveOnce {
+  0% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-15deg);
+  }
+  65% {
+    transform: rotate(25deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes notiSwayLeft {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes notiSwayRight {
+  0%, 100% {
+    transform: rotate(2deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes notiSleepZ {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.85);
+  }
+  30%, 70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.05);
+  }
+}
+
+@keyframes notiQuestion {
+  0%, 100% {
+    opacity: 0.78;
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-5px) rotate(8deg);
+  }
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .floatGroup,
+  .excitedFloat,
+  .sleepFloat,
+  .bounceGroup,
+  .isBouncing .bounceGroup,
+  .eyeBlink,
+  .pupilDrift,
+  .smilePulse,
+  .handLeft,
+  .handRight,
+  .handRightQuiet,
+  .isBouncing .handRight,
+  .isBouncing .handRightQuiet,
+  .sleepZ1,
+  .sleepZ2,
+  .questionMark {
+    animation: none !important;
+    transform: none !important;
+  }
+}

@@ -153,11 +153,18 @@
 - [x] **Verifikasi:** `npm run build` lolos (0 error, `917ms`), ESLint bersih pada `Navbar.jsx`, `Footer.jsx`, dan `NotFound.jsx` (0 error/warning), smoke test Vite dev server `HTTP 200`.
 - **Utang teknis (untuk Fase B):**
   - Pemeriksaan console browser interaktif & uji end-to-end dengan backend nyata (login, register, tugas kalender, upload Cloud, room/chat, admin) masih perlu tes manual pengguna.
-  - `Noti.jsx` memiliki `aria-label` berbahasa Indonesia (belum mengikuti toggle `en`).
+  - ~~`Noti.jsx` memiliki `aria-label` berbahasa Indonesia~~ *(selesai — sudah i18n `id` + `en` + `decorative`).*
   - `Dashboard.module.css` `.globalError` memakai teks `coral-500` di atas `#FFF0EE` (kontras bisa dipertegas di Fase B).
   - `Admin` mobile saat ini masih memakai tombol hamburger untuk menjangkau `/admin` karena bottom nav dikunci 4 tab utama.
   - `Button.module.css` masih memiliki hover `translateY` global di luar `@media (hover: hover)`.
   - Pin Cloud hanya di `localStorage` dan thumbnail Office butuh backend (Fase B7).
+
+### Penyempurnaan Maskot Noti (Wajah, Tangan, & Animasi)
+- [x] **Wajah & proporsi (`Noti.jsx`):** Kacamata dirapikan menjadi `rounded-square` simetris (`rx="10"`) dengan jembatan & gagang samping rapi serta kilau kaca halus; pupil gelap tegas dengan highlight putih; pipi blush coral tipis untuk `senang` & `semangat`; senyum lebih lebar saat `senang`.
+- [x] **Animasi (`Noti.module.css`, hanya `transform`/`opacity`):** Kedip tidak seragam (siklus `8.8s`, 2 kedip cepat `scaleY(0.1)`), melayang halus (`3.6s`), pupil bergerak kiri-kanan pelan (`6.4s`), senyum membesar berkala (`1 -> 1.06`), serta dua tangan bulat kecil (disembunyikan pada `size < 64px` seperti ikon watermark di kartu fitur Landing) dengan tangan kanan melambai (`-15deg` ke `25deg`, ulang tiap `4.2s`) dan tangan kiri bergoyang lembut.
+- [x] **Ekspresi lain:** `tidur` (mata terpejam tanpa kedip + `z`/`Z` naik pelan), `bingung` (alis miring + tanda `?` kecil melayang), `semangat` (mata `^ ^` + melompat lebih ceria).
+- [x] **Interaksi & aksesibilitas:** Klik/tap membuat Noti melompat (`-10px`, `320ms`) dan melambai sekali bila tidak berada di dalam `<button>`/`<a>`, tanpa efek hover, menghormati `prefers-reduced-motion: reduce`, dan `role="img"` + `aria-label` i18n (`id` + `en`).
+- [x] **Verifikasi:** `npm run build` lolos (0 error, `908ms`), ESLint `Noti.jsx` bersih, smoke test Vite dev `HTTP 200`.
 
 ---
 **LANGKAH BERIKUTNYA:**
