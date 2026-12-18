@@ -166,6 +166,37 @@
 - [x] **Interaksi & aksesibilitas:** Klik/tap membuat Noti melompat (`-10px`, `320ms`) dan melambai sekali bila tidak berada di dalam `<button>`/`<a>`, tanpa efek hover, menghormati `prefers-reduced-motion: reduce`, dan `role="img"` + `aria-label` i18n (`id` + `en`).
 - [x] **Verifikasi:** `npm run build` lolos (0 error, `908ms`), ESLint `Noti.jsx` bersih, smoke test Vite dev `HTTP 200`.
 
+### Polesan Final Fase A (i18n, Layout, Tipografi, & Latar Per Halaman)
+- [x] **1. Bahasa konsisten (commit `3f6c866` — `"i18n: bahasa konsisten"`):**
+  - Hook tunggal [useLang.js](file:///C:/laragon/www/SmartNoted-app/frontend/src/hooks/useLang.js) membaca `getInitialLang()`, mendengar `sn-lang-change` & `storage`, dan menyinkronkan `document.documentElement.lang` (default `id`).
+  - Memperbaiki `Dashboard.jsx` (sebelumnya tidak mendengar `sn-lang-change`).
+  - Membuat kamus lengkap `id` + `en`: [calendarTranslations.js](file:///C:/laragon/www/SmartNoted-app/frontend/src/kalender/calendarTranslations.js) (format tanggal tampilan dilokalisasi tanpa mengubah key `id-ID` yang dikirim ke backend), [authTranslations.js](file:///C:/laragon/www/SmartNoted-app/frontend/src/auth/authTranslations.js) (`Login`, `Register`, `AuthShell`).
+  - Menyatukan i18n komponen global (`ConfirmDialog`, `Toast`, `LoadingSpinner`, `ErrorBoundary`, `App.jsx` Suspense fallback) serta shell `AdminDashboard.jsx`.
+  - Menyelaraskan istilah judul halaman dengan Navbar: `Kalender/Calendar`, `Cloud`, `Kolaborasi/Collaboration`, `Panel Admin/Admin Panel`.
+- [x] **2. Data janggal & detail layout (commit `9178544` — `"UI: perbaikan layout & data janggal"`):**
+  - `Collaboration.jsx`: menyamakan perhitungan anggota dengan `Dashboard.jsx` lewat `getRoomMemberCount(room)` (mengikutsertakan pembuat room jika belum masuk array `members`).
+  - Investigasi chat **Rara Azizah / Arief Rahmadan**: **tidak ditemukan** di source code frontend maupun `Modules/` → dipastikan berasal dari database backend (tidak dihapus/diubah sesuai aturan Fase A).
+  - `Calendar.module.css`: judul rata kiri, `padding-top: 8px` pada `.navContainer` agar tombol `Prev`/`Next` tidak terpotong, placeholder panel kanan diperkecil/dirapikan.
+  - `Profile.jsx` & `Profile.module.css`: mengganti avatar DiceBear eksternal menjadi avatar inisial flat (lingkaran warna `--page-accent`, ring putih + shadow 3D).
+  - `Button.module.css` & `Collaboration.jsx`: tombol `Join` nonaktif saat `meetingCode.trim()` kosong dengan style disabled yang jelas (`--line`, teks `--muted`, `cursor: not-allowed`, tanpa hover lift); `:hover` dibungkus `@media (hover: hover)`.
+  - `Auth.module.css`: tambah ruang atas di `.drawer` dan `.notiHeader` (`overflow: visible`) agar Noti di drawer Register tidak terpotong.
+  - `index.css`: `.main-content` flex kolom dengan `.main-content > * { width: 100%; flex: 1 0 auto; }` agar footer menempel bawah secara rapi.
+- [x] **3. Ukuran teks & kontainer (commit `6405ca9` — `"UI: ukuran teks & kontainer"`):**
+  - Base `body` `font-size: 15px; line-height: 1.5` di `tokens.css`.
+  - Semua ukuran fungsional `< 12px` dinaikkan minimal `12px` / `0.75rem` (`AdminDashboard`, `Cloud`, `Collaboration`, `Navbar`).
+  - `Profile.module.css` diperbaiki dari token tak terdefinisi `--sn-container-max` ke `--container-max` (`1120px`), `AdminDashboard.module.css` diseragamkan ke `1120px`, padding mobile diseragamkan `16px`.
+- [x] **4. Latar & aksen per halaman (commit `4b2e385` — `"UI: latar dan aksen per halaman"`):**
+  - Token baru di `tokens.css`: `--bg-dashboard`, `--bg-calendar` (+ blob `#FFE9E4`), `--bg-cloud`, `--bg-collab`, `--bg-profile`, `--bg-admin`, serta `[data-page="..."]` yang menyetel `--page-bg`, `--page-accent`, `--page-accent-soft`, dan placeholder mode gelap Fase B10.
+  - Komponen [PageBackground.jsx](file:///C:/laragon/www/SmartNoted-app/frontend/src/components/PageBackground.jsx) + [PageBackground.module.css](file:///C:/laragon/www/SmartNoted-app/frontend/src/components/PageBackground.module.css) (`aria-hidden`, `pointer-events: none`, pola titik tipis, 3 blob organik lembut, 2 ikon watermark RemixIcon, mati saat `prefers-reduced-motion`).
+  - Header band lembut `--page-accent-soft` di Dashboard, Kalender, Cloud, Kolaborasi, dan Profil.
+- [x] **Verifikasi:** `npm run build` lolos (0 error, `969ms`), smoke test Vite dev `HTTP 200`, file baru bersih ESLint (0 error/warning).
+- **Utang teknis (untuk Fase B):**
+  - Sub-tab dalam `AdminDashboard` (`OverviewTab`, `UsersTab`, `ContentTab`, `LogsTab`) masih berbahasa Indonesia (perlu kamus i18n penuh di Fase B).
+  - Pre-existing ESLint notices di file lama (`AuthShell.jsx` refs, unused `React`/`useRef`/`Card` imports di `LoadingSpinner`, `Toast`, `Dashboard`, `Calendar`, `react-refresh` di `Toast`, `exhaustive-deps` di `Collaboration`).
+  - `AdminDashboard` header band belum memakai `--page-accent-soft` (masih `--ad-surface`).
+  - `Noti` di kartu fitur Landing (`size=60`) masih punya animasi watermark di `Home.module.css`.
+  - Pemeriksaan visual & interaksi end-to-end (375/768/1280px, zoom 100%, ganti bahasa di semua halaman, CRUD backend nyata) perlu tes manual pengguna.
+
 ---
 **LANGKAH BERIKUTNYA:**
 Fase A selesai, menunggu persetujuan pengguna sebelum Fase B.
