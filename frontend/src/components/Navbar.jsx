@@ -111,8 +111,17 @@ const Navbar = () => {
         setLang(getInitialLang());
       }
     };
+    const handleLangChange = (e) => {
+      if (e.detail === "id" || e.detail === "en") {
+        setLang(e.detail);
+      }
+    };
     window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+    window.addEventListener("sn-lang-change", handleLangChange);
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("sn-lang-change", handleLangChange);
+    };
   }, []);
 
   const handleSelectLang = (code) => {
@@ -176,15 +185,15 @@ const Navbar = () => {
 
   const navItems = [
     { to: "/dashboard", label: "Dashboard" },
-    { to: "/calendar", label: "Kalender" },
+    { to: "/calendar", label: isEn ? "Calendar" : "Kalender" },
     { to: "/cloud", label: "Cloud" },
-    { to: "/collaboration", label: "Kolaborasi" },
-    ...(storedUser?.role === "admin" ? [{ to: "/admin", label: "Admin Panel" }] : []),
+    { to: "/collaboration", label: isEn ? "Collaboration" : "Kolaborasi" },
+    ...(storedUser?.role === "admin" ? [{ to: "/admin", label: isEn ? "Admin Panel" : "Panel Admin" }] : []),
   ];
 
   return (
     <header className={styles.header}>
-      <nav className={styles.inner} aria-label="Navigasi utama">
+      <nav className={styles.inner} aria-label={isEn ? "Main navigation" : "Navigasi utama"}>
         <Brand to={homePath} onClick={closeAllMenus} />
 
         {!isDashboardPage && (

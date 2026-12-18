@@ -79,6 +79,18 @@
 - [x] EmptyState menggunakan maskot `Noti` (`tidur` saat kosong, `bingung` saat hasil cari kosong) + komponen `Button`, `Card`, `ConfirmDialog`, dan `useToast`.
 - [x] Semua handler lama dipertahankan utuh (upload, preview PDF/gambar/audio/video, rename, hapus lewat `ConfirmDialog`, filter, pencarian, `brokenThumbs`).
 
+### Penyempurnaan Cloud (Thumbnail Asli & Fitur Pin)
+- [x] **P1 Thumbnail asli:**
+  - Gambar (`jpg/jpeg/png/webp/gif/bmp/svg`) menampilkan foto langsung via `resolveFileUrl` (`object-fit: cover`, `loading="lazy"`, `brokenThumbs` fallback ke ikon tipe). Badge tipe memakai latar putih solid & kontras tinggi (>= 4.5:1) agar terbaca di atas foto.
+  - PDF merender halaman pertama lewat `PdfThumbnail.jsx` dengan `pdfjs-dist` (`dynamic import`, `IntersectionObserver`, batal saat unmount, skeleton tipis, worker `?url` Vite, fallback ikon PDF saat gagal/CORS). Dampak bundle: `0 kB` tambahan signifikan pada main bundle (`+0.05 kB`), lazy chunk `pdf-*.js` = `133.74 kB gzip`, worker `pdf.worker.min-*.mjs` = `1,271.91 kB` raw (~`371 kB gzip`, hanya diunduh saat PDF terlihat). Disetujui pengguna.
+  - DOCX/XLSX/PPTX/audio/lainnya tetap memakai ikon tipe berwarna (tanpa pratinjau palsu).
+- [x] **P2 Komponen pin:** Tombol pin pojok kanan atas thumbnail (`min 44px`, `ri-pushpin-line`/`ri-pushpin-fill`, `aria-label`, `aria-pressed`), seksi **Disematkan** di atas **Semua File** (tanpa duplikasi, disembunyikan bila kosong setelah filter/cari), stiker pin miring `-2.5deg` beraksen `sun-400`, animasi `transform`/`opacity` 200ms + `prefers-reduced-motion`, toast santai saat pin/lepas pin.
+- [x] **P3 Penyimpanan pin:** Backend `Modules/Cloud` belum memiliki kolom/endpoint `pinned`/`is_pinned`. Dibuat hook `useCloudPins.js` memakai `localStorage` per user (`sn:cloud:pins:<userId>`) dengan `try/catch` dan pembersihan otomatis ID file yang sudah dihapus (tanpa migrasi/endpoint baru).
+- [x] **P4 i18n & aksesibilitas:** Ditemukan penyebab tampilan campur bahasa — `Navbar.jsx` masih hardcode label navigasi Indonesia (`Kalender`, `Kolaborasi`, `Admin Panel`) sehingga saat `localStorage.lang === "en"`, Cloud sudah benar menampilkan Bahasa Inggris sedangkan Navbar tetap Indonesia. `Navbar.jsx` diperbaiki agar label navigasi & `aria-label` mengikuti `lang` dan mendengarkan `sn-lang-change`. Semua teks baru Cloud masuk ke `cloudTranslations.js` (`id` + `en`).
+- **Utang teknis (untuk Fase B7):**
+  - Pin saat ini hanya tersimpan di `localStorage` browser/perangkat (belum sinkron lintas perangkat via API backend).
+  - Thumbnail asli dokumen Office (`DOCX/XLSX/PPTX`) butuh konversi di backend (Fase B7).
+
 ---
 **LANGKAH BERIKUTNYA:**
-Lanjut ke Tahap 7: Kolaborasi — Room cards, chat, dan input join.
+Lanjut ke Tahap 7: Kolaborasi — Room cards, chat, dan input join (tunggu "lanjut" dari pengguna).

@@ -7,6 +7,8 @@ import Button from "../components/Button";
 import Card from "../components/Card";
 import Noti from "../components/Noti";
 import { CLOUD_TRANSLATIONS } from "./cloudTranslations";
+import useCloudPins from "./useCloudPins";
+import PdfThumbnail from "./PdfThumbnail";
 
 // Selaras dengan validasi Laravel: 'file' => 'nullable|file|max:20480' (20 MB)
 const MAX_UPLOAD_MB = 20;
@@ -236,6 +238,7 @@ const Cloud = () => {
   const [previewError, setPreviewError] = useState(false);
   const [brokenThumbs, setBrokenThumbs] = useState({});
   const [isDragging, setIsDragging] = useState(false);
+  const { isPinned, togglePin } = useCloudPins(files, loading);
 
   const fileInputRef = useRef(null);
   const editInputRef = useRef(null);
@@ -487,6 +490,14 @@ const Cloud = () => {
     setBrokenThumbs((prev) => (prev[fileId] ? prev : { ...prev, [fileId]: true }));
   };
 
+  const handleTogglePin = (e, file) => {
+    e.stopPropagation();
+    const nowPinned = togglePin(file.id);
+    toast.success(
+      nowPinned ? t.pinAddedToast(file.title) : t.pinRemovedToast(file.title)
+    );
+  };
+
   const filteredFiles = useMemo(
     () =>
       files.filter(
@@ -497,6 +508,16 @@ const Cloud = () => {
             .includes(searchQuery.toLowerCase())
       ),
     [files, filterType, searchQuery]
+  );
+
+  const pinnedFiles = useMemo(
+    () => filteredFiles.filter((f) => isPinned(f.id)),
+    [filteredFiles, isPinned]
+  );
+
+  const regularFiles = useMemo(
+    () => filteredFiles.filter((f) => !isPinned(f.id)),
+    [filteredFiles, isPinned]
   );
 
   const summaryBytes = useMemo(
@@ -532,6 +553,129 @@ const Cloud = () => {
 
   const previewUrl = previewTarget ? resolveFileUrl(previewTarget) : "";
   const isPreviewPdf = previewTarget ? isPdfFile(previewTarget) : false;
+
+  const renderFileCard = (file) => {
+    const badgeLabel = getFileBadgeLabel(file);
+    const toneClass = getFileToneClass(file, styles);
+    const uploadedText = formatUploadedTime(file.created_at, t, lang);
+    const sizeDisplay =
+      file.size_bytes > 0
+        ? formatTotalSizeId(file.size_bytes, locale)
+        : file.size_label || "0 MB";
+    const fileUrl = resolveFileUrl(file);
+    const serverThumb = resolveThumbnailUrl(file);
+    const thumbSrc = serverThumb || (isImageFile(file) ? fileUrl : "");
+    const showThumbImage = Boolean(thumbSrc) && !brokenThumbs[file.id];
+    const showPdfThumb = !showThumbImage && isPdfFile(file) && Boolean(fileUrl);
+    const pinned = isPinned(file.id);
+
+    return (
+      <article
+        key={file.id}
+        className={`${styles.fileCard} ${pinned ? styles.fileCardPinned : ""}`}
+        role="listitem"
+      >
+        <button
+          type="button"
+          className={styles.cardOpenTrigger}
+          onClick={() => handleOpenPreview(file)}
+          aria-label={t.openFileAria(file.title)}
+        />
+
+        <div className={`${styles.thumbArea} ${toneClass}`}>
+          <span className={styles.typePill}>{badgeLabel}</span>
+          <button
+            type="button"
+            className={`${styles.pinBtn} ${pinned ? styles.pinBtnActive : ""}`}
+            onClick={(e) => handleTogglePin(e, file)}
+            aria-label={pinned ? t.unpinFile : t.pinFile}
+            aria-pressed={pinned}
+            title={pinned ? t.unpinFile : t.pinFile}
+          >
+            <i
+              className={pinned ? "ri-pushpin-fill" : "ri-pushpin-line"}
+              aria-hidden="true"
+            />
+          </button>
+          {pinned && (
+            <span className={styles.pinnedSticker} aria-hidden="true">
+              {t.pinnedSticker}
+            </span>
+          )}
+          {showThumbImage ? (
+            <img
+              src={thumbSrc}
+              alt={file.title}
+              className={styles.thumbImage}
+              loading="lazy"
+              onError={() => markThumbBroken(file.id)}
+            />
+          ) : showPdfThumb ? (
+            <PdfThumbnail
+              url={fileUrl}
+              loadingLabel={t.pdfPreviewLoading}
+              fallback={<ThumbIllustration file={file} />}
+            />
+          ) : (
+            <ThumbIllustration file={file} />
+          )}
+        </div>
+
+        <h3 className={styles.fileTitle} title={file.title}>
+          {file.title}
+        </h3>
+
+        <p className={styles.fileMeta}>
+          {sizeDisplay}
+          {uploadedText ? ` · ${uploadedText}` : ""}
+        </p>
+
+        <div className={styles.cardActions}>
+          <div className={styles.primaryActions}>
+            <button
+              type="button"
+              className={`${styles.actionBtn} ${styles.downloadBtn}`}
+              disabled={!fileUrl}
+              onClick={() => handleDownload(file)}
+              aria-label={t.downloadAria(file.title)}
+              title={t.download}
+            >
+              <i className="ri-download-2-line" aria-hidden="true" />
+              <span className={styles.btnText}>{t.download}</span>
+            </button>
+          </div>
+
+          <div className={styles.secondaryActions}>
+            <button
+              type="button"
+              className={`${styles.iconActionBtn} ${styles.editBtn}`}
+              onClick={() => handleEdit(file)}
+              title={t.renameTitleAttr(file.title)}
+              aria-label={t.rename}
+            >
+              <i className="ri-pencil-line" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={`${styles.iconActionBtn} ${styles.deleteBtn}`}
+              onClick={() =>
+                setDeleteTarget({
+                  type: "file",
+                  id: file.id,
+                  title: t.deleteDialogTitle,
+                  message: t.deleteDialogMessage,
+                })
+              }
+              title={t.deleteTitleAttr(file.title)}
+              aria-label={t.delete}
+            >
+              <i className="ri-delete-bin-6-line" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <div className={styles.cloudPage}>
@@ -718,104 +862,48 @@ const Cloud = () => {
             )}
           </div>
         ) : (
-          <div className={styles.cardGrid} role="list">
-            {filteredFiles.map((file) => {
-              const badgeLabel = getFileBadgeLabel(file);
-              const toneClass = getFileToneClass(file, styles);
-              const uploadedText = formatUploadedTime(file.created_at, t, lang);
-              const sizeDisplay =
-                file.size_bytes > 0
-                  ? formatTotalSizeId(file.size_bytes, locale)
-                  : file.size_label || "0 MB";
-              const fileUrl = resolveFileUrl(file);
-              const serverThumb = resolveThumbnailUrl(file);
-              const thumbSrc =
-                serverThumb || (isImageFile(file) ? fileUrl : "");
-              const showThumbImage = Boolean(thumbSrc) && !brokenThumbs[file.id];
-
-              return (
-                <article
-                  key={file.id}
-                  className={styles.fileCard}
-                  role="listitem"
-                >
-                  <button
-                    type="button"
-                    className={styles.cardOpenTrigger}
-                    onClick={() => handleOpenPreview(file)}
-                    aria-label={t.openFileAria(file.title)}
-                  />
-
-                  <div className={`${styles.thumbArea} ${toneClass}`}>
-                    <span className={styles.typePill}>{badgeLabel}</span>
-                    {showThumbImage ? (
-                      <img
-                        src={thumbSrc}
-                        alt={file.title}
-                        className={styles.thumbImage}
-                        loading="lazy"
-                        onError={() => markThumbBroken(file.id)}
-                      />
-                    ) : (
-                      <ThumbIllustration file={file} />
-                    )}
-                  </div>
-
-                  <h2 className={styles.fileTitle} title={file.title}>
-                    {file.title}
+          <div className={styles.sectionsWrap}>
+            {pinnedFiles.length > 0 && (
+              <section
+                className={styles.fileSection}
+                aria-labelledby="cloud-pinned-heading"
+              >
+                <div className={styles.sectionHeader}>
+                  <h2 id="cloud-pinned-heading" className={styles.sectionTitle}>
+                    <i className="ri-pushpin-fill" aria-hidden="true" />
+                    <span>{t.pinnedSectionTitle}</span>
+                    <span className={styles.sectionCount}>
+                      {pinnedFiles.length}
+                    </span>
                   </h2>
+                </div>
+                <div className={styles.cardGrid} role="list">
+                  {pinnedFiles.map((file) => renderFileCard(file))}
+                </div>
+              </section>
+            )}
 
-                  <p className={styles.fileMeta}>
-                    {sizeDisplay}
-                    {uploadedText ? ` · ${uploadedText}` : ""}
-                  </p>
-
-                  <div className={styles.cardActions}>
-                    <div className={styles.primaryActions}>
-                      <button
-                        type="button"
-                        className={`${styles.actionBtn} ${styles.downloadBtn}`}
-                        disabled={!fileUrl}
-                        onClick={() => handleDownload(file)}
-                        aria-label={t.downloadAria(file.title)}
-                        title={t.download}
-                      >
-                        <i className="ri-download-2-line" aria-hidden="true" />
-                        <span className={styles.btnText}>{t.download}</span>
-                      </button>
-                    </div>
-
-                    <div className={styles.secondaryActions}>
-                      <button
-                        type="button"
-                        className={`${styles.iconActionBtn} ${styles.editBtn}`}
-                        onClick={() => handleEdit(file)}
-                        title={t.renameTitleAttr(file.title)}
-                        aria-label={t.rename}
-                      >
-                        <i className="ri-pencil-line" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className={`${styles.iconActionBtn} ${styles.deleteBtn}`}
-                        onClick={() =>
-                          setDeleteTarget({
-                            type: "file",
-                            id: file.id,
-                            title: t.deleteDialogTitle,
-                            message: t.deleteDialogMessage,
-                          })
-                        }
-                        title={t.deleteTitleAttr(file.title)}
-                        aria-label={t.delete}
-                      >
-                        <i className="ri-delete-bin-6-line" aria-hidden="true" />
-                      </button>
-                    </div>
+            {regularFiles.length > 0 && (
+              <section
+                className={styles.fileSection}
+                aria-labelledby="cloud-all-heading"
+              >
+                {pinnedFiles.length > 0 && (
+                  <div className={styles.sectionHeader}>
+                    <h2 id="cloud-all-heading" className={styles.sectionTitle}>
+                      <i className="ri-folder-3-line" aria-hidden="true" />
+                      <span>{t.allFilesSectionTitle}</span>
+                      <span className={styles.sectionCount}>
+                        {regularFiles.length}
+                      </span>
+                    </h2>
                   </div>
-                </article>
-              );
-            })}
+                )}
+                <div className={styles.cardGrid} role="list">
+                  {regularFiles.map((file) => renderFileCard(file))}
+                </div>
+              </section>
+            )}
           </div>
         )}
 

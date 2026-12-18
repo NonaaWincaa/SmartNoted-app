@@ -375,11 +375,72 @@
   box-shadow: 0 3px 0 #F2B5AD;
 }
 
-/* File Grid */
+/* File Sections & Grid */
+.sectionsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.fileSection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+
+.sectionTitle i {
+  color: var(--blue-600);
+  font-size: 1.15rem;
+}
+
+.sectionCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--sun-400);
+  color: var(--navy-900);
+  border: 2px solid var(--navy-900);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .cardGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
+}
+
+@keyframes pinCardPop {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .fileCard {
@@ -392,8 +453,15 @@
   border-radius: var(--radius-md);
   padding: 12px;
   box-shadow: 0 4px 0 var(--line-strong);
-  transition: transform var(--transition), box-shadow var(--transition),
-    border-color var(--transition);
+  transition: transform 200ms cubic-bezier(.2, .8, .2, 1),
+    box-shadow 200ms cubic-bezier(.2, .8, .2, 1),
+    border-color 200ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.fileCardPinned {
+  border-color: #B77109;
+  box-shadow: 0 4px 0 var(--sun-400);
+  animation: pinCardPop 200ms cubic-bezier(.2, .8, .2, 1);
 }
 
 @media (hover: hover) {
@@ -453,28 +521,120 @@
   top: 8px;
   left: 8px;
   z-index: 2;
-  padding: 3px 9px;
+  padding: 4px 9px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.94);
-  border: 1.5px solid currentColor;
+  background: var(--surface);
+  border: 2px solid currentColor;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  line-height: 1.3;
+  line-height: 1.2;
+  box-shadow: 0 2px 0 rgba(15, 30, 92, 0.14);
 }
 
-/* File Type Tones */
+.pinBtn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--navy-900);
+  font-size: 1.15rem;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(15, 30, 92, 0.16);
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1),
+    opacity 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.pinBtn:hover {
+  border-color: var(--navy-900);
+  background: #FFF6E0;
+}
+
+.pinBtn:active {
+  transform: translateY(2px);
+}
+
+.pinBtnActive {
+  background: var(--sun-400);
+  border-color: var(--navy-900);
+  color: var(--navy-900);
+  transform: rotate(-8deg);
+}
+
+.pinBtnActive:hover {
+  background: #FFB63D;
+}
+
+.pinnedSticker {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--sun-400);
+  color: var(--navy-900);
+  border: 2px solid var(--navy-900);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+  transform: rotate(-2.5deg);
+  box-shadow: 0 2px 0 var(--navy-900);
+  pointer-events: none;
+}
+
+.pdfThumbWrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.thumbSkeleton {
+  position: absolute;
+  inset: 0;
+  background: var(--line);
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+
+.pdfCanvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: var(--surface);
+  transition: opacity 200ms ease;
+}
+
+.pdfCanvasHidden {
+  opacity: 0;
+}
+
+.pdfCanvasReady {
+  opacity: 1;
+}
+
+/* File Type Tones (text contrast >= 4.5:1 on solid white pill) */
 .tonePdf {
   background: #FFF0ED;
   border-color: #FFC6BC;
-  color: var(--coral-500);
+  color: #B92B1B;
 }
 
 .toneImage {
   background: #E6F8F1;
   border-color: #A8E5CF;
-  color: var(--mint-500);
+  color: #0B6E4F;
 }
 
 .toneDocument {
@@ -486,19 +646,19 @@
 .toneSpreadsheet {
   background: #E3F5ED;
   border-color: #9DD6BE;
-  color: #1F7A52;
+  color: #16653E;
 }
 
 .toneMedia {
   background: #EFEBFF;
   border-color: #CEC2FF;
-  color: var(--violet-500);
+  color: #5636D6;
 }
 
 .toneOther {
   background: var(--bg);
   border-color: var(--line-strong);
-  color: var(--muted);
+  color: #33416B;
 }
 
 .fileTitle {
@@ -635,6 +795,7 @@
 .dropZone:focus-visible,
 .filterBtn:focus-visible,
 .cardOpenTrigger:focus-visible,
+.pinBtn:focus-visible,
 .actionBtn:focus-visible,
 .iconActionBtn:focus-visible,
 .modalInput:focus-visible,
@@ -1071,11 +1232,15 @@
   .dropCta,
   .filterBtn,
   .fileCard,
+  .fileCardPinned,
+  .pinBtn,
   .actionBtn,
   .iconActionBtn,
   .modalCancelBtn,
   .modalSaveBtn,
   .progressFill,
+  .thumbSkeleton,
+  .pdfCanvas,
   .skeletonThumb,
   .skeletonLineLg,
   .skeletonLineSm,
@@ -1087,7 +1252,8 @@
   .fileCard:hover,
   .fileCard:active,
   .dropZoneActive,
-  .dropZone:active {
+  .dropZone:active,
+  .pinBtnActive {
     transform: none !important;
   }
 }
