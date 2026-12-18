@@ -1,5 +1,5 @@
-﻿import React, { Suspense, lazy } from "react";
-import { BrowserRouter as Router, Routes, Route, Outlet } from "react-router-dom";
+﻿import { Suspense, lazy } from "react";
+import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -10,26 +10,11 @@ import { ToastProvider } from "./components/Toast";
 
 const Home = lazy(() => import("./dashboard/Home"));
 const Dashboard = lazy(() => import("./dashboard/Dashboard"));
-const Login = lazy(() => import("./auth/Login"));
-const Register = lazy(() => import("./auth/Register"));
 const Profile = lazy(() => import("./user/Profile"));
 const Calendar = lazy(() => import("./kalender/Calendar"));
 const Cloud = lazy(() => import("./cloud/Cloud"));
 const Collaboration = lazy(() => import("./kolaborasi/Collaboration"));
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
-
-function AuthLayout() {
-  return (
-    <div className="app-wrapper">
-      <div className="app">
-        <main className="main-content">
-          <Outlet />
-        </main>
-        <Footer />
-      </div>
-    </div>
-  );
-}
 
 function MainLayout() {
   return (
@@ -39,7 +24,7 @@ function MainLayout() {
         <main className="main-content">
           <Outlet />
         </main>
-        <Footer />
+        <Footer variant="aplikasi" />
       </div>
     </div>
   );
@@ -52,11 +37,9 @@ function App() {
         <Router>
           <Suspense fallback={<LoadingSpinner fullPage text="Memuat halaman..." />}>
             <Routes>
-              <Route element={<AuthLayout />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-              </Route>
+              <Route path="/" element={<Home />} />
+              <Route path="/login" element={<Navigate to="/?auth=login" replace />} />
+              <Route path="/register" element={<Navigate to="/?auth=register" replace />} />
 
               <Route element={<MainLayout />}>
                 <Route

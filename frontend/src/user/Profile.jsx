@@ -1,119 +1,450 @@
-﻿import React, { useState } from "react";
-import Sidebar from "../components/Sidebar";
-import "../styles/main.css";
+﻿import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import api, { getInitialLang, logoutSession, toTitleCase } from "../services/api";
+import { PROFILE_TRANSLATIONS } from "./profileTranslations";
+import styles from "./Profile.module.css";
+
+const NOTIF_PREFS_KEY = "sn_profile_notif_prefs";
+const DEFAULT_NOTIF_PREFS = {
+  calendarReminders: true,
+  collabInvites: true,
+};
+
+const getStoredUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem("user"));
+  } catch {
+    return null;
+  }
+};
+
+const getStoredNotifPrefs = () => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(NOTIF_PREFS_KEY));
+    if (!parsed || typeof parsed !== "object") {
+      return DEFAULT_NOTIF_PREFS;
+    }
+    return {
+      calendarReminders:
+        typeof parsed.calendarReminders === "boolean"
+          ? parsed.calendarReminders
+          : true,
+      collabInvites:
+        typeof parsed.collabInvites === "boolean" ? parsed.collabInvites : true,
+    };
+  } catch {
+    return DEFAULT_NOTIF_PREFS;
+  }
+};
+
+const splitFullName = (fullName) => {
+  const formatted = toTitleCase(fullName);
+  if (!formatted) {
+    return { firstName: "", lastName: "" };
+  }
+  const parts = formatted.split(" ");
+  return {
+    firstName: parts[0] || "",
+    lastName: parts.slice(1).join(" "),
+  };
+};
 
 const Profile = () => {
-  const [activeTab, setActiveTab] = useState("edit");
+  const navigate = useNavigate();
+  const initialUser = getStoredUser();
+  const initialNameParts = splitFullName(initialUser?.name);
+  const hasSavedLocallyRef = useRef(false);
+  const firstNameInputRef = useRef(null);
+
+  const [lang, setLang] = useState(getInitialLang);
+  const [user, setUser] = useState(initialUser);
+  const [isEditing, setIsEditing] = useState(false);
+  const [firstName, setFirstName] = useState(initialNameParts.firstName);
+  const [lastName, setLastName] = useState(initialNameParts.lastName);
+  const [baseline, setBaseline] = useState(initialNameParts);
+  const [nameSaved, setNameSaved] = useState(false);
+
+  const [notifPrefs, setNotifPrefs] = useState(getStoredNotifPrefs);
+  const [notifSaved, setNotifSaved] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    const handleLangChange = (e) => {
+      if (e.detail === "en" || e.detail === "id") {
+        setLang(e.detail);
+      }
+    };
+    const handleStorage = (e) => {
+      if (e.key === "lang" || e.key === "lang_manual") {
+        setLang(getInitialLang());
+      }
+    };
+
+    window.addEventListener("sn-lang-change", handleLangChange);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener("sn-lang-change", handleLangChange);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/user")
+      .then((res) => {
+        if (!active || !res.data?.user) return;
+        const freshUser = res.data.user;
+        setUser(freshUser);
+        if (!hasSavedLocallyRef.current) {
+          const parts = splitFullName(freshUser.name);
+          setFirstName(parts.firstName);
+          setLastName(parts.lastName);
+          setBaseline(parts);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isEditing) {
+      firstNameInputRef.current?.focus();
+    }
+  }, [isEditing]);
+
+  const t = PROFILE_TRANSLATIONS[lang] || PROFILE_TRANSLATIONS.id;
+  const fullName = [baseline.firstName, baseline.lastName].filter(Boolean).join(" ");
+  const displayName = toTitleCase(fullName) || t.defaultName;
+  const userEmail = (user?.email || "").trim();
+  const isVerified = Boolean(user?.email_verified_at);
+  const isDirty = firstName !== baseline.firstName || lastName !== baseline.lastName;
+
+  const handleStartEdit = () => {
+    setFirstName(baseline.firstName);
+    setLastName(baseline.lastName);
+    setNameSaved(false);
+    setIsEditing(true);
+  };
+
+  const handleCancelEdit = () => {
+    setFirstName(baseline.firstName);
+    setLastName(baseline.lastName);
+    setIsEditing(false);
+  };
+
+  // TODO: Hubungkan simpan nama ke endpoint backend (mis. PUT /api/user/profile) jika sudah tersedia.
+  const handleSubmitName = (e) => {
+    e.preventDefault();
+    const nextFirst = toTitleCase(firstName);
+    const nextLast = toTitleCase(lastName);
+    if (!nextFirst) return;
+    hasSavedLocallyRef.current = true;
+    setFirstName(nextFirst);
+    setLastName(nextLast);
+    setBaseline({ firstName: nextFirst, lastName: nextLast });
+    setIsEditing(false);
+    setNameSaved(true);
+  };
+
+  // TODO: Hubungkan preferensi notifikasi ke endpoint backend (mis. PUT /api/user/notifications) jika sudah tersedia.
+  const handleToggleNotif = (key) => {
+    const nextPrefs = {
+      ...notifPrefs,
+      [key]: !notifPrefs[key],
+    };
+    setNotifPrefs(nextPrefs);
+    try {
+      localStorage.setItem(NOTIF_PREFS_KEY, JSON.stringify(nextPrefs));
+    } catch {
+      // Abaikan kegagalan penulisan storage (mis. mode privat)
+    }
+    setNotifSaved(true);
+  };
+
+  const handleLogout = () => logoutSession(navigate);
 
   return (
-    <div className="profile-container" style={{ maxWidth: "900px", margin: "40px auto", padding: "0 20px" }}>
-        <div className="profile-card" style={{ background: "white", borderRadius: "20px", boxShadow: "0 4px 6px -1px rgba(0,0,0,0.05)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
-            <div className="profile-hero" style={{ background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)", height: "160px", position: "relative" }}></div>
-            
-            <div className="profile-info-header" style={{ padding: "0 40px", marginTop: "-60px", display: "flex", alignItems: "flex-end", gap: "24px", marginBottom: "30px", position: "relative", zIndex: 10 }}>
-                <div className="profile-avatar-wrapper">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=wincarlinn" alt="Avatar" className="profile-avatar" style={{ width: "120px", height: "120px", borderRadius: "24px", border: "4px solid white", background: "white", boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)" }} />
-                </div>
-                <div className="profile-name-section">
-                    <h1 style={{ fontSize: "1.75rem", color: "#111827", marginBottom: "4px" }}>Wincarlinn</h1>
-                    <p style={{ color: "#6b7280", fontSize: "0.95rem" }}>Mahasiswa • Akun terverifikasi</p>
-                </div>
+    <div className={styles.page}>
+      <header className={styles.pageHeader}>
+        <h1 className={styles.pageTitle}>{t.pageTitle}</h1>
+        <p className={styles.pageSubtitle}>{t.pageSubtitle}</p>
+      </header>
+
+      <div className={styles.stack}>
+        {/* 1. Kartu Profil Utama */}
+        <section
+          className={`${styles.card} ${styles.profileCard}`}
+          aria-label={t.identityLabel}
+        >
+          <div className={styles.coverBanner} aria-hidden="true">
+            <span className={styles.decorCircleBlue} />
+            <span className={styles.decorBlockAmber} />
+            <span className={styles.decorCircleTosca} />
+          </div>
+
+          <div className={styles.profileBody}>
+            <div className={styles.profileTopRow}>
+              <img
+                src="https://api.dicebear.com/7.x/avataaars/svg?seed=wincarlinn"
+                alt={displayName}
+                width={96}
+                height={96}
+                className={styles.avatar}
+              />
+              {!isEditing && (
+                <button
+                  type="button"
+                  className={styles.outlineBtn}
+                  onClick={handleStartEdit}
+                >
+                  {t.editNameBtn}
+                </button>
+              )}
             </div>
 
-            <div className="profile-body" style={{ display: "grid", gridTemplateColumns: "240px 1fr", gap: "40px", padding: "0 40px 40px" }}>
-                <aside className="profile-nav" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    {[
-                      { id: "edit", icon: "ri-user-3-line", label: "Info Pribadi" },
-                      { id: "security", icon: "ri-lock-password-line", label: "Keamanan" },
-                      { id: "notif", icon: "ri-notification-3-line", label: "Notifikasi" },
-                      { id: "privacy", icon: "ri-shield-user-line", label: "Privasi" },
-                      { id: "about", icon: "ri-information-line", label: "Tentang" }
-                    ].map(item => (
-                      <button 
-                        key={item.id}
-                        className={`profile-nav-btn ${activeTab === item.id ? "active" : ""}`}
-                        onClick={() => setActiveTab(item.id)}
-                        style={{
-                          display: "flex", alignItems: "center", gap: "12px", padding: "12px 16px", borderRadius: "12px", border: "none", 
-                          background: activeTab === item.id ? "#eef2ff" : "transparent", color: activeTab === item.id ? "#4f46e5" : "#4b5563",
-                          fontWeight: "500", cursor: "pointer", textAlign: "left"
-                        }}
-                      >
-                        <i className={item.icon} style={{ fontSize: "1.2rem" }}></i> {item.label}
-                      </button>
-                    ))}
-                </aside>
-
-                <main className="profile-content">
-                    <div className="profile-content-box" style={{ background: "#f9fafb", borderRadius: "16px", padding: "32px", border: "1px solid #f3f4f6" }}>
-                        {activeTab === "edit" && (
-                          <form onSubmit={(e) => { e.preventDefault(); alert("Berhasil Disimpan!"); }}>
-                              <div className="form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "24px" }}>
-                                  <div className="form-item" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                                      <label style={{ fontSize: "0.875rem", fontWeight: "600", color: "#374151" }}>Nama Depan</label>
-                                      <input type="text" defaultValue="Wincarlinn" style={{ padding: "12px 16px", borderRadius: "10px", border: "1.5px solid #e5e7eb" }} />
-                                  </div>
-                                  <div className="form-item" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                                      <label style={{ fontSize: "0.875rem", fontWeight: "600", color: "#374151" }}>Nama Belakang</label>
-                                      <input type="text" defaultValue="" style={{ padding: "12px 16px", borderRadius: "10px", border: "1.5px solid #e5e7eb" }} />
-                                  </div>
-                                  <div className="form-item full" style={{ gridColumn: "span 2", display: "flex", flexDirection: "column", gap: "8px" }}>
-                                      <label style={{ fontSize: "0.875rem", fontWeight: "600", color: "#374151" }}>Alamat Email</label>
-                                      <input type="email" defaultValue="wincarlinn@gmail.com" disabled style={{ padding: "12px 16px", borderRadius: "10px", border: "1.5px solid #e5e7eb" }} />
-                                  </div>
-                              </div>
-
-                              <div className="profile-actions" style={{ marginTop: "32px", display: "flex", justifyContent: "flex-end", gap: "12px" }}>
-                                  <button type="submit" className="btn-save" style={{ padding: "12px 28px", borderRadius: "10px", border: "none", background: "#4f46e5", color: "white", fontWeight: "600", cursor: "pointer" }}>Simpan Perubahan</button>
-                              </div>
-                          </form>
-                        )}
-
-                        {activeTab === "security" && (
-                          <div>
-                            <h3 style={{ color: "#111827", marginBottom: "0.75rem" }}>Keamanan Akun</h3>
-                            <p style={{ color: "#6b7280", fontSize: "0.95rem", marginBottom: "1rem" }}>
-                              Akun Anda dilindungi dengan autentikasi token <strong>Laravel Sanctum</strong> dan enkripsi password <strong>Bcrypt</strong>.
-                            </p>
-                          </div>
-                        )}
-
-                        {activeTab === "notif" && (
-                          <div>
-                            <h3 style={{ color: "#111827", marginBottom: "0.75rem" }}>Pengaturan Notifikasi</h3>
-                            <p style={{ color: "#6b7280", fontSize: "0.95rem" }}>
-                              Notifikasi pengingat tugas Kalender dan undangan Ruang Kolaborasi aktif secara default.
-                            </p>
-                          </div>
-                        )}
-
-                        {activeTab === "privacy" && (
-                          <div>
-                            <h3 style={{ color: "#111827", marginBottom: "0.75rem" }}>Privasi Data</h3>
-                            <p style={{ color: "#6b7280", fontSize: "0.95rem" }}>
-                              Setiap catatan kalender dan file di Ruang Cloud hanya dapat diakses oleh pemilik akun masing-masing.
-                            </p>
-                          </div>
-                        )}
-
-                        {activeTab === "about" && (
-                          <div>
-                            <h3 style={{ color: "#1e3a8a", marginBottom: "0.75rem" }}>Tentang Smart Noted</h3>
-                            <p style={{ color: "#374151", fontSize: "0.95rem", lineHeight: 1.7, marginBottom: "1rem" }}>
-                              <strong>Smart Noted</strong> adalah aplikasi web manajemen belajar dan kolaborasi akademik yang kami buat untuk membantu pelajar/mahasiswa mengatur jadwal tugas (<strong>Kalender</strong>), menyimpan dan mengelola materi belajar (<strong>Ruang Cloud</strong>), serta berdiskusi dan melakukan rapat kelompok (<strong>Ruang Kolaborasi</strong>) dalam satu platform terpadu.
-                            </p>
-                            <h4 style={{ color: "#111827", marginBottom: "0.5rem" }}>Teknologi yang Digunakan:</h4>
-                            <ul style={{ color: "#4b5563", fontSize: "0.9rem", paddingLeft: "1.25rem", lineHeight: 1.8 }}>
-                              <li><strong>Backend</strong>: Laravel 12 (Arsitektur HMVC <code>nwidart/laravel-modules</code>) + Laravel Sanctum REST API</li>
-                              <li><strong>Database</strong>: MySQL (XAMPP)</li>
-                              <li><strong>Frontend</strong>: ReactJS + Vite + React Router + Axios</li>
-                            </ul>
-                          </div>
-                        )}
+            <div className={styles.profileIdentity}>
+              {isEditing ? (
+                <form onSubmit={handleSubmitName} className={styles.nameForm}>
+                  <div className={styles.nameGrid}>
+                    <div className={styles.field}>
+                      <label htmlFor="profile-first-name" className={styles.label}>
+                        {t.firstNameLabel}
+                      </label>
+                      <input
+                        ref={firstNameInputRef}
+                        id="profile-first-name"
+                        type="text"
+                        className={styles.input}
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        placeholder={t.firstNamePlaceholder}
+                        autoComplete="given-name"
+                        required
+                      />
                     </div>
-                </main>
+
+                    <div className={styles.field}>
+                      <label htmlFor="profile-last-name" className={styles.label}>
+                        {t.lastNameLabel}
+                      </label>
+                      <input
+                        id="profile-last-name"
+                        type="text"
+                        className={styles.input}
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        placeholder={t.lastNamePlaceholder}
+                        autoComplete="family-name"
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.editActions}>
+                    <button
+                      type="submit"
+                      className={styles.saveBtn}
+                      disabled={!isDirty || !firstName.trim()}
+                    >
+                      {t.saveBtn}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.cancelBtn}
+                      onClick={handleCancelEdit}
+                    >
+                      {t.cancelBtn}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <h2 className={styles.identityName}>{displayName}</h2>
+              )}
+
+              {userEmail && <p className={styles.identityEmail}>{userEmail}</p>}
+
+              <div className={styles.identityBadges}>
+                <span className={styles.roleBadge}>{t.roleLabel}</span>
+                {isVerified && (
+                  <span className={styles.verifiedBadge}>
+                    <i className="ri-verified-badge-line" aria-hidden="true"></i>
+                    <span>{t.verifiedLabel}</span>
+                  </span>
+                )}
+                {nameSaved && (
+                  <span className={styles.savedStatus} role="status" aria-live="polite">
+                    <i className="ri-check-line" aria-hidden="true"></i>
+                    <span>{t.savedStatus}</span>
+                  </span>
+                )}
+              </div>
             </div>
+          </div>
+        </section>
+
+        {/* 2. Dua Kolom Sejajar (Keamanan | Notifikasi) */}
+        <div className={styles.twoCol}>
+          <section
+            className={`${styles.card} ${styles.topicCard}`}
+            aria-labelledby="profile-security-heading"
+          >
+            <div className={styles.topicHeader}>
+              <div className={styles.topicHeadingGroup}>
+                <span className={`${styles.iconBox} ${styles.iconBlue}`} aria-hidden="true">
+                  <i className="ri-lock-2-line"></i>
+                </span>
+                <div>
+                  <h2 id="profile-security-heading" className={styles.cardTitle}>
+                    {t.security.title}
+                  </h2>
+                  <p className={styles.cardDesc}>{t.security.desc}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.cardControls}>
+              {/* TODO: Aktifkan form ganti password setelah endpoint backend (mis. PUT /api/user/password) tersedia. */}
+              <div className={styles.inlineControlGroup}>
+                <button
+                  type="button"
+                  className={styles.outlineBtn}
+                  disabled
+                  aria-describedby="security-password-soon"
+                >
+                  {t.security.changePasswordBtn}
+                </button>
+                <span id="security-password-soon" className={styles.comingSoon}>
+                  {t.security.comingSoon}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                className={styles.dangerTextBtn}
+                onClick={handleLogout}
+              >
+                <i className="ri-logout-box-r-line" aria-hidden="true"></i>
+                <span>{t.security.logoutBtn}</span>
+              </button>
+            </div>
+          </section>
+
+          <section
+            className={`${styles.card} ${styles.topicCard}`}
+            aria-labelledby="profile-notif-heading"
+          >
+            <div className={styles.topicHeader}>
+              <div className={styles.topicHeadingGroup}>
+                <span className={`${styles.iconBox} ${styles.iconAmber}`} aria-hidden="true">
+                  <i className="ri-notification-3-line"></i>
+                </span>
+                <div>
+                  <h2 id="profile-notif-heading" className={styles.cardTitle}>
+                    {t.notifications.title}
+                  </h2>
+                  <p className={styles.cardDesc}>{t.notifications.desc}</p>
+                </div>
+              </div>
+              {notifSaved && (
+                <span className={styles.savedStatus} role="status" aria-live="polite">
+                  <i className="ri-check-line" aria-hidden="true"></i>
+                  <span>{t.savedStatus}</span>
+                </span>
+              )}
+            </div>
+
+            <div className={styles.switchList}>
+              <div className={styles.switchRow}>
+                <div className={styles.switchInfo}>
+                  <span id="notif-calendar-label" className={styles.switchLabel}>
+                    {t.notifications.calendarLabel}
+                  </span>
+                  <p id="notif-calendar-desc" className={styles.switchDesc}>
+                    {t.notifications.calendarDesc}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notifPrefs.calendarReminders}
+                  aria-labelledby="notif-calendar-label"
+                  aria-describedby="notif-calendar-desc"
+                  className={styles.switchBtn}
+                  onClick={() => handleToggleNotif("calendarReminders")}
+                >
+                  <span
+                    className={`${styles.switchTrack} ${
+                      notifPrefs.calendarReminders ? styles.switchTrackOn : ""
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <span className={styles.switchThumb} />
+                  </span>
+                </button>
+              </div>
+
+              <div className={styles.switchRow}>
+                <div className={styles.switchInfo}>
+                  <span id="notif-collab-label" className={styles.switchLabel}>
+                    {t.notifications.collabLabel}
+                  </span>
+                  <p id="notif-collab-desc" className={styles.switchDesc}>
+                    {t.notifications.collabDesc}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notifPrefs.collabInvites}
+                  aria-labelledby="notif-collab-label"
+                  aria-describedby="notif-collab-desc"
+                  className={styles.switchBtn}
+                  onClick={() => handleToggleNotif("collabInvites")}
+                >
+                  <span
+                    className={`${styles.switchTrack} ${
+                      notifPrefs.collabInvites ? styles.switchTrackOn : ""
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <span className={styles.switchThumb} />
+                  </span>
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
+
+        {/* 3. Kartu Privasi Lebar Penuh */}
+        <section className={styles.card} aria-labelledby="profile-privacy-heading">
+          <div className={styles.privacyRow}>
+            <div className={styles.topicHeadingGroup}>
+              <span className={`${styles.iconBox} ${styles.iconTosca}`} aria-hidden="true">
+                <i className="ri-shield-check-line"></i>
+              </span>
+              <div>
+                <h2 id="profile-privacy-heading" className={styles.cardTitle}>
+                  {t.privacy.title}
+                </h2>
+                <p className={styles.cardDesc}>{t.privacy.desc}</p>
+              </div>
+            </div>
+
+            <Link to="/cloud" className={styles.linkBtn}>
+              <span>{t.privacy.viewFilesLink}</span>
+              <i className="ri-arrow-right-s-line" aria-hidden="true"></i>
+            </Link>
+          </div>
+        </section>
+      </div>
+
+      <p className={styles.aboutNote}>{t.aboutLine}</p>
     </div>
   );
 };

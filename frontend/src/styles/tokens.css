@@ -1,0 +1,123 @@
+:root {
+  --sn-paper: #ffffff;
+  --sn-bg: #eef4ff;
+  --sn-ink: #0f2557;
+  --sn-muted: #4b5d82;
+  --sn-line: #9bb8f5;
+  --sn-blue: #1d4ed8;
+  --sn-blue-dark: #1e3a8a;
+  --sn-blue-tint: #e8eefc;
+  --sn-danger: #c92a2a;
+  --sn-danger-tint: #fff5f5;
+  --sn-ok: #16a34a;
+
+  /* Design tokens dari aset SVG Smart Noted */
+  --sn-navy: #14246b;
+  --sn-navy-deep: #0b1b4d;
+  --sn-blue-mid: #2563eb;
+  --sn-blue-soft: #f4f8ff;
+  --sn-blue-ice: #eff4ff;
+  --sn-blue-pale: #dce8ff;
+  --sn-blue-border: #bfd0ff;
+  --sn-amber: #f59e0b;
+  --sn-amber-hover: #fbbf24;
+  --sn-amber-dark: #d98206;
+  --sn-amber-tint: #fde7b8;
+  --sn-amber-soft: #fde68a;
+  --sn-amber-ink: #92400e;
+  --sn-cream: #f4eadb;
+  --sn-cream-line: #e8d9c0;
+  --sn-tosca: #2f9e6b;
+  --sn-tosca-dark: #1f7a52;
+  --sn-tosca-soft: #e3f5ed;
+  --sn-purple: #6d28d9;
+  --sn-purple-soft: #ede9fe;
+
+  /* Radius, bayangan, fokus, dan container bersama */
+  --sn-container-max: 1120px;
+  --sn-profile-max: 720px;
+  --sn-radius-card: 20px;
+  --sn-radius-control: 12px;
+  --sn-radius-pill: 999px;
+  --sn-shadow-card: 0 12px 32px -12px rgba(20, 36, 107, 0.08), 0 2px 8px -2px rgba(20, 36, 107, 0.04);
+  --sn-shadow-card-hover: 0 18px 36px -12px rgba(20, 36, 107, 0.14), 0 4px 12px -4px rgba(20, 36, 107, 0.06);
+  --sn-shadow-amber: 0 6px 16px -6px rgba(245, 158, 11, 0.55);
+  --sn-shadow-amber-hover: 0 10px 22px -8px rgba(245, 158, 11, 0.65);
+  --sn-focus-ring: 0 0 0 3px rgba(29, 78, 216, 0.2);
+
+  --sn-font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --sn-font-display: "Schibsted Grotesk", "Public Sans", system-ui, sans-serif;
+
+  /* Kompatibilitas variabel tema lama */
+  --primary-bg: var(--sn-bg);
+  --secondary-ui: var(--sn-blue-dark);
+  --accent-color: var(--sn-blue);
+  --accent-hover: var(--sn-blue-dark);
+  --text-main: var(--sn-ink);
+  --text-muted: var(--sn-muted);
+  --white: var(--sn-paper);
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+body {
+  font-family: var(--sn-font-sans);
+  color: var(--sn-ink);
+  background-color: var(--sn-paper);
+}
+
+h1, h2, h3, h4, .title {
+  font-family: var(--sn-font-display);
+  color: var(--sn-ink);
+}
+
+/* Kompatibilitas layout & tombol lintas halaman */
+.app-wrapper {
+  background-color: var(--primary-bg);
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.btn-primary,
+.btn-secondary {
+  padding: 0.75rem 1.8rem;
+  border-radius: 50px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: none;
+}
+
+.btn-primary {
+  background-color: var(--accent-color);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-secondary {
+  border: 2px solid var(--sn-line);
+  color: var(--text-main);
+  background: transparent;
+}
+
+.btn-secondary:hover {
+  background: var(--sn-bg);
+  border-color: var(--accent-color);
+  transform: translateY(-3px);
+}

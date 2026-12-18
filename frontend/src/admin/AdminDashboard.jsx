@@ -1,195 +1,302 @@
-import React, { useState, useEffect } from "react";
-import "../styles/maindashboar.css";
-import api from "../services/api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import styles from "./AdminDashboard.module.css";
+import { adminApi, extractErrorMessage } from "./adminApi";
+import OverviewTab from "./OverviewTab";
+import UsersTab from "./UsersTab";
+import ContentTab from "./ContentTab";
+import LogsTab from "./LogsTab";
+
+function TabIcon({ tabKey }) {
+  switch (tabKey) {
+    case "ringkasan":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="1.5" />
+          <rect x="14" y="3" width="7" height="5" rx="1.5" />
+          <rect x="14" y="12" width="7" height="9" rx="1.5" />
+          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+        </svg>
+      );
+    case "pengguna":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      );
+    case "konten":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+        </svg>
+      );
+    case "log":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
+const TABS = [
+  { key: "ringkasan", label: "Ringkasan" },
+  { key: "pengguna", label: "Pengguna" },
+  { key: "konten", label: "Konten" },
+  { key: "log", label: "Log aktivitas" },
+];
+
+function parseTabFromHash() {
+  const hash = window.location.hash.replace(/^#/, "").toLowerCase();
+  return TABS.some((t) => t.key === hash) ? hash : "ringkasan";
+}
 
 /**
- * Halaman Panel Admin untuk memantau statistik, mengelola pengguna, dan moderasi modul lintas user.
+ * Halaman Panel Admin Smart Noted bergaya Konsol Admin terpadu.
  */
-const AdminDashboard = () => {
-  const [stats, setStats] = useState(null);
-  const [users, setUsers] = useState([]);
-  const [modulesData, setModulesData] = useState({ kalender: [], cloud: [], kolaborasi: [] });
-  const [activeTab, setActiveTab] = useState("users");
+function AdminDashboard() {
+  const [activeTab, setActiveTab] = useState(parseTabFromHash);
+  const [usersFilter, setUsersFilter] = useState("all");
+  const [usersSearch, setUsersSearch] = useState("");
+  const [contentSubtab, setContentSubtab] = useState("kalender");
+  const [manualRefreshKey, setManualRefreshKey] = useState(0);
 
-  const fetchAdminData = async () => {
-    try {
-      const [statsRes, usersRes, modRes] = await Promise.all([
-        api.get("/admin/stats"),
-        api.get("/admin/users"),
-        api.get("/admin/modules-data"),
-      ]);
-      setStats(statsRes.data.data);
-      setUsers(usersRes.data.data || []);
-      setModulesData(modRes.data.data || { kalender: [], cloud: [], kolaborasi: [] });
-    } catch (err) {
-      console.error("Gagal memuat data admin:", err);
-    }
-  };
+  const [overviewData, setOverviewData] = useState(null);
+  const [overviewLoading, setOverviewLoading] = useState(true);
+  const [overviewError, setOverviewError] = useState("");
+  const [overviewRefreshKey, setOverviewRefreshKey] = useState(0);
+
+  const tabRefs = useRef({});
 
   useEffect(() => {
-    fetchAdminData();
+    let cancelled = false;
+
+    adminApi
+      .getOverview()
+      .then((response) => {
+        if (!cancelled) {
+          setOverviewData(response.data?.data || null);
+          setOverviewError("");
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setOverviewError(extractErrorMessage(err, "Gagal memuat ringkasan panel admin."));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setOverviewLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [overviewRefreshKey]);
+
+  const retryOverview = useCallback(() => {
+    setOverviewLoading(true);
+    setOverviewError("");
+    setOverviewRefreshKey((k) => k + 1);
   }, []);
 
-  const handleRoleChange = async (userId, newRole) => {
-    try {
-      await api.put(`/admin/users/${userId}/role`, { role: newRole });
-      setUsers(users.map((u) => (u.id === userId ? { ...u, role: newRole } : u)));
-    } catch (err) {
-      alert(err.response?.data?.message || "Gagal mengubah role.");
+  useEffect(() => {
+    const syncHash = () => {
+      setActiveTab(parseTabFromHash());
+    };
+    if (!window.location.hash) {
+      window.history.replaceState(null, "", "#ringkasan");
+    }
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
+  const selectTab = useCallback((tabKey) => {
+    setActiveTab(tabKey);
+    if (window.location.hash !== `#${tabKey}`) {
+      window.location.hash = `#${tabKey}`;
+    }
+  }, []);
+
+  const handleTabKeyDown = (event, index) => {
+    let nextIndex = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % TABS.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + TABS.length) % TABS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = TABS.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const targetTab = TABS[nextIndex];
+      selectTab(targetTab.key);
+      tabRefs.current[targetTab.key]?.focus();
     }
   };
 
-  const handleDeleteUser = async (userId) => {
-    if (!window.confirm("Yakin ingin menghapus pengguna ini?")) return;
-    try {
-      await api.delete(`/admin/users/${userId}`);
-      setUsers(users.filter((u) => u.id !== userId));
-    } catch (err) {
-      alert(err.response?.data?.message || "Gagal menghapus pengguna.");
+  const handleNavigateUsers = ({ filter = "all", search = "" } = {}) => {
+    setUsersFilter(filter);
+    setUsersSearch(search);
+    selectTab("pengguna");
+  };
+
+  const handleNavigateContent = (subtab = "kolaborasi") => {
+    setContentSubtab(subtab);
+    selectTab("konten");
+  };
+
+  const handleDataMutated = () => {
+    setOverviewLoading(true);
+    setOverviewRefreshKey((k) => k + 1);
+    setManualRefreshKey((k) => k + 1);
+  };
+
+  const handleManualRefresh = () => {
+    if (activeTab === "ringkasan") {
+      retryOverview();
+    } else {
+      setManualRefreshKey((k) => k + 1);
     }
   };
+
+  const attentionCount = overviewData?.attention?.length || 0;
 
   return (
-    <div className="dashboard-container">
-      <div className="welcome-section">
-        <div className="welcome-text">
-          <h2>Panel Admin Smart Noted</h2>
-          <p>Kelola pengguna, pantau statistik, dan moderasi seluruh modul aplikasi.</p>
-        </div>
-      </div>
-
-      {/* Kartu Statistik */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1.25rem", marginBottom: "2rem" }}>
-        {[
-          { label: "Total Pengguna", value: stats?.total_users ?? 0, icon: "ri-user-3-line" },
-          { label: "Tugas Kalender", value: stats?.total_tasks ?? 0, icon: "ri-calendar-todo-line" },
-          { label: "File Cloud", value: stats?.total_files ?? 0, icon: "ri-cloud-line" },
-          { label: "Ruang Kolaborasi", value: stats?.total_rooms ?? 0, icon: "ri-team-line" },
-        ].map((item, idx) => (
-          <div key={idx} style={{ background: "var(--white)", padding: "1.5rem", borderRadius: "1rem", boxShadow: "var(--shadow)", display: "flex", alignItems: "center", gap: "1rem" }}>
-            <div style={{ width: "48px", height: "48px", borderRadius: "0.75rem", background: "var(--accent-color)", color: "white", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem" }}>
-              <i className={item.icon}></i>
-            </div>
-            <div>
-              <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>{item.label}</div>
-              <div style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--secondary-ui)" }}>{item.value}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Tab Navigasi Moderasi */}
-      <div style={{ display: "flex", gap: "0.75rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
-        {[
-          { key: "users", label: "Kelola Pengguna" },
-          { key: "kalender", label: "Moderasi Kalender" },
-          { key: "cloud", label: "Moderasi Cloud" },
-          { key: "kolaborasi", label: "Moderasi Kolaborasi" },
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            style={{
-              padding: "0.6rem 1.25rem",
-              borderRadius: "0.5rem",
-              border: "none",
-              cursor: "pointer",
-              fontWeight: 600,
-              background: activeTab === tab.key ? "var(--accent-color)" : "var(--white)",
-              color: activeTab === tab.key ? "white" : "var(--text-main)",
-              boxShadow: "var(--shadow)",
-            }}
+    <div className={styles.page}>
+      <div className={styles.container}>
+        <header className={styles.header}>
+          <svg
+            className={styles.headerDecor}
+            viewBox="0 0 240 120"
+            fill="none"
+            aria-hidden="true"
           >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+            <circle cx="196" cy="24" r="46" fill="#dce8ff" fillOpacity="0.6" />
+            <circle cx="142" cy="96" r="24" fill="#fde7b8" fillOpacity="0.65" />
+            <rect
+              x="168"
+              y="62"
+              width="38"
+              height="38"
+              rx="10"
+              transform="rotate(-12 168 62)"
+              fill="#e3f5ed"
+              stroke="#bfd0ff"
+              strokeWidth="1.5"
+            />
+          </svg>
 
-      {/* Konten Tab */}
-      <div style={{ background: "var(--white)", padding: "1.5rem", borderRadius: "1rem", boxShadow: "var(--shadow)", overflowX: "auto" }}>
-        {activeTab === "users" && (
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
-            <thead>
-              <tr style={{ borderBottom: "2px solid #e2e8f0", color: "var(--secondary-ui)" }}>
-                <th style={{ padding: "0.75rem" }}>Nama</th>
-                <th style={{ padding: "0.75rem" }}>Email</th>
-                <th style={{ padding: "0.75rem" }}>Role</th>
-                <th style={{ padding: "0.75rem" }}>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                  <td style={{ padding: "0.75rem", fontWeight: 500 }}>{u.name}</td>
-                  <td style={{ padding: "0.75rem", color: "var(--text-muted)" }}>{u.email}</td>
-                  <td style={{ padding: "0.75rem" }}>
-                    <select
-                      value={u.role}
-                      onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                      style={{ padding: "0.35rem 0.6rem", borderRadius: "0.4rem", border: "1px solid #cbd5e1" }}
-                    >
-                      <option value="user">user</option>
-                      <option value="admin">admin</option>
-                    </select>
-                  </td>
-                  <td style={{ padding: "0.75rem" }}>
-                    <button
-                      onClick={() => handleDeleteUser(u.id)}
-                      style={{ padding: "0.35rem 0.75rem", borderRadius: "0.4rem", border: "1px solid #ef4444", color: "#ef4444", background: "white", cursor: "pointer" }}
-                    >
-                      Hapus
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-
-        {activeTab === "kalender" && (
-          <div>
-            <h3 style={{ marginBottom: "1rem", color: "var(--secondary-ui)" }}>Semua Tugas Kalender ({modulesData.kalender.length})</h3>
-            {modulesData.kalender.map((t) => (
-              <div key={t.id} style={{ padding: "0.75rem", borderBottom: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between" }}>
-                <div>
-                  <strong>{t.title}</strong> <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>({t.date})</span>
-                </div>
-                <span style={{ fontSize: "0.85rem", color: "var(--accent-color)" }}>User: {t.user?.name || "-"}</span>
-              </div>
-            ))}
+          <div className={styles.headerContent}>
+            <span className={styles.eyebrow}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              Konsol Administrasi
+            </span>
+            <h1 className={styles.title}>Panel Admin</h1>
+            <p className={styles.subtitle}>
+              Pantau statistik penggunaan utama, tindak lanjut masalah, dan kelola pengguna.
+            </p>
           </div>
+
+          <div className={styles.headerActions}>
+            <span className={styles.periodPill}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              7 hari terakhir
+            </span>
+            <button
+              type="button"
+              className={styles.btnOutline}
+              onClick={handleManualRefresh}
+              aria-label="Muat ulang data panel admin"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              Muat ulang
+            </button>
+          </div>
+        </header>
+
+        <nav className={styles.tabsNav} aria-label="Navigasi Panel Admin">
+          {TABS.map((tab, index) => {
+            const isActive = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                ref={(el) => {
+                  tabRefs.current[tab.key] = el;
+                }}
+                type="button"
+                aria-current={isActive ? "page" : undefined}
+                className={`${styles.tabButton} ${isActive ? styles.tabButtonActive : ""}`}
+                onClick={() => selectTab(tab.key)}
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
+              >
+                <TabIcon tabKey={tab.key} />
+                <span>{tab.label}</span>
+                {tab.key === "ringkasan" && attentionCount > 0 && (
+                  <span className={styles.tabBadge} title={`${attentionCount} perlu ditindaklanjuti`}>
+                    {attentionCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {activeTab === "ringkasan" && (
+          <OverviewTab
+            data={overviewData}
+            loading={overviewLoading}
+            error={overviewError}
+            onRetry={retryOverview}
+            onNavigateUsers={handleNavigateUsers}
+            onNavigateContent={handleNavigateContent}
+          />
         )}
 
-        {activeTab === "cloud" && (
-          <div>
-            <h3 style={{ marginBottom: "1rem", color: "var(--secondary-ui)" }}>Semua File Cloud ({modulesData.cloud.length})</h3>
-            {modulesData.cloud.map((f) => (
-              <div key={f.id} style={{ padding: "0.75rem", borderBottom: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between" }}>
-                <div>
-                  <strong>{f.title}</strong> <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>({f.type} - {f.size_label})</span>
-                </div>
-                <span style={{ fontSize: "0.85rem", color: "var(--accent-color)" }}>User: {f.user?.name || "-"}</span>
-              </div>
-            ))}
-          </div>
+        {activeTab === "pengguna" && (
+          <UsersTab
+            filter={usersFilter}
+            search={usersSearch}
+            refreshKey={manualRefreshKey}
+            onFilterChange={setUsersFilter}
+            onSearchChange={setUsersSearch}
+            onMutated={handleDataMutated}
+          />
         )}
 
-        {activeTab === "kolaborasi" && (
-          <div>
-            <h3 style={{ marginBottom: "1rem", color: "var(--secondary-ui)" }}>Semua Ruang Kolaborasi ({modulesData.kolaborasi.length})</h3>
-            {modulesData.kolaborasi.map((r) => (
-              <div key={r.id} style={{ padding: "0.75rem", borderBottom: "1px solid #f1f5f9", display: "flex", justifyContent: "space-between" }}>
-                <div>
-                  <strong>{r.title}</strong> <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>({r.meeting_code})</span>
-                </div>
-                <span style={{ fontSize: "0.85rem", color: "var(--accent-color)" }}>Pembuat: {r.user?.name || "-"}</span>
-              </div>
-            ))}
-          </div>
+        {activeTab === "konten" && (
+          <ContentTab
+            subtab={contentSubtab}
+            refreshKey={manualRefreshKey}
+            onSubtabChange={setContentSubtab}
+          />
         )}
+
+        {activeTab === "log" && <LogsTab refreshKey={manualRefreshKey} />}
       </div>
     </div>
   );
-};
+}
 
 export default AdminDashboard;

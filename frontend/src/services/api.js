@@ -27,4 +27,40 @@ api.interceptors.response.use(
   }
 );
 
+export const getInitialLang = () => {
+  try {
+    if (localStorage.getItem('lang_manual') !== '1') {
+      if (localStorage.getItem('lang') !== 'id') {
+        localStorage.setItem('lang', 'id');
+      }
+      return 'id';
+    }
+    return localStorage.getItem('lang') === 'en' ? 'en' : 'id';
+  } catch {
+    return 'id';
+  }
+};
+
+export const toTitleCase = (value) =>
+  String(value || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+
+export const logoutSession = async (navigate) => {
+  try {
+    await api.post('/logout');
+  } catch {
+    // Tetap lanjutkan logout di sisi client meskipun token sudah kedaluwarsa
+  } finally {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    if (navigate) {
+      navigate('/');
+    }
+  }
+};
+
 export default api;

@@ -25,10 +25,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Endpoint khusus Admin
     Route::middleware(EnsureUserIsAdmin::class)->prefix('admin')->group(function () {
-        Route::get('/stats', [AdminController::class, 'stats']);
+        Route::get('/overview', [AdminController::class, 'overview']);
         Route::get('/users', [AdminController::class, 'users']);
         Route::put('/users/{id}/role', [AdminController::class, 'updateUserRole']);
         Route::delete('/users/{id}', [AdminController::class, 'deleteUser']);
-        Route::get('/modules-data', [AdminController::class, 'modulesData']);
+        Route::get('/content/{module}', [AdminController::class, 'content']);
+        Route::get('/logs', [AdminController::class, 'logs']);
     });
 });

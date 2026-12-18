@@ -1,127 +1,373 @@
-import React, { useState, useEffect } from "react";
-import "../styles/maindashboar.css";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import api from "../services/api";
+import "../styles/maindashboar.css";
+import styles from "./Dashboard.module.css";
+import api, { getInitialLang, toTitleCase } from "../services/api";
+import { DASHBOARD_TRANSLATIONS } from "./dashboardTranslations";
+
+const getRoomMemberCount = (room) => {
+  const members = Array.isArray(room?.members) ? room.members : [];
+  const memberIds = new Set(
+    members
+      .map((m) => m?.user_id ?? m?.user?.id)
+      .filter((id) => id != null)
+      .map((id) => String(id))
+  );
+  const creatorId = room?.user_id ?? room?.user?.id;
+  if (creatorId != null && !memberIds.has(String(creatorId))) {
+    return members.length + 1;
+  }
+  if (members.length > 0) {
+    return members.length;
+  }
+  return creatorId != null || room?.user ? 1 : 0;
+};
+
+const getFileExtensionLabel = (file) => {
+  const typeUpper = String(file?.type || "").trim().toUpperCase();
+  if (typeUpper && typeUpper !== "FILES" && typeUpper !== "ALL") {
+    return typeUpper;
+  }
+  const title = String(file?.title || "");
+  const titleExt = title.includes(".") ? title.split(".").pop().trim() : "";
+  if (titleExt && titleExt.length <= 5) {
+    return titleExt.toUpperCase();
+  }
+  return "FILE";
+};
+
+const getFileBadgeClass = (ext, stylesObj) => {
+  if (ext === "PDF") return stylesObj.extPdf;
+  if (ext === "DOC" || ext === "DOCX") return stylesObj.extDoc;
+  if (ext === "JPG" || ext === "JPEG" || ext === "PNG" || ext === "WEBP" || ext === "SVG") {
+    return stylesObj.extImg;
+  }
+  if (ext === "XLS" || ext === "XLSX" || ext === "CSV") return stylesObj.extSheet;
+  return stylesObj.extDefault;
+};
+
+const getFileIconClass = (file, ext) => {
+  if (file?.icon) return file.icon;
+  if (ext === "PDF") return "ri-file-pdf-2-line";
+  if (ext === "DOC" || ext === "DOCX") return "ri-file-word-2-line";
+  if (ext === "XLS" || ext === "XLSX" || ext === "CSV") return "ri-file-excel-2-line";
+  if (ext === "JPG" || ext === "JPEG" || ext === "PNG" || ext === "WEBP" || ext === "SVG") {
+    return "ri-image-2-line";
+  }
+  return "ri-file-3-line";
+};
+
+const CardBannerDecor = () => (
+  <svg
+    className={styles.bannerDecor}
+    viewBox="0 0 220 96"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    preserveAspectRatio="xMaxYMax slice"
+  >
+    <path
+      d="M52 96V8M94 96V4M136 96V8M178 96V4M28 64H220M28 32H220"
+      stroke="white"
+      strokeOpacity="0.11"
+      strokeWidth="1"
+    />
+    <rect
+      x="94"
+      y="32"
+      width="42"
+      height="64"
+      fill="white"
+      fillOpacity="0.06"
+      stroke="white"
+      strokeOpacity="0.14"
+      strokeWidth="1"
+    />
+    <rect
+      x="136"
+      y="8"
+      width="42"
+      height="88"
+      fill="white"
+      fillOpacity="0.08"
+      stroke="white"
+      strokeOpacity="0.16"
+      strokeWidth="1"
+    />
+    <rect
+      x="178"
+      y="32"
+      width="42"
+      height="32"
+      fill="white"
+      fillOpacity="0.05"
+      stroke="white"
+      strokeOpacity="0.12"
+      strokeWidth="1"
+    />
+  </svg>
+);
 
 const Dashboard = () => {
-  const [showNotif, setShowNotif] = useState(false);
-  const [showTranslate, setShowTranslate] = useState(false);
-  const [lang, setLang] = useState(() => localStorage.getItem("lang") || (navigator.language?.startsWith("en") ? "en" : "id"));
+  const [lang, setLang] = useState(getInitialLang);
   const [userName, setUserName] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("user"))?.name || "John Doe";
+      return JSON.parse(localStorage.getItem("user"))?.name || "";
     } catch {
-      return "John Doe";
+      return "";
     }
   });
+  const [tasks, setTasks] = useState({ items: [], total: 0 });
+  const [files, setFiles] = useState({ items: [], total: 0 });
+  const [rooms, setRooms] = useState({ items: [], total: 0 });
+  const [loadingPanels, setLoadingPanels] = useState(true);
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    localStorage.setItem("lang", lang);
   }, [lang]);
 
   useEffect(() => {
-    api.get("/dashboard-summary")
-      .then((res) => {
-        if (res.data?.user?.name) {
-          setUserName(res.data.user.name);
-        }
-      })
-      .catch(() => {});
+    const handleLangChange = (e) => {
+      if (e.detail === "en" || e.detail === "id") {
+        setLang(e.detail);
+      }
+    };
+    const handleStorage = (e) => {
+      if (e.key === "lang" || e.key === "lang_manual") {
+        setLang(getInitialLang());
+      }
+    };
+
+    window.addEventListener("sn-lang-change", handleLangChange);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener("sn-lang-change", handleLangChange);
+      window.removeEventListener("storage", handleStorage);
+    };
   }, []);
 
-  const isEn = lang === "en";
+  useEffect(() => {
+    let active = true;
+
+    Promise.allSettled([
+      api.get("/dashboard-summary"),
+      api.get("/kalender"),
+      api.get("/cloud"),
+      api.get("/kolaborasi"),
+    ]).then(([summaryRes, kalenderRes, cloudRes, kolabRes]) => {
+      if (!active) return;
+
+      if (summaryRes.status === "fulfilled") {
+        const data = summaryRes.value.data;
+        if (data?.user?.name) setUserName(data.user.name);
+      }
+
+      if (kalenderRes.status === "fulfilled") {
+        const list = kalenderRes.value.data?.data;
+        const safeList = Array.isArray(list) ? list : [];
+        setTasks({ items: safeList.slice(0, 3), total: safeList.length });
+      }
+
+      if (cloudRes.status === "fulfilled") {
+        const list = cloudRes.value.data?.data;
+        const safeList = Array.isArray(list) ? list : [];
+        setFiles({ items: safeList.slice(0, 3), total: safeList.length });
+      }
+
+      if (kolabRes.status === "fulfilled") {
+        const list = kolabRes.value.data?.data?.rooms;
+        const safeList = Array.isArray(list) ? list : [];
+        setRooms({ items: safeList.slice(0, 3), total: safeList.length });
+      }
+
+      setLoadingPanels(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const t = DASHBOARD_TRANSLATIONS[lang] || DASHBOARD_TRANSLATIONS.id;
+  const displayName = toTitleCase(userName) || t.defaultName;
+
+  const renderPanelContent = (items, emptyText, renderItem) => {
+    if (loadingPanels) {
+      return <p className={styles.loadingText}>{t.loading}</p>;
+    }
+    if (items.length === 0) {
+      return (
+        <div className={styles.emptyState}>
+          <p className={styles.emptyText}>{emptyText}</p>
+        </div>
+      );
+    }
+    return <ul className={styles.itemList}>{items.slice(0, 2).map(renderItem)}</ul>;
+  };
 
   return (
-    <div className="dashboard-container">
+    <div className={`dashboard-container ${styles.dashboard}`}>
       <div className="welcome-section">
         <div className="welcome-text">
-          <h2>{isEn ? `Hello, ${userName}!` : `Halo, ${userName}!`}</h2>
-          <p>{isEn ? "Let's continue your learning today." : "Ayo lanjutkan belajarmu hari ini."}</p>
-        </div>
-
-        <div className="header-actions">
-          <div className="translate-center">
-            <div className="translate-btn" onClick={() => { setShowTranslate(!showTranslate); setShowNotif(false); }}>
-              <i className="ri-translate-2"></i>
-            </div>
-            {showTranslate && (
-              <div className="translate-dropdown show">
-                <div className="translate-header">{isEn ? "Select Language" : "Pilih Bahasa"}</div>
-                {["en", "id"].map(code => (
-                  <div key={code} className="lang-item" onClick={() => { setLang(code); setShowTranslate(false); }}>
-                    <img src={`https://flagcdn.com/w20/${code === "en" ? "gb" : "id"}.png`} alt={code} />
-                    <span>{code === "en" ? "English" : "Indonesia"} {lang === code ? "✓" : ""}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="notification-center">
-            <div className="notif-btn" onClick={() => { setShowNotif(!showNotif); setShowTranslate(false); }}>
-              <i className="ri-notification-3-line"></i>
-              <span className="notif-badge">3</span>
-            </div>
-
-            {showNotif && (
-              <div className="notif-dropdown show">
-                <div className="notif-header">Notifikasi Terbaru</div>
-                <div className="notif-item">
-                  <i className="ri-team-line"></i>
-                  <div className="notif-content">
-                    <p><strong>Arief</strong> mengundang Anda ke Room Matematika.</p>
-                    <span>5 menit yang lalu</span>
-                  </div>
-                </div>
-                <div className="notif-item">
-                  <i className="ri-calendar-event-line"></i>
-                  <div className="notif-content">
-                    <p>Tugas <strong>Fisika</strong> besok sudah jatuh tempo!</p>
-                    <span>2 jam yang lalu</span>
-                  </div>
-                </div>
-                <div style={{ padding: "0.8rem", textAlign: "center", fontSize: "0.8rem" }}>
-                  <a href="#" style={{ color: "var(--accent-color)", textDecoration: "none", fontWeight: 600 }}>Lihat Semua</a>
-                </div>
-              </div>
-            )}
-          </div>
+          <h2>{t.greeting(displayName)}</h2>
+          <p>{t.subtitle}</p>
         </div>
       </div>
 
-      <div className="stats-row">
-        <div className="stat-card-simple">
-          <h3>24</h3>
-          <p>Catatan Tersimpan</p>
-        </div>
-        <div className="stat-card-simple" style={{ borderLeftColor: "#10b981" }}>
-          <h3>8</h3>
-          <p>Tugas Minggu Ini</p>
-        </div>
-        <div className="stat-card-simple" style={{ borderLeftColor: "#f59e0b" }}>
-          <h3>1.2 GB</h3>
-          <p>Cloud Digunakan</p>
-        </div>
-      </div>
+      <div className={styles.summaryGrid}>
+        <section className={styles.panel} aria-labelledby="panel-tasks-heading">
+          <div className={`${styles.panelBanner} ${styles.bannerTasks}`}>
+            <CardBannerDecor />
+            <div className={styles.bannerTop}>
+              <span className={styles.panelIconBox} aria-hidden="true">
+                <i className="ri-calendar-todo-line"></i>
+              </span>
+              <h3 id="panel-tasks-heading" className={styles.panelTitle}>
+                {t.tasksTitle}
+              </h3>
+            </div>
+            <div className={styles.bannerStat}>
+              <span className={styles.statValue}>{tasks.total}</span>
+              <span className={styles.statUnit}>{t.tasksStatUnit}</span>
+            </div>
+          </div>
 
-      <h3 style={{ color: "var(--secondary-ui)", marginBottom: "1.5rem" }}>Akses Cepat</h3>
-      <div className="feature-grid">
-        <Link to="/calendar" className="feature-box">
-          <i className="ri-calendar-todo-line"></i>
-          <h4>Cek Jadwal</h4>
-          <p>Lihat deadline dan agenda belajar harianmu.</p>
-        </Link>
-        <Link to="/cloud" className="feature-box">
-          <i className="ri-folder-open-line"></i>
-          <h4>Buka Cloud</h4>
-          <p>Akses semua materi dan file pembelajaran.</p>
-        </Link>
-        <Link to="/collaboration" className="feature-box">
-          <i className="ri-group-line"></i>
-          <h4>Kolaborasi</h4>
-          <p>Belajar bareng teman di ruang diskusi.</p>
-        </Link>
+          <div className={styles.panelInner}>
+            <div className={styles.panelBody}>
+              {renderPanelContent(tasks.items, t.tasksEmpty, (task) => (
+                <li key={task.id} className={styles.itemRow}>
+                  <div className={styles.itemTitle} title={task.title}>
+                    {task.title}
+                  </div>
+                  {(task.date || task.time) && (
+                    <div className={styles.taskDeadlineRow}>
+                      {task.date && (
+                        <span className={styles.taskDateChip}>
+                          <i className="ri-calendar-event-line" aria-hidden="true"></i>
+                          <span>{task.date}</span>
+                        </span>
+                      )}
+                      {task.time && (
+                        <span className={styles.taskTimeChip}>
+                          <i className="ri-time-line" aria-hidden="true"></i>
+                          <span>{task.time}</span>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </div>
+
+            <div className={styles.panelFooter}>
+              <Link to="/calendar" className={styles.panelActionBtn}>
+                <span>{t.tasksCta}</span>
+                <i className="ri-arrow-right-line" aria-hidden="true"></i>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.panel} aria-labelledby="panel-files-heading">
+          <div className={`${styles.panelBanner} ${styles.bannerFiles}`}>
+            <CardBannerDecor />
+            <div className={styles.bannerTop}>
+              <span className={styles.panelIconBox} aria-hidden="true">
+                <i className="ri-folder-open-line"></i>
+              </span>
+              <h3 id="panel-files-heading" className={styles.panelTitle}>
+                {t.filesTitle}
+              </h3>
+            </div>
+            <div className={styles.bannerStat}>
+              <span className={styles.statValue}>{files.total}</span>
+              <span className={styles.statUnit}>{t.filesStatUnit}</span>
+            </div>
+          </div>
+
+          <div className={styles.panelInner}>
+            <div className={styles.panelBody}>
+              {renderPanelContent(files.items, t.filesEmpty, (file) => {
+                const ext = getFileExtensionLabel(file);
+                const toneClass = getFileBadgeClass(ext, styles);
+                return (
+                  <li key={file.id} className={`${styles.itemRow} ${styles.fileItemRow}`}>
+                    <span className={`${styles.fileThumb} ${toneClass}`} aria-hidden="true">
+                      <i className={getFileIconClass(file, ext)}></i>
+                    </span>
+                    <div className={styles.fileItemBody}>
+                      <div className={styles.itemTitle} title={file.title}>
+                        {file.title}
+                      </div>
+                      <div className={styles.fileMetaInline}>
+                        <span className={`${styles.extBadge} ${toneClass}`}>{ext}</span>
+                        {file.size_label && (
+                          <span className={styles.fileSizeText}>{file.size_label}</span>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </div>
+
+            <div className={styles.panelFooter}>
+              <Link to="/cloud" className={styles.panelActionBtn}>
+                <span>{t.filesCta}</span>
+                <i className="ri-arrow-right-line" aria-hidden="true"></i>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.panel} aria-labelledby="panel-rooms-heading">
+          <div className={`${styles.panelBanner} ${styles.bannerRooms}`}>
+            <CardBannerDecor />
+            <div className={styles.bannerTop}>
+              <span className={styles.panelIconBox} aria-hidden="true">
+                <i className="ri-group-line"></i>
+              </span>
+              <h3 id="panel-rooms-heading" className={styles.panelTitle}>
+                {t.roomsTitle}
+              </h3>
+            </div>
+            <div className={styles.bannerStat}>
+              <span className={styles.statValue}>{rooms.total}</span>
+              <span className={styles.statUnit}>{t.roomsStatUnit}</span>
+            </div>
+          </div>
+
+          <div className={styles.panelInner}>
+            <div className={styles.panelBody}>
+              {renderPanelContent(rooms.items, t.roomsEmpty, (room) => (
+                <li key={room.id} className={styles.itemRow}>
+                  <div className={styles.roomTopRow}>
+                    <div className={styles.itemTitle} title={room.title}>
+                      {room.title}
+                    </div>
+                    <span className={styles.roomMembersChip}>
+                      <i className="ri-user-3-line" aria-hidden="true"></i>
+                      <span>{t.membersLabel(getRoomMemberCount(room))}</span>
+                    </span>
+                  </div>
+                  <div className={styles.roomBottomRow}>
+                    <span className={styles.roomCodeChip}>
+                      <i className="ri-hashtag" aria-hidden="true"></i>
+                      <span>{room.meeting_code || t.roomNoCode}</span>
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </div>
+
+            <div className={styles.panelFooter}>
+              <Link to="/collaboration" className={styles.panelActionBtn}>
+                <span>{t.roomsCta}</span>
+                <i className="ri-arrow-right-line" aria-hidden="true"></i>
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

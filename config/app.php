@@ -54,6 +54,11 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'frontend_url' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) (env('FRONTEND_URL') ?: 'http://127.0.0.1:5173'))
+    )))[0] ?? 'http://127.0.0.1:5173',
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

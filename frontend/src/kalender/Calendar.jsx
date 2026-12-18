@@ -1,12 +1,15 @@
 ﻿import React, { useState, useEffect } from "react";
 import "../styles/mainkalender.css";
 import api from "../services/api";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 const Calendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [allTasks, setAllTasks] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [editingTask, setEditingTask] = useState(null);
+  const [taskToDelete, setTaskToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     api.get("/kalender")
@@ -59,15 +62,13 @@ const Calendar = () => {
         const res = await api.put(`/kalender/${editingTask.id}`, taskData);
         setAllTasks(allTasks.map(t => t.id === editingTask.id ? res.data.data : t));
         setEditingTask(null);
-        alert("Jadwal berhasil diperbarui!");
       } else {
         const res = await api.post("/kalender", taskData);
         setAllTasks([res.data.data, ...allTasks]);
-        alert("Jadwal berhasil ditambahkan!");
       }
       e.target.reset();
     } catch (err) {
-      alert(err.response?.data?.message || "Gagal menyimpan jadwal. Pastikan Anda sudah login.");
+      console.error("Gagal menyimpan jadwal:", err);
     }
   };
 
@@ -86,14 +87,17 @@ const Calendar = () => {
     }, 0);
   };
 
-  const deleteTask = async (id) => {
-    if (window.confirm("Hapus jadwal ini?")) {
-      try {
-        await api.delete(`/kalender/${id}`);
-        setAllTasks(allTasks.filter(t => t.id !== id));
-      } catch (err) {
-        alert("Gagal menghapus jadwal.");
-      }
+  const deleteTask = async () => {
+    if (!taskToDelete) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/kalender/${taskToDelete}`);
+      setAllTasks((prev) => prev.filter((t) => t.id !== taskToDelete));
+      setTaskToDelete(null);
+    } catch (err) {
+      console.error("Gagal menghapus jadwal:", err);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -180,7 +184,7 @@ const Calendar = () => {
                             </div>
                             <div style={{display: "flex", gap: "8px"}}>
                               <button onClick={() => startEdit(task)} style={{border: "none", background: "#f1f5f9", padding: "5px", borderRadius: "5px", cursor: "pointer"}} title="Edit"><i className="ri-edit-line" style={{color: "var(--accent-color)"}}></i></button>
-                              <button onClick={() => deleteTask(task.id)} style={{border: "none", background: "#fee2e2", padding: "5px", borderRadius: "5px", cursor: "pointer"}} title="Hapus"><i className="ri-delete-bin-line" style={{color: "#ef4444"}}></i></button>
+                              <button onClick={() => setTaskToDelete(task.id)} style={{border: "none", background: "#fee2e2", padding: "5px", borderRadius: "5px", cursor: "pointer"}} title="Hapus"><i className="ri-delete-bin-line" style={{color: "#ef4444"}}></i></button>
                             </div>
                         </div>
                         <p style={{ fontSize: "0.85rem", color: "var(--text-main)", margin: "0.5rem 0" }}>{task.note}</p>     
@@ -190,6 +194,15 @@ const Calendar = () => {
                 )}
             </div>
         </div>
+
+        <ConfirmDialog
+          open={taskToDelete !== null}
+          title="Hapus Jadwal"
+          message="Apakah Anda yakin ingin menghapus jadwal ini?"
+          loading={deleting}
+          onCancel={() => setTaskToDelete(null)}
+          onConfirm={deleteTask}
+        />
     </div>
   );
 };
