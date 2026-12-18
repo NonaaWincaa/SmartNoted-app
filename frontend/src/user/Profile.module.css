@@ -1,6 +1,6 @@
 /* Gaya halaman Profil modular selaras Dashboard menggunakan tokens.css */
 .page {
-  max-width: var(--sn-container-max, 1120px);
+  max-width: var(--container-max, 1120px);
   margin: 0 auto;
   padding: 32px 24px 64px;
 }
@@ -615,7 +615,7 @@
 
 @media (max-width: 767px) {
   .page {
-    padding: 24px 20px 48px;
+    padding: 20px 16px 40px;
   }
 
   .stack {

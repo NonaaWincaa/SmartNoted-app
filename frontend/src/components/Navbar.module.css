@@ -124,7 +124,7 @@
   border: 2px solid var(--surface, #ffffff);
   background: var(--coral-500, #ff6b57);
   color: var(--navy-900, #0f1e5c);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 800;
   line-height: 14px;
   text-align: center;
@@ -556,7 +556,7 @@
 
   .bottomNavLabel {
     font-family: var(--font-sans, "Plus Jakarta Sans", system-ui, sans-serif);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.2;
     max-width: 100%;

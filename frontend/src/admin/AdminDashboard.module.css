@@ -28,7 +28,7 @@
 }
 
 .container {
-  max-width: 1200px;
+  max-width: var(--container-max, 1120px);
   margin: 0 auto;
   padding: 32px 24px 56px;
 }
@@ -79,7 +79,7 @@
   border-radius: 999px;
   border: 2px solid var(--blue-500, #3b6bf0);
   background-color: var(--ad-blue-ice);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -193,7 +193,7 @@
   border-radius: 999px;
   background-color: var(--ad-amber-tint);
   color: var(--ad-amber-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -638,7 +638,7 @@
 .avatarSm {
   width: 28px;
   height: 28px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .contentIconWrap {
@@ -967,7 +967,7 @@
 
 .table th {
   padding: 13px 20px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1275,7 +1275,7 @@
 
   .table td::before {
     content: attr(data-label);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
