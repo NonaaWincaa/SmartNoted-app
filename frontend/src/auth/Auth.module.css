@@ -22,7 +22,7 @@
   z-index: 1201;
   width: min(480px, 100vw);
   overflow-y: auto;
-  padding: 40px;
+  padding: 32px 36px;
   border-left: 1px solid #dde5f5;
   background: #ffffff;
   color: #14246b;
@@ -77,6 +77,10 @@
   animation-delay: 240ms;
 }
 
+.drawerEnter .field + .field + .field + .field {
+  animation-delay: 280ms;
+}
+
 .drawerEnter .field + .field ~ .submit {
   animation-delay: 240ms;
 }
@@ -85,12 +89,20 @@
   animation-delay: 280ms;
 }
 
+.drawerEnter .field + .field + .field + .field ~ .submit {
+  animation-delay: 320ms;
+}
+
 .drawerEnter .switchRow {
   animation-delay: 280ms;
 }
 
 .drawerEnter form:has(.field + .field + .field) ~ .switchRow {
   animation-delay: 320ms;
+}
+
+.drawerEnter form:has(.field + .field + .field + .field) ~ .switchRow {
+  animation-delay: 360ms;
 }
 
 @keyframes authBackdropEnter {
@@ -162,7 +174,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 22px;
 }
 
 .drawerHeading {
@@ -214,12 +226,12 @@
 
 /* ---------- Field & Input ---------- */
 .field {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   color: #14246b;
   font-size: 14px;
   font-weight: 600;
@@ -323,6 +335,12 @@
   flex-shrink: 0;
 }
 
+.alertSuccess {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
 /* ---------- Tombol submit ---------- */
 .submit {
   width: 100%;
@@ -355,8 +373,8 @@
 
 /* ---------- Switch mode link di bawah form ---------- */
 .switchRow {
-  margin-top: 24px;
-  padding-top: 20px;
+  margin-top: 20px;
+  padding-top: 16px;
   border-top: 1px solid #e6ecf8;
   font-size: 14px;
   font-weight: 400;
@@ -395,7 +413,15 @@
   .drawer {
     width: 100vw;
     border-left: none;
-    padding: 24px;
+    padding: 20px;
+  }
+
+  .drawerTop {
+    margin-bottom: 18px;
+  }
+
+  .field {
+    margin-bottom: 14px;
   }
 }
 
@@ -417,10 +443,13 @@
   .drawerEnter .field,
   .drawerEnter .field + .field,
   .drawerEnter .field + .field + .field,
+  .drawerEnter .field + .field + .field + .field,
   .drawerEnter .field + .field ~ .submit,
   .drawerEnter .field + .field + .field ~ .submit,
+  .drawerEnter .field + .field + .field + .field ~ .submit,
   .drawerEnter .switchRow,
-  .drawerEnter form:has(.field + .field + .field) ~ .switchRow {
+  .drawerEnter form:has(.field + .field + .field) ~ .switchRow,
+  .drawerEnter form:has(.field + .field + .field + .field) ~ .switchRow {
     animation: none;
   }
 }

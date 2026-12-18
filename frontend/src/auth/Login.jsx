@@ -1,26 +1,43 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { getErrorMessage } from "../services/errors";
 import { AuthFormSection, Field, PasswordInput, FormAlert, SubmitButton } from "./AuthShell";
 import styles from "./Auth.module.css";
 
 const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
-  const [email, setEmail] = useState("");
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState(() => location.state?.registeredEmail || "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState(
+    () => location.state?.registerSuccess || ""
+  );
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setSuccessMessage("");
     setLoading(true);
     try {
       const res = await api.post("/login", { email, password });
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user));
-      navigate(res.data.user?.role === "admin" ? "/admin" : "/dashboard");
+      const token = res.data?.token;
+      const user = res.data?.user;
+
+      if (!token || !user || typeof user !== "object") {
+        setError("Respons login dari server tidak valid.");
+        return;
+      }
+
+      const normalizedUser = { ...user, role: user.role || "user" };
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(normalizedUser));
+      navigate(normalizedUser.role === "admin" ? "/admin" : "/dashboard", {
+        replace: true,
+      });
     } catch (err) {
       setError(getErrorMessage(err, "Email atau password salah."));
     } finally {
@@ -38,6 +55,7 @@ const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
       onClose={onClose}
     >
       <form onSubmit={handleSubmit}>
+        <FormAlert variant="success" message={successMessage} />
         <FormAlert message={error} />
 
         <Field id="email" label="Email">

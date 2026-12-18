@@ -37,6 +37,7 @@ const Navbar = () => {
   const homePath = storedUser?.role === "admin" ? "/admin" : "/dashboard";
 
   useEffect(() => {
+    if (!localStorage.getItem("token")) return;
     let active = true;
     api.get("/dashboard-summary")
       .then((res) => {

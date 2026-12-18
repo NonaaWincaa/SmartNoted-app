@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "../styles/maindashboar.css";
 import styles from "./Dashboard.module.css";
 import api, { getInitialLang, toTitleCase } from "../services/api";
+import { getErrorMessage } from "../services/errors";
+import LoadingSpinner from "../components/LoadingSpinner";
 import { DASHBOARD_TRANSLATIONS } from "./dashboardTranslations";
 
 const getRoomMemberCount = (room) => {
@@ -121,8 +123,17 @@ const Dashboard = () => {
   const [files, setFiles] = useState({ items: [], total: 0 });
   const [rooms, setRooms] = useState({ items: [], total: 0 });
   const [loadingPanels, setLoadingPanels] = useState(true);
+  const [globalError, setGlobalError] = useState("");
+  const [panelErrors, setPanelErrors] = useState({
+    tasks: "",
+    files: "",
+    rooms: "",
+  });
+  const [refreshCount, setRefreshCount] = useState(0);
+  const langRef = useRef(lang);
 
   useEffect(() => {
+    langRef.current = lang;
     document.documentElement.lang = lang;
   }, [lang]);
 
@@ -148,6 +159,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     let active = true;
+    const fallbackTexts = DASHBOARD_TRANSLATIONS[langRef.current] || DASHBOARD_TRANSLATIONS.id;
 
     Promise.allSettled([
       api.get("/dashboard-summary"),
@@ -157,27 +169,66 @@ const Dashboard = () => {
     ]).then(([summaryRes, kalenderRes, cloudRes, kolabRes]) => {
       if (!active) return;
 
+      const results = [summaryRes, kalenderRes, cloudRes, kolabRes];
+      const allRejected = results.every((r) => r.status === "rejected");
+
       if (summaryRes.status === "fulfilled") {
-        const data = summaryRes.value.data;
-        if (data?.user?.name) setUserName(data.user.name);
+        const data = summaryRes.value?.data;
+        if (data?.user && typeof data.user === "object") {
+          const normalizedUser = { ...data.user, role: data.user.role || "user" };
+          localStorage.setItem("user", JSON.stringify(normalizedUser));
+          if (normalizedUser.name) {
+            setUserName(normalizedUser.name);
+          }
+        }
       }
 
+      const nextErrors = { tasks: "", files: "", rooms: "" };
+
       if (kalenderRes.status === "fulfilled") {
-        const list = kalenderRes.value.data?.data;
-        const safeList = Array.isArray(list) ? list : [];
+        const list = kalenderRes.value?.data?.data;
+        const safeList = Array.isArray(list) ? list.filter(Boolean) : [];
         setTasks({ items: safeList.slice(0, 3), total: safeList.length });
+      } else {
+        nextErrors.tasks = getErrorMessage(
+          kalenderRes.reason,
+          fallbackTexts.panelLoadError
+        );
       }
 
       if (cloudRes.status === "fulfilled") {
-        const list = cloudRes.value.data?.data;
-        const safeList = Array.isArray(list) ? list : [];
+        const list = cloudRes.value?.data?.data;
+        const safeList = Array.isArray(list) ? list.filter(Boolean) : [];
         setFiles({ items: safeList.slice(0, 3), total: safeList.length });
+      } else {
+        nextErrors.files = getErrorMessage(
+          cloudRes.reason,
+          fallbackTexts.panelLoadError
+        );
       }
 
       if (kolabRes.status === "fulfilled") {
-        const list = kolabRes.value.data?.data?.rooms;
-        const safeList = Array.isArray(list) ? list : [];
+        const list = kolabRes.value?.data?.data?.rooms;
+        const safeList = Array.isArray(list) ? list.filter(Boolean) : [];
         setRooms({ items: safeList.slice(0, 3), total: safeList.length });
+      } else {
+        nextErrors.rooms = getErrorMessage(
+          kolabRes.reason,
+          fallbackTexts.panelLoadError
+        );
+      }
+
+      setPanelErrors(nextErrors);
+
+      if (allRejected) {
+        const firstReason =
+          summaryRes.reason ||
+          kalenderRes.reason ||
+          cloudRes.reason ||
+          kolabRes.reason;
+        setGlobalError(getErrorMessage(firstReason, fallbackTexts.loadError));
+      } else {
+        setGlobalError("");
       }
 
       setLoadingPanels(false);
@@ -186,14 +237,41 @@ const Dashboard = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshCount]);
+
+  const handleRetry = () => {
+    setLoadingPanels(true);
+    setGlobalError("");
+    setPanelErrors({ tasks: "", files: "", rooms: "" });
+    setRefreshCount((c) => c + 1);
+  };
 
   const t = DASHBOARD_TRANSLATIONS[lang] || DASHBOARD_TRANSLATIONS.id;
   const displayName = toTitleCase(userName) || t.defaultName;
 
-  const renderPanelContent = (items, emptyText, renderItem) => {
+  const renderStatValue = (total, panelError) => {
+    if (loadingPanels) return "…";
+    if (panelError) return "-";
+    return total;
+  };
+
+  const renderPanelContent = (items, panelError, emptyText, renderItem) => {
     if (loadingPanels) {
-      return <p className={styles.loadingText}>{t.loading}</p>;
+      return (
+        <div className={styles.loadingState}>
+          <LoadingSpinner text={t.loading} />
+        </div>
+      );
+    }
+    if (panelError) {
+      return (
+        <div className={styles.panelErrorState} role="alert">
+          <p className={styles.panelErrorText}>{panelError}</p>
+          <button type="button" className={styles.retryBtn} onClick={handleRetry}>
+            {t.retry}
+          </button>
+        </div>
+      );
     }
     if (items.length === 0) {
       return (
@@ -214,6 +292,18 @@ const Dashboard = () => {
         </div>
       </div>
 
+      {globalError && !loadingPanels && (
+        <div className={styles.globalErrorBanner} role="alert">
+          <div className={styles.globalErrorText}>
+            <i className="ri-error-warning-line" aria-hidden="true"></i>
+            <span>{globalError}</span>
+          </div>
+          <button type="button" className={styles.retryBtn} onClick={handleRetry}>
+            {t.retry}
+          </button>
+        </div>
+      )}
+
       <div className={styles.summaryGrid}>
         <section className={styles.panel} aria-labelledby="panel-tasks-heading">
           <div className={`${styles.panelBanner} ${styles.bannerTasks}`}>
@@ -227,17 +317,19 @@ const Dashboard = () => {
               </h3>
             </div>
             <div className={styles.bannerStat}>
-              <span className={styles.statValue}>{tasks.total}</span>
+              <span className={styles.statValue}>
+                {renderStatValue(tasks.total, panelErrors.tasks)}
+              </span>
               <span className={styles.statUnit}>{t.tasksStatUnit}</span>
             </div>
           </div>
 
           <div className={styles.panelInner}>
             <div className={styles.panelBody}>
-              {renderPanelContent(tasks.items, t.tasksEmpty, (task) => (
+              {renderPanelContent(tasks.items, panelErrors.tasks, t.tasksEmpty, (task) => (
                 <li key={task.id} className={styles.itemRow}>
-                  <div className={styles.itemTitle} title={task.title}>
-                    {task.title}
+                  <div className={styles.itemTitle} title={task.title || ""}>
+                    {task.title || "-"}
                   </div>
                   {(task.date || task.time) && (
                     <div className={styles.taskDeadlineRow}>
@@ -280,14 +372,16 @@ const Dashboard = () => {
               </h3>
             </div>
             <div className={styles.bannerStat}>
-              <span className={styles.statValue}>{files.total}</span>
+              <span className={styles.statValue}>
+                {renderStatValue(files.total, panelErrors.files)}
+              </span>
               <span className={styles.statUnit}>{t.filesStatUnit}</span>
             </div>
           </div>
 
           <div className={styles.panelInner}>
             <div className={styles.panelBody}>
-              {renderPanelContent(files.items, t.filesEmpty, (file) => {
+              {renderPanelContent(files.items, panelErrors.files, t.filesEmpty, (file) => {
                 const ext = getFileExtensionLabel(file);
                 const toneClass = getFileBadgeClass(ext, styles);
                 return (
@@ -296,8 +390,8 @@ const Dashboard = () => {
                       <i className={getFileIconClass(file, ext)}></i>
                     </span>
                     <div className={styles.fileItemBody}>
-                      <div className={styles.itemTitle} title={file.title}>
-                        {file.title}
+                      <div className={styles.itemTitle} title={file.title || ""}>
+                        {file.title || "-"}
                       </div>
                       <div className={styles.fileMetaInline}>
                         <span className={`${styles.extBadge} ${toneClass}`}>{ext}</span>
@@ -332,18 +426,20 @@ const Dashboard = () => {
               </h3>
             </div>
             <div className={styles.bannerStat}>
-              <span className={styles.statValue}>{rooms.total}</span>
+              <span className={styles.statValue}>
+                {renderStatValue(rooms.total, panelErrors.rooms)}
+              </span>
               <span className={styles.statUnit}>{t.roomsStatUnit}</span>
             </div>
           </div>
 
           <div className={styles.panelInner}>
             <div className={styles.panelBody}>
-              {renderPanelContent(rooms.items, t.roomsEmpty, (room) => (
+              {renderPanelContent(rooms.items, panelErrors.rooms, t.roomsEmpty, (room) => (
                 <li key={room.id} className={styles.itemRow}>
                   <div className={styles.roomTopRow}>
-                    <div className={styles.itemTitle} title={room.title}>
-                      {room.title}
+                    <div className={styles.itemTitle} title={room.title || ""}>
+                      {room.title || "-"}
                     </div>
                     <span className={styles.roomMembersChip}>
                       <i className="ri-user-3-line" aria-hidden="true"></i>

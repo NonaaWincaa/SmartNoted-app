@@ -317,8 +317,21 @@ export const PasswordInput = ({
   placeholder,
   autoComplete,
   error,
+  visible: controlledVisible,
+  onToggleVisible,
 }) => {
-  const [visible, setVisible] = useState(false);
+  const [internalVisible, setInternalVisible] = useState(false);
+  const isControlled = typeof controlledVisible === "boolean";
+  const visible = isControlled ? controlledVisible : internalVisible;
+
+  const handleToggle = () => {
+    if (onToggleVisible) {
+      onToggleVisible();
+    } else if (!isControlled) {
+      setInternalVisible((v) => !v);
+    }
+  };
+
   return (
     <>
       <input
@@ -338,7 +351,7 @@ export const PasswordInput = ({
       <button
         type="button"
         className={styles.toggle}
-        onClick={() => setVisible((v) => !v)}
+        onClick={handleToggle}
         aria-label={visible ? "Sembunyikan password" : "Tampilkan password"}
       >
         <i
@@ -350,13 +363,22 @@ export const PasswordInput = ({
   );
 };
 
-export const FormAlert = ({ message }) =>
-  message ? (
-    <div className={styles.alert} role="alert">
-      <i className="ri-error-warning-line" aria-hidden="true"></i>
+export const FormAlert = ({ message, variant = "error" }) => {
+  if (!message) return null;
+  const isSuccess = variant === "success";
+  return (
+    <div
+      className={`${styles.alert} ${isSuccess ? styles.alertSuccess : ""}`}
+      role={isSuccess ? "status" : "alert"}
+    >
+      <i
+        className={isSuccess ? "ri-checkbox-circle-line" : "ri-error-warning-line"}
+        aria-hidden="true"
+      ></i>
       <span>{message}</span>
     </div>
-  ) : null;
+  );
+};
 
 export const SubmitButton = ({
   loading,

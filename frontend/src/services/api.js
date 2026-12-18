@@ -22,6 +22,10 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+      const reqUrl = String(error.config?.url || '');
+      if (!reqUrl.includes('/login') && !reqUrl.includes('/register')) {
+        window.dispatchEvent(new Event('sn-auth-unauthorized'));
+      }
     }
     return Promise.reject(error);
   }
@@ -57,6 +61,7 @@ export const logoutSession = async (navigate) => {
   } finally {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    window.dispatchEvent(new Event('sn-auth-logout'));
     if (navigate) {
       navigate('/');
     }

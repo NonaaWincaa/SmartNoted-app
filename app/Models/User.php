@@ -27,6 +27,15 @@ class User extends Authenticatable
     ];
 
     /**
+     * Default attribute values for newly instantiated users.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'user',
+    ];
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var list<string>
