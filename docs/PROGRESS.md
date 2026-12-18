@@ -102,6 +102,17 @@
   - Aksesibilitas (`aria-label`, `aria-pressed`, `role="log"`, `aria-live="polite"`, `:focus-visible`, kontras >= 4.5:1) & `prefers-reduced-motion`.
   - Semua API/endpoint & logika lama dipertahankan utuh (tidak menyentuh Laravel).
 
+## Tahap 8: Redesain Profil + Admin Panel (SELESAI)
+- [x] **Profil (`Profile.jsx` & `Profile.module.css`):**
+  - Penyelarasan ke font **Baloo 2** / **Plus Jakarta Sans** dan token `tokens.css`.
+  - Penambahan maskot `Noti` (`senang`) pada header profil.
+  - Kartu 3D (`border: 2px solid var(--line-strong)`, `shadow 0 4px 0`), ring avatar tebal, dan tombol 3D pressed (`.outlineBtn`, `.saveBtn`, min `44px`, `:active` turun `3px`).
+  - Logika ubah nama, preferensi notifikasi `localStorage`, i18n `profileTranslations.js`, dan logout tidak disentuh.
+- [x] **Admin Panel (`AdminDashboard.jsx` & `AdminDashboard.module.css`):**
+  - Penyelarasan token `--ad-*` ke `tokens.css` (diterapkan otomatis ke 4 tab: Ringkasan, Pengguna, Konten, Log aktivitas).
+  - Penambahan maskot `Noti` (`semangat`) di header, eyebrow badge miring `-1.5deg`, font **Baloo 2** / **Plus Jakarta Sans**, kartu/KPI/tabel 3D (`border: 2px`, `shadow 0 4px 0`), tab & tombol `min-height: 44px` dengan efek pressed 3D.
+  - Logika, tab hash, endpoint `adminApi.js`, `OverviewTab`, `UsersTab`, `ContentTab`, `LogsTab`, dan `AdminConfirmDialog` tidak diubah.
+
 ---
 **LANGKAH BERIKUTNYA:**
-Lanjut ke Tahap 8: Profil + Admin Panel (tunggu "lanjut" dari pengguna).
+Lanjut ke Tahap 9: Navbar + Footer global, 404 Page, & audit responsivitas akhir (tunggu "lanjut" dari pengguna).

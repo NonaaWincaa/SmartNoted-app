@@ -1,29 +1,29 @@
 .page {
-  --ad-bg: var(--sn-bg, #eef4ff);
-  --ad-paper: var(--sn-paper, #ffffff);
-  --ad-ink: var(--sn-navy, #14246b);
-  --ad-ink-deep: var(--sn-ink, #0f2557);
-  --ad-muted: var(--sn-muted, #4b5d82);
-  --ad-border: #d5e1f7;
-  --ad-divider: #e6ecf8;
-  --ad-blue: var(--sn-blue, #1d4ed8);
-  --ad-blue-dark: var(--sn-blue-dark, #1e3a8a);
-  --ad-blue-soft: var(--sn-blue-soft, #f4f8ff);
-  --ad-blue-ice: var(--sn-blue-ice, #eff4ff);
-  --ad-blue-pale: var(--sn-blue-pale, #dce8ff);
-  --ad-amber: var(--sn-amber, #f59e0b);
-  --ad-amber-tint: var(--sn-amber-tint, #fde7b8);
-  --ad-amber-ink: var(--sn-amber-ink, #92400e);
-  --ad-tosca: var(--sn-tosca, #2f9e6b);
-  --ad-tosca-dark: var(--sn-tosca-dark, #1f7a52);
-  --ad-tosca-soft: var(--sn-tosca-soft, #e3f5ed);
-  --ad-danger: var(--sn-danger, #c92a2a);
-  --ad-danger-soft: #fde8e8;
+  --ad-bg: var(--bg, #eef3ff);
+  --ad-paper: var(--surface, #ffffff);
+  --ad-ink: var(--navy-900, #0f1e5c);
+  --ad-ink-deep: var(--navy-900, #0f1e5c);
+  --ad-muted: var(--muted, #4a5a8a);
+  --ad-border: var(--line-strong, #bdc9e1);
+  --ad-divider: var(--line, #dde5f5);
+  --ad-blue: var(--blue-600, #1d4ed8);
+  --ad-blue-dark: var(--navy-800, #14235f);
+  --ad-blue-soft: #f4f8ff;
+  --ad-blue-ice: var(--blue-100, #e3ebff);
+  --ad-blue-pale: var(--line, #dde5f5);
+  --ad-amber: var(--sun-400, #f5a524);
+  --ad-amber-tint: #fde7b8;
+  --ad-amber-ink: #8a5100;
+  --ad-tosca: var(--mint-500, #12b886);
+  --ad-tosca-dark: #16653e;
+  --ad-tosca-soft: #e3f5ed;
+  --ad-danger: #b92b1b;
+  --ad-danger-soft: #fff0ed;
 
   background-color: var(--ad-bg);
   min-height: calc(100vh - 65px);
   color: var(--ad-ink);
-  font-family: var(--sn-font-sans, "Public Sans", system-ui, -apple-system, sans-serif);
+  font-family: var(--font-sans, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif);
   font-variant-numeric: tabular-nums;
 }
 
@@ -39,14 +39,19 @@
   overflow: hidden;
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: 16px;
   flex-wrap: wrap;
   padding: 22px 24px;
-  border-radius: 16px;
-  border: 1px solid var(--ad-border);
+  border-radius: var(--radius-lg, 24px);
+  border: 2px solid var(--ad-border);
   background: var(--ad-paper);
-  box-shadow: 0 2px 8px rgba(20, 36, 107, 0.05);
+  box-shadow: var(--shadow-3d, 0 4px 0 #bdc9e1);
+}
+
+.headerNoti {
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 0 rgba(29, 78, 216, 0.14));
 }
 
 .headerDecor {
@@ -69,25 +74,26 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 8px;
-  padding: 4px 10px;
+  margin-bottom: 10px;
+  padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid var(--sn-blue-border, #bfd0ff);
+  border: 2px solid var(--blue-500, #3b6bf0);
   background-color: var(--ad-blue-ice);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ad-blue);
+  transform: rotate(-1.5deg);
 }
 
 .title {
   margin: 0 0 6px;
-  font-family: var(--sn-font-display, "Schibsted Grotesk", system-ui, sans-serif);
-  font-size: 30px;
+  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
+  font-size: 34px;
   font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
   color: var(--ad-ink);
 }
 
@@ -139,18 +145,19 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 15px;
-  border: none;
-  border-bottom: 2.5px solid transparent;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   margin-bottom: -1.5px;
   background: transparent;
   color: var(--ad-muted);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
+  font-size: 15px;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  border-radius: 10px 10px 0 0;
+  border-radius: 12px 12px 0 0;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -212,18 +219,18 @@
 
 .card {
   background-color: var(--ad-paper);
-  border: 1px solid var(--ad-border);
-  border-radius: 14px;
+  border: 2px solid var(--ad-border);
+  border-radius: var(--radius-md, 18px);
   padding: 20px;
-  box-shadow: 0 2px 6px rgba(20, 36, 107, 0.04);
+  box-shadow: var(--shadow-3d, 0 4px 0 #bdc9e1);
 }
 
 .tableCard {
   background-color: var(--ad-paper);
-  border: 1px solid var(--ad-border);
-  border-radius: 14px;
+  border: 2px solid var(--ad-border);
+  border-radius: var(--radius-md, 18px);
   overflow: hidden;
-  box-shadow: 0 2px 6px rgba(20, 36, 107, 0.04);
+  box-shadow: var(--shadow-3d, 0 4px 0 #bdc9e1);
 }
 
 .tableCardHeader {
@@ -273,12 +280,12 @@
 /* KPI Kartu dengan Banner Berwarna selaras halaman Dashboard */
 .kpiCard {
   background-color: var(--ad-paper);
-  border: 1px solid var(--ad-border);
-  border-radius: 14px;
+  border: 2px solid var(--ad-border);
+  border-radius: var(--radius-md, 18px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 2px 6px rgba(20, 36, 107, 0.05);
+  box-shadow: var(--shadow-3d, 0 4px 0 #bdc9e1);
 }
 
 .kpiBanner {
@@ -743,9 +750,12 @@
 }
 
 .btnOutline {
-  border: 1px solid var(--ad-border);
+  border: 2px solid var(--ad-border);
   background-color: var(--ad-paper);
   color: var(--ad-ink);
+  box-shadow: 0 3px 0 var(--ad-border);
+  min-height: 44px;
+  font-weight: 700;
 }
 
 .btnOutline:hover:not(:disabled) {
@@ -754,15 +764,28 @@
   color: var(--ad-blue);
 }
 
+.btnOutline:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--ad-border);
+}
+
 .btnPrimary {
-  border: 1px solid var(--ad-blue);
+  border: 2px solid var(--navy-900, #0f1e5c);
   background-color: var(--ad-blue);
   color: #ffffff;
+  box-shadow: 0 3px 0 var(--navy-900, #0f1e5c);
+  min-height: 44px;
+  font-weight: 700;
 }
 
 .btnPrimary:hover:not(:disabled) {
-  background-color: var(--ad-blue-dark);
-  border-color: var(--ad-blue-dark);
+  background-color: var(--blue-500, #3b6bf0);
+  border-color: var(--navy-900, #0f1e5c);
+}
+
+.btnPrimary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--navy-900, #0f1e5c);
 }
 
 .btnDangerOutline {

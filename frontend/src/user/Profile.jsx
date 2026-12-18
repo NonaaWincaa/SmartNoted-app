@@ -2,6 +2,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import api, { getInitialLang, logoutSession, toTitleCase } from "../services/api";
 import { PROFILE_TRANSLATIONS } from "./profileTranslations";
+import Noti from "../components/Noti";
 import styles from "./Profile.module.css";
 
 const NOTIF_PREFS_KEY = "sn_profile_notif_prefs";
@@ -173,8 +174,11 @@ const Profile = () => {
   return (
     <div className={styles.page}>
       <header className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>{t.pageTitle}</h1>
-        <p className={styles.pageSubtitle}>{t.pageSubtitle}</p>
+        <div className={styles.pageHeaderText}>
+          <h1 className={styles.pageTitle}>{t.pageTitle}</h1>
+          <p className={styles.pageSubtitle}>{t.pageSubtitle}</p>
+        </div>
+        <Noti expression="senang" size={68} className={styles.headerNoti} />
       </header>
 
       <div className={styles.stack}>

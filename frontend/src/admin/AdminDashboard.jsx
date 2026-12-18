@@ -5,6 +5,7 @@ import OverviewTab from "./OverviewTab";
 import UsersTab from "./UsersTab";
 import ContentTab from "./ContentTab";
 import LogsTab from "./LogsTab";
+import Noti from "../components/Noti";
 
 function TabIcon({ tabKey }) {
   switch (tabKey) {
@@ -212,6 +213,7 @@ function AdminDashboard() {
           </div>
 
           <div className={styles.headerActions}>
+            <Noti expression="semangat" size={62} className={styles.headerNoti} />
             <span className={styles.periodPill}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
