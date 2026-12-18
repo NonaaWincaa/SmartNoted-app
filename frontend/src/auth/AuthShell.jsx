@@ -1,4 +1,5 @@
 import { cloneElement, isValidElement, useCallback, useEffect, useRef, useState } from "react";
+import Noti from "../components/Noti";
 import styles from "./Auth.module.css";
 
 const FOCUSABLE_SELECTOR = [
@@ -20,15 +21,12 @@ const hasInitialAuthQuery = () => {
   return auth === "login" || auth === "register";
 };
 
-// Deteksi apakah halaman pertama kali dimuat sudah membawa ?auth=login|register
-// supaya panel langsung terbuka tanpa animasi masuk saat refresh/akses URL langsung.
 let skipEnterOnInitialUrl = hasInitialAuthQuery();
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** Panel samping (side drawer) di sisi kanan layar untuk form Masuk & Daftar. */
 export const AuthDrawer = ({ mode, onClose, firstInputRef, children }) => {
   const panelRef = useRef(null);
   const closeTimerRef = useRef(null);
@@ -44,7 +42,6 @@ export const AuthDrawer = ({ mode, onClose, firstInputRef, children }) => {
   const [isClosing, setIsClosing] = useState(false);
   const [displayedMode, setDisplayedMode] = useState(mode);
   const [displayedChildren, setDisplayedChildren] = useState(children);
-  // "idle" | "enter" | "switch-out" | "switch-in"
   const [contentPhase, setContentPhase] = useState(() =>
     skipEnterOnInitialUrl ? "idle" : "enter"
   );
@@ -83,7 +80,6 @@ export const AuthDrawer = ({ mode, onClose, firstInputRef, children }) => {
     closeTimerRef.current = setTimeout(finishClose, exitDuration + 20);
   }, [finishClose]);
 
-  // Sinkronkan konten ketika mode sama, atau jalankan transisi fade out -> swap -> fade+naik saat mode berubah.
   useEffect(() => {
     if (isClosingRef.current) return;
 
@@ -234,7 +230,6 @@ export const AuthDrawer = ({ mode, onClose, firstInputRef, children }) => {
   );
 };
 
-/** Konten header, form, dan link pindah mode di dalam AuthDrawer. */
 export const AuthFormSection = ({
   title,
   subtitle,
@@ -247,6 +242,9 @@ export const AuthFormSection = ({
   <div className={styles.drawerContent}>
     <div className={styles.drawerTop}>
       <div className={styles.drawerHeading}>
+        <div className={styles.notiHeader}>
+          <Noti size={80} expression="senang" />
+        </div>
         <h2 className={styles.title}>{title}</h2>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
       </div>
@@ -259,20 +257,7 @@ export const AuthFormSection = ({
           aria-label="Tutup panel"
           title="Tutup (Esc)"
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
+          <i className="ri-close-line" aria-hidden="true"></i>
         </button>
       )}
     </div>
@@ -292,13 +277,15 @@ export const AuthFormSection = ({
   </div>
 );
 
-/** Satu isian dengan label, petunjuk, dan pesan error. */
-export const Field = ({ id, label, error, hint, children }) => (
-  <div className={styles.field}>
+export const Field = ({ id, label, error, hint, icon, children }) => (
+  <div className={`${styles.field} ${error ? styles.shake : ""}`}>
     <label htmlFor={id} className={styles.label}>
       {label}
     </label>
-    <div className={styles.control}>{children}</div>
+    <div className={styles.control}>
+      {icon && <i className={`${icon} ${styles.fieldIcon}`} aria-hidden="true"></i>}
+      <div className={icon ? styles.withIcon : ""}>{children}</div>
+    </div>
     {error ? (
       <p className={styles.fieldError} id={`${id}-error`}>
         {error}
@@ -309,7 +296,6 @@ export const Field = ({ id, label, error, hint, children }) => (
   </div>
 );
 
-/** Isian password dengan tombol tampilkan/sembunyikan. */
 export const PasswordInput = ({
   id,
   value,
@@ -368,7 +354,7 @@ export const FormAlert = ({ message, variant = "error" }) => {
   const isSuccess = variant === "success";
   return (
     <div
-      className={`${styles.alert} ${isSuccess ? styles.alertSuccess : ""}`}
+      className={`${styles.alert} ${isSuccess ? styles.alertSuccess : ""} ${!isSuccess ? styles.shake : ""}`}
       role={isSuccess ? "status" : "alert"}
     >
       <i
@@ -386,6 +372,15 @@ export const SubmitButton = ({
   loadingText = "Memproses...",
 }) => (
   <button type="submit" className={styles.submit} disabled={loading}>
-    {loading ? loadingText : children}
+    <span className={styles.submitContent}>
+      {loading ? (
+        <>
+          <i className="ri-loader-4-line spinner" aria-hidden="true"></i>
+          {loadingText}
+        </>
+      ) : (
+        children
+      )}
+    </span>
   </button>
 );

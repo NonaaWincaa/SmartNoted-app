@@ -1,7 +1,10 @@
-﻿import React, { useState, useEffect } from "react";
-import "../styles/mainkalender.css";
+import React, { useState, useEffect } from "react";
+import styles from "./Calendar.module.css";
 import api from "../services/api";
 import ConfirmDialog from "../components/ConfirmDialog";
+import Button from "../components/Button";
+import Card from "../components/Card";
+import Noti from "../components/Noti";
 
 const Calendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -27,19 +30,30 @@ const Calendar = () => {
 
   const renderCalendarDays = () => {
     let days = [];
-    daysOfWeek.forEach(day => days.push(<div key={`h-${day}`} className="day header-day">{day}</div>));
-    for (let i = 0; i < startDay; i++) days.push(<div key={`b-${i}`} className="day empty"></div>);
+    daysOfWeek.forEach(day => days.push(<div key={`h-${day}`} className={styles.dayHeader}>{day}</div>));
+    for (let i = 0; i < startDay; i++) days.push(<div key={`b-${i}`} className={`${styles.cell} ${styles.emptyCell}`}></div>);
+    
     for (let d = 1; d <= endDate; d++) {
       const fullDate = `${d} ${monthYearStr}`;
-      const hasTask = allTasks.some(t => t.date === fullDate);
+      const dayTasks = allTasks.filter(t => t.date === fullDate);
+      const hasTask = dayTasks.length > 0;
+      const isSelected = selectedDate === fullDate;
+
       days.push(
         <div 
           key={d} 
-          className={`day ${hasTask ? "has-task" : ""} ${selectedDate === fullDate ? "selected" : ""}`} 
+          className={`${styles.cell} ${isSelected ? styles.selectedCell : ""}`} 
           onClick={() => { setSelectedDate(fullDate); setEditingTask(null); }}
-          style={selectedDate === fullDate ? {borderColor: "var(--accent-color)", background: "#f1f5ff"} : {}}
         >
-          {d}
+          <span className={styles.dayNum}>{d}</span>
+          {hasTask && (
+            <div className={styles.indicators}>
+              {dayTasks.map(t => {
+                const priorityClass = t.priority === "high" || t.priority === "Tinggi" ? styles.dotHigh : (t.priority === "medium" || t.priority === "Sedang" ? styles.dotMedium : styles.dotLow);
+                return <span key={t.id} className={`${styles.dot} ${priorityClass}`} title={t.title} />;
+              })}
+            </div>
+          )}
         </div>
       );
     }
@@ -67,6 +81,7 @@ const Calendar = () => {
         setAllTasks([res.data.data, ...allTasks]);
       }
       e.target.reset();
+      setSelectedDate(null);
     } catch (err) {
       console.error("Gagal menyimpan jadwal:", err);
     }
@@ -75,7 +90,6 @@ const Calendar = () => {
   const startEdit = (task) => {
     setSelectedDate(task.date);
     setEditingTask(task);
-    // Use setTimeout to ensure the form is rendered if it was hidden
     setTimeout(() => {
       const form = document.getElementById("taskForm");
       if (form) {
@@ -102,107 +116,115 @@ const Calendar = () => {
   };
 
   return (
-    <div className="container">
-        <h1 style={{ textAlign: "center", margin: "3rem 0", color: "var(--secondary-ui)", fontWeight: 800 }}>Jadwal Akademik & Tugas</h1>
+    <div className={styles.calendarPage}>
+      <h1 className={styles.pageTitle}>Jadwal Akademik & Tugas</h1>
 
-        <div className="calendar-main-layout">
-          <div className="calendar-left-pane">
-            <div className="calendar-nav-container" style={{boxShadow: "none", padding: "0 0 1.5rem 0", marginBottom: "1.5rem", borderBottom: "1px solid #f1f5f9"}}>
-                <button className="calendar-nav-btn" onClick={() => setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() - 1)))}>
-                  <i className="ri-arrow-left-s-line"></i> Prev
-                </button>
-                <h2 style={{ color: "var(--secondary-ui)", fontSize: "1.4rem" }}>{monthYearStr}</h2>    
-                <button className="calendar-nav-btn" onClick={() => setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() + 1)))}>
-                  Next <i className="ri-arrow-right-s-line"></i>
-                </button>
-            </div>
-            <div className="calendar-container">
-              {renderCalendarDays()}
-            </div>
+      <div className={styles.layout}>
+        <div className={styles.leftPane}>
+          <div className={styles.navContainer}>
+            <Button variant="secondary" size="sm" onClick={() => setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() - 1)))}>
+              <i className="ri-arrow-left-s-line"></i> Prev
+            </Button>
+            <h2 className={styles.navTitle}>{monthYearStr}</h2>    
+            <Button variant="secondary" size="sm" onClick={() => setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() + 1)))}>
+              Next <i className="ri-arrow-right-s-line"></i>
+            </Button>
           </div>
+          <div className={styles.grid}>
+            {renderCalendarDays()}
+          </div>
+        </div>
 
-          <div className={`calendar-right-pane ${selectedDate ? "active" : ""}`}>
-            {selectedDate ? (
-              <div className="task-form-container">
-                <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem"}}>
-                  <h2 style={{ fontSize: "1.4rem", color: "var(--secondary-ui)" }}>{editingTask ? "Edit Tugas" : "Tambah Tugas"}</h2>
-                  <span style={{background: "var(--accent-color)", color: "white", padding: "4px 12px", borderRadius: "20px", fontSize: "0.85rem"}}>{selectedDate}</span>
+        <div className={styles.rightPane}>
+          {selectedDate ? (
+            <div className={styles.formContainer}>
+              <div className={styles.formHeader}>
+                <h2>{editingTask ? "Edit Tugas" : "Tambah Tugas"}</h2>
+                <span className={styles.dateBadge}>{selectedDate}</span>
+              </div>
+              <form id="taskForm" onSubmit={handleSave}>
+                <div className={styles.formGroup}>
+                  <label>Nama Tugas / Alarm</label>
+                  <input name="title" type="text" placeholder="cth: Kuis Kalkulus" required />      
                 </div>
-                <form id="taskForm" onSubmit={handleSave}>
-                  <div className="form-group">
-                      <label>Nama Tugas / Alarm</label>
-                      <input name="title" type="text" placeholder="cth: Kuis Kalkulus" required />      
+                <div className={styles.formRow}>
+                  <div className={styles.formGroup}>
+                    <label>Waktu</label>
+                    <input name="time" type="time" required />
                   </div>
-                  <div style={{ display: "flex", gap: "1rem" }}>
-                      <div className="form-group" style={{ flex: 1 }}>
-                          <label>Waktu</label>
-                          <input name="time" type="time" required />
-                      </div>
-                      <div className="form-group" style={{ flex: 1 }}>
-                          <label>Prioritas</label>
-                          <select name="priority" style={{ width: "100%", padding: "0.75rem", borderRadius: "0.75rem", border: "1.5px solid #e2e8f0" }}>
-                              <option value="high">Tinggi</option>
-                              <option value="medium">Sedang</option>
-                              <option value="low">Rendah</option>
-                          </select>
-                      </div>
+                  <div className={styles.formGroup}>
+                    <label>Prioritas</label>
+                    <select name="priority">
+                      <option value="high">Tinggi</option>
+                      <option value="medium">Sedang</option>
+                      <option value="low">Rendah</option>
+                    </select>
                   </div>
-                  <div className="form-group">
-                      <label>Catatan Tambahan</label>
-                      <textarea name="note" rows="4" placeholder="Deskripsi tugas..."></textarea>     
-                  </div>
-                  <button type="submit" className="btn-primary" style={{ width: "100%", marginTop: "1rem" }}>{editingTask ? "Update Jadwal" : "Simpan Jadwal"}</button>
-                  <button type="button" className="btn-secondary" style={{ width: "100%", marginTop: "0.5rem", border: "none" }} onClick={() => { setSelectedDate(null); setEditingTask(null); }}>Batal</button>
-                </form>
-              </div>
-            ) : (
-              <div className="form-placeholder">
-                <i className="ri-calendar-check-line"></i>
-                <p>Pilih tanggal pada kalender untuk <br/><strong>mulai mengatur tugas</strong>.</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="task-summary-section">
-            <div className="task-summary-header">
-                <h3 style={{ color: "var(--secondary-ui)" }}><i className="ri-alarm-line" style={{ color: "var(--accent-color)", marginRight: "8px" }}></i> Daftar Alarm & Tugas Terjadwal</h3>
+                </div>
+                <div className={styles.formGroup}>
+                  <label>Catatan Tambahan</label>
+                  <textarea name="note" rows="4" placeholder="Deskripsi tugas..."></textarea>     
+                </div>
+                <Button type="submit" variant="primary" style={{ width: "100%", marginBottom: "12px" }}>
+                  {editingTask ? "Update Jadwal" : "Simpan Jadwal"}
+                </Button>
+                <Button type="button" variant="secondary" style={{ width: "100%" }} onClick={() => { setSelectedDate(null); setEditingTask(null); }}>
+                  Batal
+                </Button>
+              </form>
             </div>
-            <div className="task-grid">
-                {allTasks.length === 0 ? (
-                  <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "3rem", color: "var(--text-muted)" }}> 
-                      <i className="ri-calendar-todo-line" style={{ fontSize: "3rem", opacity: 0.2, marginBottom: "1rem", display: "block" }}></i>
-                      Belum ada jadwal yang diset.
-                  </div>
-                ) : (
-                  allTasks.sort((a,b) => a.time.localeCompare(b.time)).map(task => (
-                    <div key={task.id} className="task-card" style={{ borderLeft: `5px solid ${task.priority === "Tinggi" ? "#ef4444" : (task.priority === "Sedang" ? "#f59e0b" : "#3b82f6")}` }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
-                            <div>
-                              <h4>{task.title}</h4>
-                              <span className="time-tag"><i className="ri-alarm-line"></i> {task.time}</span>
-                            </div>
-                            <div style={{display: "flex", gap: "8px"}}>
-                              <button onClick={() => startEdit(task)} style={{border: "none", background: "#f1f5f9", padding: "5px", borderRadius: "5px", cursor: "pointer"}} title="Edit"><i className="ri-edit-line" style={{color: "var(--accent-color)"}}></i></button>
-                              <button onClick={() => setTaskToDelete(task.id)} style={{border: "none", background: "#fee2e2", padding: "5px", borderRadius: "5px", cursor: "pointer"}} title="Hapus"><i className="ri-delete-bin-line" style={{color: "#ef4444"}}></i></button>
-                            </div>
-                        </div>
-                        <p style={{ fontSize: "0.85rem", color: "var(--text-main)", margin: "0.5rem 0" }}>{task.note}</p>     
-                        <span className="date-tag"><i className="ri-calendar-line"></i> {task.date}</span>
+          ) : (
+            <div className={styles.placeholder}>
+              <Noti size={100} expression="semangat" style={{ margin: "0 auto 16px" }} />
+              <p>Pilih tanggal pada kalender untuk <br/><strong>mulai mengatur tugas</strong>.</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className={styles.summarySection}>
+        <div className={styles.summaryHeader}>
+          <i className="ri-alarm-line" style={{ color: "var(--sun-400)", fontSize: "24px" }}></i>
+          <h3>Daftar Alarm & Tugas Terjadwal</h3>
+        </div>
+        <div className={styles.taskGrid}>
+          {allTasks.length === 0 ? (
+            <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "var(--muted)" }}> 
+              <Noti size={120} expression="tidur" style={{ margin: "0 auto 16px", opacity: 0.5 }} />
+              Belum ada jadwal yang diset.
+            </div>
+          ) : (
+            allTasks.sort((a,b) => a.time.localeCompare(b.time)).map(task => {
+              const priorityClass = task.priority === "high" || task.priority === "Tinggi" ? styles.priorityHigh : (task.priority === "medium" || task.priority === "Sedang" ? styles.priorityMedium : styles.priorityLow);
+              return (
+                <div key={task.id} className={`${styles.taskCard} ${priorityClass}`}>
+                  <div className={styles.taskCardTop}>
+                    <div>
+                      <h4>{task.title}</h4>
+                      <span className={styles.taskTime}><i className="ri-alarm-line"></i> {task.time}</span>
                     </div>
-                  ))
-                )}
-            </div>
+                    <div className={styles.taskActions}>
+                      <button onClick={() => startEdit(task)} className={styles.iconBtn} title="Edit"><i className="ri-edit-line" style={{color: "var(--blue-600)"}}></i></button>
+                      <button onClick={() => setTaskToDelete(task.id)} className={styles.iconBtn} title="Hapus"><i className="ri-delete-bin-line" style={{color: "var(--coral-500)"}}></i></button>
+                    </div>
+                  </div>
+                  {task.note && <p className={styles.taskNote}>{task.note}</p>}     
+                  <span className={styles.taskDate}><i className="ri-calendar-line"></i> {task.date}</span>
+                </div>
+              );
+            })
+          )}
         </div>
+      </div>
 
-        <ConfirmDialog
-          open={taskToDelete !== null}
-          title="Hapus Jadwal"
-          message="Apakah Anda yakin ingin menghapus jadwal ini?"
-          loading={deleting}
-          onCancel={() => setTaskToDelete(null)}
-          onConfirm={deleteTask}
-        />
+      <ConfirmDialog
+        open={taskToDelete !== null}
+        title="Hapus Jadwal"
+        message="Apakah Anda yakin ingin menghapus jadwal ini?"
+        loading={deleting}
+        onCancel={() => setTaskToDelete(null)}
+        onConfirm={deleteTask}
+      />
     </div>
   );
 };

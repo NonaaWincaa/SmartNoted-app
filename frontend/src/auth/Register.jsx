@@ -76,7 +76,6 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
         password_confirmation: passwordConfirmation,
       });
 
-      // Pastikan tidak ada sesi/token lama yang tersisa sebelum user login manual.
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       window.dispatchEvent(new Event("sn-auth-logout"));
@@ -130,8 +129,8 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
 
   return (
     <AuthFormSection
-      title="Buat akun baru"
-      subtitle="Mulai dengan nama, email, dan password."
+      title="Ayo Bergabung!"
+      subtitle="Buat akun dalam sekejap dan mulai atur kuliahmu."
       switchText="Sudah punya akun?"
       switchLabel="Masuk"
       onSwitchMode={onSwitchMode || (() => navigate("/?auth=login"))}
@@ -140,7 +139,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
       <form onSubmit={handleSubmit}>
         <FormAlert message={error} />
 
-        <Field id="fullname" label="Nama lengkap" error={fieldErrors.name}>
+        <Field id="fullname" label="Nama Lengkap" error={fieldErrors.name} icon="ri-user-smile-line">
           <input
             ref={firstInputRef}
             id="fullname"
@@ -159,7 +158,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
           />
         </Field>
 
-        <Field id="email" label="Email" error={fieldErrors.email}>
+        <Field id="email" label="Email" error={fieldErrors.email} icon="ri-mail-line">
           <input
             id="email"
             type="email"
@@ -182,6 +181,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
           label="Password"
           error={fieldErrors.password}
           hint="Minimal 8 karakter."
+          icon="ri-lock-2-line"
         >
           <PasswordInput
             id="password"
@@ -197,8 +197,9 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
 
         <Field
           id="password_confirmation"
-          label="Konfirmasi password"
+          label="Konfirmasi Password"
           error={fieldErrors.password_confirmation}
+          icon="ri-lock-check-line"
         >
           <PasswordInput
             id="password_confirmation"
@@ -212,7 +213,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
           />
         </Field>
 
-        <SubmitButton loading={loading}>Buat akun</SubmitButton>
+        <SubmitButton loading={loading}>Buat Akun</SubmitButton>
       </form>
     </AuthFormSection>
   );

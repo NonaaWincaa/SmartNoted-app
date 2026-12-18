@@ -1,123 +1,117 @@
-:root {
-  --sn-paper: #ffffff;
-  --sn-bg: #eef4ff;
-  --sn-ink: #0f2557;
-  --sn-muted: #4b5d82;
-  --sn-line: #9bb8f5;
-  --sn-blue: #1d4ed8;
-  --sn-blue-dark: #1e3a8a;
-  --sn-blue-tint: #e8eefc;
-  --sn-danger: #c92a2a;
-  --sn-danger-tint: #fff5f5;
-  --sn-ok: #16a34a;
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-  /* Design tokens dari aset SVG Smart Noted */
-  --sn-navy: #14246b;
-  --sn-navy-deep: #0b1b4d;
-  --sn-blue-mid: #2563eb;
-  --sn-blue-soft: #f4f8ff;
-  --sn-blue-ice: #eff4ff;
-  --sn-blue-pale: #dce8ff;
-  --sn-blue-border: #bfd0ff;
-  --sn-amber: #f59e0b;
-  --sn-amber-hover: #fbbf24;
-  --sn-amber-dark: #d98206;
+:root {
+  /* Brand Colors */
+  --blue-600: #1D4ED8;
+  --blue-500: #3B6BF0;
+  --blue-100: #E3EBFF;
+  --navy-900: #0F1E5C;
+  --navy-800: #14235F;
+
+  /* Accent Colors */
+  --sun-400: #F5A524;
+  --mint-500: #12B886;
+  --coral-500: #FF6B57;
+  --violet-500: #7C5CFF;
+
+  /* Neutral Colors */
+  --bg: #EEF3FF;
+  --surface: #FFFFFF;
+  --line: #DDE5F5;
+  --line-strong: #BDC9E1;
+  --muted: #4A5A8A;
+
+  /* Typography */
+  --font-display: 'Baloo 2', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* Spacing & Radius */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Effects */
+  --shadow-3d: 0 4px 0 var(--line-strong);
+  --shadow-3d-active: 0 1px 0 var(--line-strong);
+  --transition: 200ms cubic-bezier(.2, .8, .2, 1);
+
+  /* Container */
+  --container-max: 1120px;
+
+  /* Legacy Compatibility Aliases (--sn-*) */
+  --sn-bg: var(--bg);
+  --sn-paper: var(--surface);
+  --sn-navy: var(--navy-900);
+  --sn-ink: var(--navy-900);
+  --sn-muted: var(--muted);
+  --sn-blue: var(--blue-600);
+  --sn-blue-dark: var(--navy-800);
+  --sn-blue-soft: var(--blue-100);
+  --sn-blue-ice: #f0f5ff;
+  --sn-blue-pale: var(--line);
+  --sn-blue-border: var(--line-strong);
+  --sn-amber: var(--sun-400);
   --sn-amber-tint: #fde7b8;
-  --sn-amber-soft: #fde68a;
   --sn-amber-ink: #92400e;
-  --sn-cream: #f4eadb;
-  --sn-cream-line: #e8d9c0;
-  --sn-tosca: #2f9e6b;
+  --sn-tosca: var(--mint-500);
   --sn-tosca-dark: #1f7a52;
   --sn-tosca-soft: #e3f5ed;
-  --sn-purple: #6d28d9;
+  --sn-danger: var(--coral-500);
+  --sn-danger-tint: #fff5f5;
+  --sn-purple: var(--violet-500);
   --sn-purple-soft: #ede9fe;
+  --sn-font-sans: var(--font-sans);
+  --sn-font-display: var(--font-display);
 
-  /* Radius, bayangan, fokus, dan container bersama */
-  --sn-container-max: 1120px;
-  --sn-profile-max: 720px;
-  --sn-radius-card: 20px;
-  --sn-radius-control: 12px;
-  --sn-radius-pill: 999px;
-  --sn-shadow-card: 0 12px 32px -12px rgba(20, 36, 107, 0.08), 0 2px 8px -2px rgba(20, 36, 107, 0.04);
-  --sn-shadow-card-hover: 0 18px 36px -12px rgba(20, 36, 107, 0.14), 0 4px 12px -4px rgba(20, 36, 107, 0.06);
-  --sn-shadow-amber: 0 6px 16px -6px rgba(245, 158, 11, 0.55);
-  --sn-shadow-amber-hover: 0 10px 22px -8px rgba(245, 158, 11, 0.65);
-  --sn-focus-ring: 0 0 0 3px rgba(29, 78, 216, 0.2);
+  /* Legacy Compatibility Aliases (General) */
+  --primary-bg: var(--bg);
+  --accent-color: var(--blue-500);
+  --accent-hover: var(--blue-600);
+  --secondary-ui: var(--line);
+  --text-main: var(--navy-900);
+  --text-muted: var(--muted);
+  --white: #ffffff;
+  --shadow: 0 2px 8px rgba(15, 30, 92, 0.1);
+  --shadow-lg: 0 12px 24px rgba(15, 30, 92, 0.15);
+}
 
-  --sn-font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
-  --sn-font-display: "Schibsted Grotesk", "Public Sans", system-ui, sans-serif;
-
-  /* Kompatibilitas variabel tema lama */
-  --primary-bg: var(--sn-bg);
-  --secondary-ui: var(--sn-blue-dark);
-  --accent-color: var(--sn-blue);
-  --accent-hover: var(--sn-blue-dark);
-  --text-main: var(--sn-ink);
-  --text-muted: var(--sn-muted);
-  --white: var(--sn-paper);
-  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+/* Base resets & styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  font-family: var(--sn-font-sans);
-  color: var(--sn-ink);
-  background-color: var(--sn-paper);
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--navy-900);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, .title {
-  font-family: var(--sn-font-display);
-  color: var(--sn-ink);
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.2;
 }
 
-/* Kompatibilitas layout & tombol lintas halaman */
-.app-wrapper {
-  background-color: var(--primary-bg);
-  color: var(--text-main);
-  line-height: 1.6;
+/* Grid/Paper Texture Overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(var(--line-strong) 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
+  opacity: 0.05;
+  pointer-events: none;
+  z-index: -1;
 }
 
-.container {
-  max-width: 1200px;
-  margin: 2rem auto;
-  padding: 0 1rem;
-}
-
-.btn-primary,
-.btn-secondary {
-  padding: 0.75rem 1.8rem;
-  border-radius: 50px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.3s;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: none;
-}
-
-.btn-primary {
-  background-color: var(--accent-color);
-  color: var(--white);
-}
-
-.btn-primary:hover {
-  background-color: var(--accent-hover);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lg);
-}
-
-.btn-secondary {
-  border: 2px solid var(--sn-line);
-  color: var(--text-main);
-  background: transparent;
-}
-
-.btn-secondary:hover {
-  background: var(--sn-bg);
-  border-color: var(--accent-color);
-  transform: translateY(-3px);
+/* Mode Gelap (Placeholder) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* TODO: Define dark mode tokens */
+  }
 }

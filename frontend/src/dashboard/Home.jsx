@@ -1,130 +1,79 @@
-import { useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import Brand from "../components/Brand";
 import Footer from "../components/Footer";
+import Noti from "../components/Noti";
+import Button from "../components/Button";
+import Card from "../components/Card";
 import { AuthDrawer } from "../auth/AuthShell";
 import Login from "../auth/Login";
 import Register from "../auth/Register";
 import styles from "./Home.module.css";
 
-/* Ikon berupa SVG langsung di halaman, jadi tidak bergantung pada font ikon dari internet. */
-const Icon = ({ children }) => (
-  <svg
-    className={styles.featureIcon}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.9"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    {children}
-  </svg>
-);
-
 const FEATURES = [
   {
-    title: "Kalender tugas",
-    text: "Catat tugas dengan tenggat dan prioritas, lalu lihat semuanya per bulan.",
-    tone: "iconBlue",
-    icon: (
-      <Icon>
-        <rect x="3" y="5" width="18" height="16" rx="3" />
-        <path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4" />
-      </Icon>
-    ),
+    title: "Kalender Tugas",
+    text: "Catat deadline kuliahmu dan lihat semua tugas dalam satu pandangan rapi. Gak ada lagi tugas yang terlewat!",
+    variant: "blue",
+    icon: "ri-calendar-todo-line",
+    expression: "semangat"
   },
   {
-    title: "Cloud materi",
-    text: "Simpan PDF, gambar, dan dokumen kuliah. Cari dan kelola dari satu daftar.",
-    tone: "iconAmber",
-    icon: (
-      <Icon>
-        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
-      </Icon>
-    ),
+    title: "Cloud Materi",
+    text: "Simpan modul PDF, foto papan tulis, sampai catatan penting. Cari file jadi secepat kilat!",
+    variant: "amber",
+    icon: "ri-cloud-line",
+    expression: "senang"
   },
   {
-    title: "Ruang kolaborasi",
-    text: "Buat room, bagikan kodenya ke teman, dan diskusi kelompok lewat chat.",
-    tone: "iconTosca",
-    icon: (
-      <Icon>
-        <circle cx="9" cy="8" r="3.5" />
-        <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
-        <circle cx="17.5" cy="9" r="2.5" />
-        <path d="M17 14.2c2.6.3 4.5 2.2 4.5 5.3" />
-      </Icon>
-    ),
+    title: "Ruang Kolaborasi",
+    text: "Kerja kelompok makin seru. Bagikan kode room, diskusi di chat, dan selesaikan misi bareng teman.",
+    variant: "mint",
+    icon: "ri-group-line",
+    expression: "semangat"
   },
   {
-    title: "Dashboard ringkas",
-    text: "Lihat tugas terdekat, file terbaru, dan room aktif begitu kamu masuk.",
-    tone: "iconPurple",
-    icon: (
-      <Icon>
-        <rect x="3" y="3" width="8" height="10" rx="2" />
-        <rect x="13" y="3" width="8" height="6" rx="2" />
-        <rect x="13" y="11" width="8" height="10" rx="2" />
-        <rect x="3" y="15" width="8" height="6" rx="2" />
-      </Icon>
-    ),
-  },
+    title: "Catatan Pintar",
+    text: "Tulis materi kuliah dengan editor simpel. Bisa di-pin, dikasih tag, dan link langsung ke file Cloud-mu.",
+    variant: "purple",
+    icon: "ri-book-open-line",
+    expression: "senang"
+  }
 ];
-
-const PRODUCT_POINTS = [
-  {
-    title: "Kalender per bulan",
-    text: "Lihat jadwal dan tenggat setiap mata kuliah dalam satu tampilan bulanan.",
-  },
-  {
-    title: "Materi tersimpan di Cloud",
-    text: "Modul PDF, catatan, dan berkas tugas tersimpan rapi dan mudah ditemukan.",
-  },
-  {
-    title: "Diskusi kelompok",
-    text: "Bahas progres tugas bersama anggota tim lewat room kolaborasi.",
-  },
-];
-
-const STEPS = [
-  { title: "Buat akun", text: "Cukup nama, email, dan password. Tidak butuh pengaturan rumit." },
-  { title: "Catat tugas, simpan materi", text: "Isi kalender dengan tugasmu dan unggah file kuliah ke Cloud." },
-  { title: "Ajak teman bekerja bareng", text: "Buat room, bagikan kodenya, lalu diskusi di chat kelompok." },
-];
-
-const parseAuthParam = (value) =>
-  value === "login" || value === "register" ? value : null;
 
 const Home = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const authMode = parseAuthParam(searchParams.get("auth"));
-
-  const triggerRef = useRef(null);
-  const shouldRestoreFocusRef = useRef(false);
-  const firstInputRef = useRef(null);
+  const authMode = searchParams.get("auth");
+  const scrollRefs = useRef([]);
 
   useEffect(() => {
-    if (!authMode && shouldRestoreFocusRef.current) {
-      shouldRestoreFocusRef.current = false;
-      if (
-        triggerRef.current instanceof HTMLElement &&
-        triggerRef.current.isConnected
-      ) {
-        triggerRef.current.focus();
-      }
-    }
-  }, [authMode]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(styles.visible);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
 
-  const openAuth = (mode, triggerEl) => {
-    if (triggerEl instanceof HTMLElement) {
-      triggerRef.current = triggerEl;
-    }
-    shouldRestoreFocusRef.current = false;
+    scrollRefs.current.forEach((ref) => {
+      if (ref) observer.observe(ref);
+    });
 
+    return () => observer.disconnect();
+  }, []);
+
+  const openAuth = (mode) => {
     const next = new URLSearchParams(searchParams);
     next.set("auth", mode);
+    setSearchParams(next);
+  };
+
+  const closeAuth = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("auth");
     setSearchParams(next);
   };
 
@@ -134,183 +83,134 @@ const Home = () => {
     setSearchParams(next);
   };
 
-  const closeAuth = () => {
-    shouldRestoreFocusRef.current = true;
-    const next = new URLSearchParams(searchParams);
-    next.delete("auth");
-    setSearchParams(next);
-  };
-
   return (
     <div className={styles.page}>
+      {/* Organic Blobs */}
+      <div className={styles.blob1}></div>
+      <div className={styles.blob2}></div>
+
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Brand />
-          <nav className={styles.headerLinks} aria-label="Menu halaman awal">
-            <a href="#fitur" className={styles.navLink}>Fitur</a>
-            <a href="#cara-kerja" className={styles.navLink}>Cara kerja</a>
+          <nav className={styles.nav}>
+            <a href="#fitur">Fitur</a>
+            <a href="#cara-kerja">Cara Kerja</a>
           </nav>
-          <div className={styles.headerActions}>
-            <button
-              type="button"
-              onClick={(e) => openAuth("login", e.currentTarget)}
-              className={`${styles.navLink} ${styles.navBtn} ${
-                authMode === "login" ? styles.navBtnActive : ""
-              }`}
-              aria-expanded={authMode === "login"}
-            >
-              Masuk
-            </button>
-            <button
-              type="button"
-              onClick={(e) => openAuth("register", e.currentTarget)}
-              className={`${styles.btn} ${styles.btnAmber}`}
-              aria-expanded={authMode === "register"}
-            >
-              Daftar
-            </button>
+          <div className={styles.authActions}>
+            <button onClick={() => openAuth("login")} className={styles.loginBtn}>Masuk</button>
+            <Button variant="accent" onClick={() => openAuth("register")}>Daftar</Button>
           </div>
         </div>
       </header>
 
-      <main className={styles.main}>
-        <section className={styles.heroSection}>
-          <div className={styles.hero}>
-            <div className={styles.heroText}>
-              <h1 className={styles.title}>Semua catatan dan tugas kuliah, rapi di satu tempat.</h1>
-              <p className={styles.lead}>
-                Smart Noted menyatukan jadwal tugas, penyimpanan materi, dan ruang diskusi kelompok,
-                jadi kamu tidak perlu berpindah-pindah aplikasi.
-              </p>
-              <div className={styles.heroButtons}>
-                <button
-                  type="button"
-                  onClick={(e) => openAuth("register", e.currentTarget)}
-                  className={`${styles.btn} ${styles.btnAmber} ${styles.btnLg}`}
-                  aria-expanded={authMode === "register"}
-                >
-                  Mulai sekarang
-                </button>
-                <a href="#fitur" className={`${styles.btn} ${styles.btnOutline} ${styles.btnLg}`}>
-                  Lihat fitur
-                </a>
-              </div>
+      <main>
+        {/* Hero Section */}
+        <section className={styles.hero}>
+          <div className={styles.heroContent}>
+            <div className={styles.badge}>
+              <span className={styles.badgePulse}></span>
+              Ruang Belajar Mahasiswa #1
             </div>
-            <div className={styles.heroMedia}>
-              <img
-                src="/assets/hero-mahasiswa.svg"
-                alt="Mahasiswa membawa tumpukan buku dengan kartu kalender tugas, Cloud materi, dan obrolan kelompok Smart Noted"
-                width={600}
-                height={600}
-                className={styles.heroImage}
-              />
+            <h1 className={styles.heroTitle}>
+              Bikin Kuliah <span className={styles.highlight}>Makin Seru</span> <br />
+              dan Gak Berantakan.
+            </h1>
+            <p className={styles.heroSubtitle}>
+              Smart Noted bantu kamu rapihin tugas, materi, dan diskusi kelompok 
+              dalam satu tempat yang asik. Fokus belajar, biar Noti yang jagain jadwalmu!
+            </p>
+            <div className={styles.heroBtns}>
+              <Button size="lg" onClick={() => openAuth("register")}>Mulai Sekarang — Gratis!</Button>
+              <a href="#fitur" className={styles.secondaryLink}>Lihat cara kerjanya</a>
+            </div>
+          </div>
+          <div className={styles.heroImage}>
+            <div className={styles.notiWrapper}>
+              <Noti size={240} expression="semangat" className={styles.notiMain} />
+              <Card className={styles.floatingCard1}>
+                <i className="ri-check-double-line"></i> Tugas Beres!
+              </Card>
+              <Card className={styles.floatingCard2}>
+                <i className="ri-file-pdf-fill"></i> Materi.pdf
+              </Card>
             </div>
           </div>
         </section>
 
-      <section id="fitur" className={styles.features}>
-        <div className={styles.container}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Yang ada di dalam Smart Noted</h2>
-            <p className={styles.sectionLead}>Empat bagian yang saling terhubung, dalam satu akun.</p>
+        {/* Features Section */}
+        <section id="fitur" className={styles.features}>
+          <div className={styles.sectionHeader} ref={(el) => (scrollRefs.current[0] = el)}>
+            <h2 className={styles.sectionTitle}>Semua yang Kamu Butuhin</h2>
+            <p className={styles.sectionSubtitle}>Didesain khusus buat mahasiswa yang pengen hidup lebih teratur.</p>
           </div>
-          <ul className={styles.featureGrid}>
-            {FEATURES.map((f) => (
-              <li key={f.title} className={styles.feature}>
-                <div className={`${styles.featureIconBox} ${styles[f.tone]}`}>
-                  {f.icon}
+          
+          <div className={styles.featureGrid}>
+            {FEATURES.map((f, i) => (
+              <Card 
+                key={i} 
+                className={styles.featureCard} 
+                hoverable 
+                ref={(el) => (scrollRefs.current[i + 1] = el)}
+              >
+                <div className={`${styles.iconBox} ${styles[f.variant]}`}>
+                  <i className={f.icon}></i>
                 </div>
-                <h3 className={styles.featureTitle}>{f.title}</h3>
-                <p className={styles.featureText}>{f.text}</p>
-              </li>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+                <Noti size={60} expression={f.expression} className={styles.featureNoti} />
+              </Card>
             ))}
-          </ul>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <section id="tampilan" className={styles.product} aria-labelledby="tampilan-heading">
-        <div className={styles.container}>
-          <div className={styles.productLayout}>
-            <div className={styles.productIntro}>
-              <h2 id="tampilan-heading" className={`${styles.sectionTitle} ${styles.productTitle}`}>
-                Semua tugas dan materimu, satu layar
-              </h2>
-              <p className={`${styles.sectionLead} ${styles.productLead}`}>
-                Pantau jadwal kuliah, dokumen PDF, dan catatan penting dalam ruang kerja yang rapi dan mudah dijangkau.
-              </p>
-            </div>
-
-            <div className={styles.productMedia}>
-              <img
-                src="/assets/hero-meja-belajar.svg"
-                alt="Tampilan meja belajar dengan laptop menampilkan kalender tugas Smart Noted, catatan deadline, dan kartu materi PDF di Cloud"
-                width={720}
-                height={560}
-                loading="lazy"
-                className={styles.productImage}
-              />
-            </div>
-
-            <ol className={styles.productList}>
-              {PRODUCT_POINTS.map((point, index) => (
-                <li key={point.title} className={styles.productItem}>
-                  <span className={styles.productNumber}>
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div className={styles.productItemBody}>
-                    <h3 className={styles.productItemTitle}>{point.title}</h3>
-                    <p className={styles.productItemText}>{point.text}</p>
+        {/* Steps Section */}
+        <section id="cara-kerja" className={styles.steps}>
+          <div className={styles.stepsInner}>
+             <div className={styles.stepsText} ref={(el) => (scrollRefs.current[5] = el)}>
+                <h2 className={styles.sectionTitle}>Gak Pakai Ribet</h2>
+                <div className={styles.stepList}>
+                  <div className={styles.stepItem}>
+                    <div className={styles.stepNum}>1</div>
+                    <div>
+                      <h4>Buat Akun</h4>
+                      <p>Cuma butuh 30 detik. Noti siap nyambut kamu!</p>
+                    </div>
                   </div>
-                </li>
-              ))}
-            </ol>
+                  <div className={styles.stepItem}>
+                    <div className={styles.stepNum}>2</div>
+                    <div>
+                      <h4>Input Data Kuliah</h4>
+                      <p>Masukin jadwal tugas dan materi yang numpuk di galeri.</p>
+                    </div>
+                  </div>
+                  <div className={styles.stepItem}>
+                    <div className={styles.stepNum}>3</div>
+                    <div>
+                      <h4>Nikmati Progresmu</h4>
+                      <p>Pantau semua dari dashboard dan dapetkan XP setiap kamu rajin!</p>
+                    </div>
+                  </div>
+                </div>
+             </div>
+             <div className={styles.stepsMedia} ref={(el) => (scrollRefs.current[6] = el)}>
+                <Noti size={300} expression="senang" />
+             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <section id="cara-kerja" className={styles.steps}>
-        <div className={styles.container}>
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Cara mulainya</h2>
-            <p className={styles.sectionLead}>Tiga langkah singkat untuk mulai menata kuliahmu hari ini.</p>
-          </div>
-          <ol className={styles.stepList}>
-            {STEPS.map((s, i) => (
-              <li key={s.title} className={styles.step}>
-                <span className={styles.stepNumber}>{i + 1}</span>
-                <h3 className={styles.stepTitle}>{s.title}</h3>
-                <p className={styles.stepText}>{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-    </main>
+      <Footer variant="publik" />
 
-    <Footer variant="publik" />
-
-    {authMode && (
-      <AuthDrawer
-        mode={authMode}
-        onClose={closeAuth}
-        firstInputRef={firstInputRef}
-      >
-        {authMode === "login" ? (
-          <Login
-            onSwitchMode={() => switchAuthMode("register")}
-            onClose={closeAuth}
-            firstInputRef={firstInputRef}
-          />
-        ) : (
-          <Register
-            onSwitchMode={() => switchAuthMode("login")}
-            onClose={closeAuth}
-            firstInputRef={firstInputRef}
-          />
-        )}
-      </AuthDrawer>
-    )}
-  </div>
+      {authMode && (
+        <AuthDrawer mode={authMode} onClose={closeAuth}>
+          {authMode === "login" ? (
+            <Login onSwitchMode={() => switchAuthMode("register")} onClose={closeAuth} />
+          ) : (
+            <Register onSwitchMode={() => switchAuthMode("login")} onClose={closeAuth} />
+          )}
+        </AuthDrawer>
+      )}
+    </div>
   );
 };
 

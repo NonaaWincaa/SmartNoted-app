@@ -47,10 +47,10 @@ const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
 
   return (
     <AuthFormSection
-      title="Masuk ke akunmu"
-      subtitle="Lanjutkan catatan, tugas, dan ruang kolaborasi."
+      title="Selamat Datang!"
+      subtitle="Yuk lanjutin progres belajarmu bareng Noti."
       switchText="Belum punya akun?"
-      switchLabel="Daftar"
+      switchLabel="Daftar Sekarang"
       onSwitchMode={onSwitchMode || (() => navigate("/?auth=register"))}
       onClose={onClose}
     >
@@ -58,7 +58,7 @@ const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
         <FormAlert variant="success" message={successMessage} />
         <FormAlert message={error} />
 
-        <Field id="email" label="Email">
+        <Field id="email" label="Email" icon="ri-mail-line">
           <input
             ref={firstInputRef}
             id="email"
@@ -72,7 +72,7 @@ const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
           />
         </Field>
 
-        <Field id="password" label="Password">
+        <Field id="password" label="Password" icon="ri-lock-2-line">
           <PasswordInput
             id="password"
             value={password}
