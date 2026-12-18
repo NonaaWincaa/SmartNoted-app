@@ -174,7 +174,6 @@ const Home = () => {
               <Card
                 key={f.key}
                 className={`${styles.featureCard} ${styles[`featureCard_${f.variant}`]} ${i === 0 || i === 3 ? styles.featureWide : styles.featureCompact}`}
-                hoverable
                 ref={(el) => {
                   scrollRefs.current[i + 1] = el;
                 }}
