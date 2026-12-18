@@ -3,10 +3,14 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { getErrorMessage, getFieldErrors } from "../services/errors";
 import { useToast } from "../components/Toast";
+import useLang from "../hooks/useLang";
+import { AUTH_TRANSLATIONS } from "./authTranslations";
 import { AuthFormSection, Field, PasswordInput, FormAlert, SubmitButton } from "./AuthShell";
 import styles from "./Auth.module.css";
 
 const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
+  const lang = useLang();
+  const t = AUTH_TRANSLATIONS[lang] || AUTH_TRANSLATIONS.id;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,7 +31,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
       delete next.password;
       if (passwordConfirmation.length > 0) {
         if (nextPassword !== passwordConfirmation) {
-          next.password_confirmation = "Konfirmasi password tidak cocok.";
+          next.password_confirmation = t.confirmMismatch;
         } else {
           delete next.password_confirmation;
         }
@@ -42,7 +46,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
     setFieldErrors((prev) => {
       const next = { ...prev };
       if (nextConfirmation.length > 0 && nextConfirmation !== password) {
-        next.password_confirmation = "Konfirmasi password tidak cocok.";
+        next.password_confirmation = t.confirmMismatch;
       } else {
         delete next.password_confirmation;
       }
@@ -56,9 +60,9 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
 
     const clientErrors = {};
     if (!passwordConfirmation) {
-      clientErrors.password_confirmation = "Konfirmasi password wajib diisi.";
+      clientErrors.password_confirmation = t.confirmRequired;
     } else if (passwordConfirmation !== password) {
-      clientErrors.password_confirmation = "Konfirmasi password tidak cocok.";
+      clientErrors.password_confirmation = t.confirmMismatch;
     }
 
     if (Object.keys(clientErrors).length > 0) {
@@ -81,7 +85,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
       window.dispatchEvent(new Event("sn-auth-logout"));
 
       const successMessage =
-        res.data?.message || "Akun berhasil dibuat, silakan masuk.";
+        res.data?.message || t.registerSuccessFallback;
       toast.success(successMessage);
       navigate("/?auth=login", {
         replace: true,
@@ -120,7 +124,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
       if (Object.keys(perField).length > 0) {
         setFieldErrors(perField);
       } else {
-        setError(getErrorMessage(err, "Pendaftaran gagal. Periksa kembali datamu."));
+        setError(getErrorMessage(err, t.registerErrorFallback));
       }
     } finally {
       setLoading(false);
@@ -129,23 +133,23 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
 
   return (
     <AuthFormSection
-      title="Ayo Bergabung!"
-      subtitle="Buat akun dalam sekejap dan mulai atur kuliahmu."
-      switchText="Sudah punya akun?"
-      switchLabel="Masuk"
+      title={t.registerTitle}
+      subtitle={t.registerSubtitle}
+      switchText={t.registerSwitchText}
+      switchLabel={t.registerSwitchLabel}
       onSwitchMode={onSwitchMode || (() => navigate("/?auth=login"))}
       onClose={onClose}
     >
       <form onSubmit={handleSubmit}>
         <FormAlert message={error} />
 
-        <Field id="fullname" label="Nama Lengkap" error={fieldErrors.name} icon="ri-user-smile-line">
+        <Field id="fullname" label={t.nameLabel} error={fieldErrors.name} icon="ri-user-smile-line">
           <input
             ref={firstInputRef}
             id="fullname"
             type="text"
             className={`${styles.input} ${fieldErrors.name ? styles.inputError : ""}`}
-            placeholder="Nama lengkap"
+            placeholder={t.namePlaceholder}
             autoComplete="name"
             value={name}
             onChange={(e) => {
@@ -158,12 +162,12 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
           />
         </Field>
 
-        <Field id="email" label="Email" error={fieldErrors.email} icon="ri-mail-line">
+        <Field id="email" label={t.emailLabel} error={fieldErrors.email} icon="ri-mail-line">
           <input
             id="email"
             type="email"
             className={`${styles.input} ${fieldErrors.email ? styles.inputError : ""}`}
-            placeholder="nama@email.com"
+            placeholder={t.emailPlaceholder}
             autoComplete="email"
             value={email}
             onChange={(e) => {
@@ -178,16 +182,16 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
 
         <Field
           id="password"
-          label="Password"
+          label={t.passwordLabel}
           error={fieldErrors.password}
-          hint="Minimal 8 karakter."
+          hint={t.passwordHint}
           icon="ri-lock-2-line"
         >
           <PasswordInput
             id="password"
             value={password}
             onChange={handlePasswordChange}
-            placeholder="Buat password"
+            placeholder={t.registerPasswordPlaceholder}
             autoComplete="new-password"
             error={fieldErrors.password}
             visible={showPassword}
@@ -197,7 +201,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
 
         <Field
           id="password_confirmation"
-          label="Konfirmasi Password"
+          label={t.confirmPasswordLabel}
           error={fieldErrors.password_confirmation}
           icon="ri-lock-check-line"
         >
@@ -205,7 +209,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
             id="password_confirmation"
             value={passwordConfirmation}
             onChange={handlePasswordConfirmationChange}
-            placeholder="Ulangi password"
+            placeholder={t.confirmPasswordPlaceholder}
             autoComplete="new-password"
             error={fieldErrors.password_confirmation}
             visible={showConfirmPassword}
@@ -213,7 +217,7 @@ const Register = ({ onSwitchMode, onClose, firstInputRef }) => {
           />
         </Field>
 
-        <SubmitButton loading={loading}>Buat Akun</SubmitButton>
+        <SubmitButton loading={loading}>{t.registerSubmit}</SubmitButton>
       </form>
     </AuthFormSection>
   );

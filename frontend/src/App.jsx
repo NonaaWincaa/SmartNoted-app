@@ -35,7 +35,7 @@ function App() {
     <ErrorBoundary>
       <ToastProvider>
         <Router>
-          <Suspense fallback={<LoadingSpinner fullPage text="Memuat halaman..." />}>
+          <Suspense fallback={<LoadingSpinner fullPage />}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Navigate to="/?auth=login" replace />} />

@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import styles from "./Dashboard.module.css";
-import api, { getInitialLang, toTitleCase } from "../services/api";
+import api, { toTitleCase } from "../services/api";
+import useLang from "../hooks/useLang";
 import { getErrorMessage } from "../services/errors";
 import LoadingSpinner from "../components/LoadingSpinner";
 import Card from "../components/Card";
@@ -41,7 +42,7 @@ const getFileBadgeClass = (ext, stylesObj) => {
 };
 
 const Dashboard = () => {
-  const [lang, setLang] = useState(getInitialLang);
+  const lang = useLang();
   const [userName, setUserName] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("user"))?.name || "";
@@ -56,10 +57,6 @@ const Dashboard = () => {
   const [globalError, setGlobalError] = useState("");
   const [panelErrors, setPanelErrors] = useState({ tasks: "", files: "", rooms: "" });
   const [refreshCount, setRefreshCount] = useState(0);
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
 
   useEffect(() => {
     let active = true;

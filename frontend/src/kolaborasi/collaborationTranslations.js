@@ -1,7 +1,7 @@
 export const COLLABORATION_TRANSLATIONS = {
   id: {
-    badge: "Ruang Kolaborasi",
-    title: "Belajar bareng jadi makin seru!",
+    badge: "Belajar Bareng",
+    title: "Kolaborasi",
     subtitle:
       "Bikin grup diskusi, undang teman sekelas, atau langsung gas rapat pakai Google Meet & Zoom.",
     createRoom: "Buat Grup / Rapat",
@@ -25,16 +25,16 @@ export const COLLABORATION_TRANSLATIONS = {
     managerLabel: "Pengelola",
     defaultAdmin: "Admin",
     memberRoleManager: "Pengelola",
-    memberRoleMember: "Member",
+    memberRoleMember: "Anggota",
     invitePlaceholder: "Undang teman lewat email...",
     inviteAriaLabel: "Email teman untuk diundang",
     inviteBtn: "Tambah",
     removeMemberAria: (name) => `Hapus anggota ${name}`,
-    removeMemberTitle: "Hapus Member",
+    removeMemberTitle: "Hapus Anggota",
     removeDialogTitle: "Hapus Anggota",
     removeDialogMessage: "Apakah Anda yakin ingin menghapus anggota ini dari grup?",
     chatTitle: "Ruang Diskusi",
-    liveBadge: "Live Chat",
+    liveBadge: "Obrolan Langsung",
     chatEmptyTitle: "Belum ada obrolan di sini",
     chatEmptyText:
       "Sapa temanmu duluan atau tempel link Meet/Zoom buat mulai belajar bareng!",
@@ -54,8 +54,8 @@ export const COLLABORATION_TRANSLATIONS = {
     loadingText: "Bentar ya, Noti lagi nyiapin ruang diskusi...",
   },
   en: {
-    badge: "Collaboration Space",
-    title: "Studying together is way more fun!",
+    badge: "Study Together",
+    title: "Collaboration",
     subtitle:
       "Create a study group, invite classmates, or jump straight into Google Meet & Zoom.",
     createRoom: "Create Group / Meeting",

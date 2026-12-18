@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
+import useLang from "../hooks/useLang";
 
 const ToastContext = createContext(null);
 
 let toastIdCounter = 0;
 
 export function ToastProvider({ children }) {
+  const lang = useLang();
   const [toasts, setToasts] = useState([]);
 
   const removeToast = useCallback((id) => {
@@ -40,7 +42,7 @@ export function ToastProvider({ children }) {
               type="button"
               className="ds-toast-close"
               onClick={() => removeToast(t.id)}
-              aria-label="Tutup notifikasi"
+              aria-label={lang === "en" ? "Close notification" : "Tutup notifikasi"}
             >
               &times;
             </button>

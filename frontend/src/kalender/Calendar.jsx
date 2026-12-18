@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from "react";
 import styles from "./Calendar.module.css";
 import api from "../services/api";
+import useLang from "../hooks/useLang";
+import { CALENDAR_TRANSLATIONS, formatCalendarDisplayDate } from "./calendarTranslations";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import Noti from "../components/Noti";
 
 const Calendar = () => {
+  const lang = useLang();
+  const t = CALENDAR_TRANSLATIONS[lang] || CALENDAR_TRANSLATIONS.id;
   const [currentDate, setCurrentDate] = useState(new Date());
   const [allTasks, setAllTasks] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
@@ -20,13 +24,18 @@ const Calendar = () => {
       .catch(() => {});
   }, []);
 
-  const daysOfWeek = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+  const daysOfWeek = t.daysShort;
   
   const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
   const lastDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
   const startDay = firstDayOfMonth.getDay();
   const endDate = lastDayOfMonth.getDate();
+  // Keep storage key in id-ID so backend task dates match consistently regardless of UI language
   const monthYearStr = currentDate.toLocaleString("id-ID", { month: "long", year: "numeric" });
+  const monthYearDisplay = currentDate.toLocaleString(lang === "en" ? "en-US" : "id-ID", {
+    month: "long",
+    year: "numeric",
+  });
 
   const renderCalendarDays = () => {
     let days = [];
@@ -123,17 +132,17 @@ const Calendar = () => {
 
   return (
     <div className={styles.calendarPage}>
-      <h1 className={styles.pageTitle}>Jadwal Akademik & Tugas</h1>
+      <h1 className={styles.pageTitle}>{t.title}</h1>
 
       <div className={styles.layout}>
         <div className={styles.leftPane}>
           <div className={styles.navContainer}>
-            <Button variant="secondary" size="sm" onClick={() => setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() - 1)))}>
-              <i className="ri-arrow-left-s-line"></i> Prev
+            <Button variant="secondary" size="sm" onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1))}>
+              <i className="ri-arrow-left-s-line" aria-hidden="true"></i> {t.prev}
             </Button>
-            <h2 className={styles.navTitle}>{monthYearStr}</h2>    
-            <Button variant="secondary" size="sm" onClick={() => setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() + 1)))}>
-              Next <i className="ri-arrow-right-s-line"></i>
+            <h2 className={styles.navTitle}>{monthYearDisplay}</h2>
+            <Button variant="secondary" size="sm" onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1))}>
+              {t.next} <i className="ri-arrow-right-s-line" aria-hidden="true"></i>
             </Button>
           </div>
           <div className={styles.grid}>
@@ -145,44 +154,44 @@ const Calendar = () => {
           {selectedDate ? (
             <div className={styles.formContainer}>
               <div className={styles.formHeader}>
-                <h2>{editingTask ? "Edit Tugas" : "Tambah Tugas"}</h2>
-                <span className={styles.dateBadge}>{selectedDate}</span>
+                <h2>{editingTask ? t.editTaskTitle : t.addTaskTitle}</h2>
+                <span className={styles.dateBadge}>{formatCalendarDisplayDate(selectedDate, lang)}</span>
               </div>
               <form id="taskForm" onSubmit={handleSave}>
                 <div className={styles.formGroup}>
-                  <label>Nama Tugas / Alarm</label>
-                  <input name="title" type="text" placeholder="cth: Kuis Kalkulus" required />      
+                  <label>{t.taskNameLabel}</label>
+                  <input name="title" type="text" placeholder={t.taskNamePlaceholder} required />
                 </div>
                 <div className={styles.formRow}>
                   <div className={styles.formGroup}>
-                    <label>Waktu</label>
+                    <label>{t.timeLabel}</label>
                     <input name="time" type="time" required />
                   </div>
                   <div className={styles.formGroup}>
-                    <label>Prioritas</label>
+                    <label>{t.priorityLabel}</label>
                     <select name="priority">
-                      <option value="high">Tinggi</option>
-                      <option value="medium">Sedang</option>
-                      <option value="low">Rendah</option>
+                      <option value="high">{t.priorityHigh}</option>
+                      <option value="medium">{t.priorityMedium}</option>
+                      <option value="low">{t.priorityLow}</option>
                     </select>
                   </div>
                 </div>
                 <div className={styles.formGroup}>
-                  <label>Catatan Tambahan</label>
-                  <textarea name="note" rows="4" placeholder="Deskripsi tugas..."></textarea>     
+                  <label>{t.noteLabel}</label>
+                  <textarea name="note" rows="4" placeholder={t.notePlaceholder}></textarea>
                 </div>
                 <Button type="submit" variant="primary" style={{ width: "100%", marginBottom: "12px" }}>
-                  {editingTask ? "Update Jadwal" : "Simpan Jadwal"}
+                  {editingTask ? t.updateBtn : t.saveBtn}
                 </Button>
                 <Button type="button" variant="secondary" style={{ width: "100%" }} onClick={() => { setSelectedDate(null); setEditingTask(null); }}>
-                  Batal
+                  {t.cancelBtn}
                 </Button>
               </form>
             </div>
           ) : (
             <div className={styles.placeholder}>
-              <Noti size={100} expression="semangat" style={{ margin: "0 auto 16px" }} />
-              <p>Pilih tanggal pada kalender untuk <br/><strong>mulai mengatur tugas</strong>.</p>
+              <Noti size={88} expression="semangat" className={styles.placeholderNoti} />
+              <p>{t.emptyRightPrefix} <br /><strong>{t.emptyRightStrong}</strong>.</p>
             </div>
           )}
         </div>
@@ -190,14 +199,14 @@ const Calendar = () => {
 
       <div className={styles.summarySection}>
         <div className={styles.summaryHeader}>
-          <i className="ri-alarm-line" style={{ color: "var(--sun-400)", fontSize: "24px" }}></i>
-          <h3>Daftar Alarm & Tugas Terjadwal</h3>
+          <i className="ri-alarm-line" style={{ color: "var(--sun-400)", fontSize: "24px" }} aria-hidden="true"></i>
+          <h3>{t.summaryTitle}</h3>
         </div>
         <div className={styles.taskGrid}>
           {allTasks.length === 0 ? (
-            <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "40px", color: "var(--muted)" }}> 
-              <Noti size={120} expression="tidur" style={{ margin: "0 auto 16px", opacity: 0.5 }} />
-              Belum ada jadwal yang diset.
+            <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "32px 16px", color: "var(--muted)" }}>
+              <Noti size={108} expression="tidur" />
+              <p>{t.summaryEmpty}</p>
             </div>
           ) : (
             allTasks.sort((a,b) => a.time.localeCompare(b.time)).map(task => {
@@ -207,15 +216,15 @@ const Calendar = () => {
                   <div className={styles.taskCardTop}>
                     <div>
                       <h4>{task.title}</h4>
-                      <span className={styles.taskTime}><i className="ri-alarm-line"></i> {task.time}</span>
+                      <span className={styles.taskTime}><i className="ri-alarm-line" aria-hidden="true"></i> {task.time}</span>
                     </div>
                     <div className={styles.taskActions}>
-                      <button onClick={() => startEdit(task)} className={styles.iconBtn} title="Edit"><i className="ri-edit-line" style={{color: "var(--blue-600)"}}></i></button>
-                      <button onClick={() => setTaskToDelete(task.id)} className={styles.iconBtn} title="Hapus"><i className="ri-delete-bin-line" style={{color: "var(--coral-500)"}}></i></button>
+                      <button type="button" onClick={() => startEdit(task)} className={styles.iconBtn} title={t.editAria} aria-label={t.editAria}><i className="ri-edit-line" style={{color: "var(--blue-600)"}} aria-hidden="true"></i></button>
+                      <button type="button" onClick={() => setTaskToDelete(task.id)} className={styles.iconBtn} title={t.deleteAria} aria-label={t.deleteAria}><i className="ri-delete-bin-line" style={{color: "var(--coral-500)"}} aria-hidden="true"></i></button>
                     </div>
                   </div>
-                  {task.note && <p className={styles.taskNote}>{task.note}</p>}     
-                  <span className={styles.taskDate}><i className="ri-calendar-line"></i> {task.date}</span>
+                  {task.note && <p className={styles.taskNote}>{task.note}</p>}
+                  <span className={styles.taskDate}><i className="ri-calendar-line" aria-hidden="true"></i> {formatCalendarDisplayDate(task.date, lang)}</span>
                 </div>
               );
             })
@@ -225,8 +234,8 @@ const Calendar = () => {
 
       <ConfirmDialog
         open={taskToDelete !== null}
-        title="Hapus Jadwal"
-        message="Apakah Anda yakin ingin menghapus jadwal ini?"
+        title={t.deleteDialogTitle}
+        message={t.deleteDialogMessage}
         loading={deleting}
         onCancel={() => setTaskToDelete(null)}
         onConfirm={deleteTask}

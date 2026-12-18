@@ -2,10 +2,14 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { getErrorMessage } from "../services/errors";
+import useLang from "../hooks/useLang";
+import { AUTH_TRANSLATIONS } from "./authTranslations";
 import { AuthFormSection, Field, PasswordInput, FormAlert, SubmitButton } from "./AuthShell";
 import styles from "./Auth.module.css";
 
 const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
+  const lang = useLang();
+  const t = AUTH_TRANSLATIONS[lang] || AUTH_TRANSLATIONS.id;
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -28,7 +32,7 @@ const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
       const user = res.data?.user;
 
       if (!token || !user || typeof user !== "object") {
-        setError("Respons login dari server tidak valid.");
+        setError(t.loginInvalidResponse);
         return;
       }
 
@@ -39,7 +43,7 @@ const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
         replace: true,
       });
     } catch (err) {
-      setError(getErrorMessage(err, "Email atau password salah."));
+      setError(getErrorMessage(err, t.loginErrorFallback));
     } finally {
       setLoading(false);
     }
@@ -47,10 +51,10 @@ const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
 
   return (
     <AuthFormSection
-      title="Selamat Datang!"
-      subtitle="Yuk lanjutin progres belajarmu bareng Noti."
-      switchText="Belum punya akun?"
-      switchLabel="Daftar Sekarang"
+      title={t.loginTitle}
+      subtitle={t.loginSubtitle}
+      switchText={t.loginSwitchText}
+      switchLabel={t.loginSwitchLabel}
       onSwitchMode={onSwitchMode || (() => navigate("/?auth=register"))}
       onClose={onClose}
     >
@@ -58,13 +62,13 @@ const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
         <FormAlert variant="success" message={successMessage} />
         <FormAlert message={error} />
 
-        <Field id="email" label="Email" icon="ri-mail-line">
+        <Field id="email" label={t.emailLabel} icon="ri-mail-line">
           <input
             ref={firstInputRef}
             id="email"
             type="email"
             className={styles.input}
-            placeholder="nama@email.com"
+            placeholder={t.emailPlaceholder}
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -72,17 +76,17 @@ const Login = ({ onSwitchMode, onClose, firstInputRef }) => {
           />
         </Field>
 
-        <Field id="password" label="Password" icon="ri-lock-2-line">
+        <Field id="password" label={t.passwordLabel} icon="ri-lock-2-line">
           <PasswordInput
             id="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Masukkan password"
+            placeholder={t.loginPasswordPlaceholder}
             autoComplete="current-password"
           />
         </Field>
 
-        <SubmitButton loading={loading}>Masuk</SubmitButton>
+        <SubmitButton loading={loading}>{t.loginSubmit}</SubmitButton>
       </form>
     </AuthFormSection>
   );

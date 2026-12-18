@@ -1,19 +1,41 @@
 import { useEffect, useRef } from "react";
+import useLang from "../hooks/useLang";
 import styles from "./ConfirmDialog.module.css";
+
+const DEFAULT_TEXT = {
+  id: {
+    title: "Konfirmasi Hapus",
+    message: "Apakah Anda yakin ingin menghapus data ini?",
+    cancelLabel: "Batal",
+    confirmLabel: "Hapus",
+  },
+  en: {
+    title: "Confirm Delete",
+    message: "Are you sure you want to delete this item?",
+    cancelLabel: "Cancel",
+    confirmLabel: "Delete",
+  },
+};
 
 /**
  * Dialog konfirmasi kustom di dalam aplikasi untuk aksi penghapusan data.
  */
 const ConfirmDialog = ({
   open,
-  title = "Konfirmasi Hapus",
-  message = "Apakah Anda yakin ingin menghapus data ini?",
-  cancelLabel = "Batal",
-  confirmLabel = "Hapus",
+  title,
+  message,
+  cancelLabel,
+  confirmLabel,
   loading = false,
   onCancel,
   onConfirm,
 }) => {
+  const lang = useLang();
+  const d = DEFAULT_TEXT[lang] || DEFAULT_TEXT.id;
+  const resolvedTitle = title ?? d.title;
+  const resolvedMessage = message ?? d.message;
+  const resolvedCancel = cancelLabel ?? d.cancelLabel;
+  const resolvedConfirm = confirmLabel ?? d.confirmLabel;
   const cancelBtnRef = useRef(null);
   const previousFocusRef = useRef(null);
   const onCancelRef = useRef(onCancel);
@@ -67,12 +89,12 @@ const ConfirmDialog = ({
             <i className="ri-delete-bin-6-line"></i>
           </span>
           <h3 id="confirm-dialog-title" className={styles.title}>
-            {title}
+            {resolvedTitle}
           </h3>
         </div>
 
         <p id="confirm-dialog-message" className={styles.message}>
-          {message}
+          {resolvedMessage}
         </p>
 
         <div className={styles.actions}>
@@ -83,7 +105,7 @@ const ConfirmDialog = ({
             onClick={onCancel}
             disabled={loading}
           >
-            {cancelLabel}
+            {resolvedCancel}
           </button>
           <button
             type="button"
@@ -91,7 +113,7 @@ const ConfirmDialog = ({
             onClick={onConfirm}
             disabled={loading}
           >
-            {confirmLabel}
+            {resolvedConfirm}
           </button>
         </div>
       </div>

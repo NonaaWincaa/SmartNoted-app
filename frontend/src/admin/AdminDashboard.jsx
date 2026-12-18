@@ -6,6 +6,42 @@ import UsersTab from "./UsersTab";
 import ContentTab from "./ContentTab";
 import LogsTab from "./LogsTab";
 import Noti from "../components/Noti";
+import useLang from "../hooks/useLang";
+
+const ADMIN_TEXT = {
+  id: {
+    eyebrow: "Konsol Administrasi",
+    title: "Panel Admin",
+    subtitle: "Pantau statistik penggunaan utama, tindak lanjut masalah, dan kelola pengguna.",
+    period: "7 hari terakhir",
+    refresh: "Muat ulang",
+    refreshAria: "Muat ulang data panel admin",
+    tabsNavAria: "Navigasi Panel Admin",
+    attentionTitle: (count) => `${count} perlu ditindaklanjuti`,
+    tabs: {
+      ringkasan: "Ringkasan",
+      pengguna: "Pengguna",
+      konten: "Konten",
+      log: "Log aktivitas",
+    },
+  },
+  en: {
+    eyebrow: "Administration Console",
+    title: "Admin Panel",
+    subtitle: "Monitor key usage stats, follow up on issues, and manage users.",
+    period: "Last 7 days",
+    refresh: "Refresh",
+    refreshAria: "Refresh admin panel data",
+    tabsNavAria: "Admin Panel Navigation",
+    attentionTitle: (count) => `${count} need attention`,
+    tabs: {
+      ringkasan: "Overview",
+      pengguna: "Users",
+      konten: "Content",
+      log: "Activity logs",
+    },
+  },
+};
 
 function TabIcon({ tabKey }) {
   switch (tabKey) {
@@ -63,6 +99,8 @@ function parseTabFromHash() {
  * Halaman Panel Admin Smart Noted bergaya Konsol Admin terpadu.
  */
 function AdminDashboard() {
+  const lang = useLang();
+  const t = ADMIN_TEXT[lang] || ADMIN_TEXT.id;
   const [activeTab, setActiveTab] = useState(parseTabFromHash);
   const [usersFilter, setUsersFilter] = useState("all");
   const [usersSearch, setUsersSearch] = useState("");
@@ -204,12 +242,10 @@ function AdminDashboard() {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
-              Konsol Administrasi
+              {t.eyebrow}
             </span>
-            <h1 className={styles.title}>Panel Admin</h1>
-            <p className={styles.subtitle}>
-              Pantau statistik penggunaan utama, tindak lanjut masalah, dan kelola pengguna.
-            </p>
+            <h1 className={styles.title}>{t.title}</h1>
+            <p className={styles.subtitle}>{t.subtitle}</p>
           </div>
 
           <div className={styles.headerActions}>
@@ -221,24 +257,24 @@ function AdminDashboard() {
                 <line x1="8" y1="2" x2="8" y2="6" />
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
-              7 hari terakhir
+              {t.period}
             </span>
             <button
               type="button"
               className={styles.btnOutline}
               onClick={handleManualRefresh}
-              aria-label="Muat ulang data panel admin"
+              aria-label={t.refreshAria}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <polyline points="23 4 23 10 17 10" />
                 <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
               </svg>
-              Muat ulang
+              {t.refresh}
             </button>
           </div>
         </header>
 
-        <nav className={styles.tabsNav} aria-label="Navigasi Panel Admin">
+        <nav className={styles.tabsNav} aria-label={t.tabsNavAria}>
           {TABS.map((tab, index) => {
             const isActive = activeTab === tab.key;
             return (
@@ -254,9 +290,9 @@ function AdminDashboard() {
                 onKeyDown={(e) => handleTabKeyDown(e, index)}
               >
                 <TabIcon tabKey={tab.key} />
-                <span>{tab.label}</span>
+                <span>{t.tabs[tab.key] || tab.label}</span>
                 {tab.key === "ringkasan" && attentionCount > 0 && (
-                  <span className={styles.tabBadge} title={`${attentionCount} perlu ditindaklanjuti`}>
+                  <span className={styles.tabBadge} title={t.attentionTitle(attentionCount)}>
                     {attentionCount}
                   </span>
                 )}

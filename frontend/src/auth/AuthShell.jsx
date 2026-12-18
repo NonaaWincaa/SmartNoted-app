@@ -1,5 +1,7 @@
 import { cloneElement, isValidElement, useCallback, useEffect, useRef, useState } from "react";
 import Noti from "../components/Noti";
+import useLang from "../hooks/useLang";
+import { AUTH_TRANSLATIONS } from "./authTranslations";
 import styles from "./Auth.module.css";
 
 const FOCUSABLE_SELECTOR = [
@@ -28,6 +30,8 @@ const prefersReducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export const AuthDrawer = ({ mode, onClose, firstInputRef, children }) => {
+  const lang = useLang();
+  const t = AUTH_TRANSLATIONS[lang] || AUTH_TRANSLATIONS.id;
   const panelRef = useRef(null);
   const closeTimerRef = useRef(null);
   const switchTimerRef = useRef(null);
@@ -218,7 +222,7 @@ export const AuthDrawer = ({ mode, onClose, firstInputRef, children }) => {
         className={drawerClassName}
         role="dialog"
         aria-modal="true"
-        aria-label={displayedMode === "login" ? "Masuk" : "Daftar"}
+        aria-label={displayedMode === "login" ? t.drawerLoginAria : t.drawerRegisterAria}
         onClick={(e) => e.stopPropagation()}
         onAnimationEnd={handleDrawerAnimationEnd}
       >
@@ -238,12 +242,15 @@ export const AuthFormSection = ({
   onSwitchMode,
   onClose,
   children,
-}) => (
+}) => {
+  const lang = useLang();
+  const t = AUTH_TRANSLATIONS[lang] || AUTH_TRANSLATIONS.id;
+  return (
   <div className={styles.drawerContent}>
     <div className={styles.drawerTop}>
       <div className={styles.drawerHeading}>
         <div className={styles.notiHeader}>
-          <Noti size={80} expression="senang" />
+          <Noti size={72} expression="senang" />
         </div>
         <h2 className={styles.title}>{title}</h2>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
@@ -254,8 +261,8 @@ export const AuthFormSection = ({
           type="button"
           className={styles.closeBtn}
           onClick={onClose}
-          aria-label="Tutup panel"
-          title="Tutup (Esc)"
+          aria-label={t.closePanel}
+          title={t.closeTitle}
         >
           <i className="ri-close-line" aria-hidden="true"></i>
         </button>
@@ -275,7 +282,8 @@ export const AuthFormSection = ({
       </button>
     </div>
   </div>
-);
+  );
+};
 
 export const Field = ({ id, label, error, hint, icon, children }) => (
   <div className={`${styles.field} ${error ? styles.shake : ""}`}>
@@ -306,6 +314,8 @@ export const PasswordInput = ({
   visible: controlledVisible,
   onToggleVisible,
 }) => {
+  const lang = useLang();
+  const t = AUTH_TRANSLATIONS[lang] || AUTH_TRANSLATIONS.id;
   const [internalVisible, setInternalVisible] = useState(false);
   const isControlled = typeof controlledVisible === "boolean";
   const visible = isControlled ? controlledVisible : internalVisible;
@@ -338,7 +348,7 @@ export const PasswordInput = ({
         type="button"
         className={styles.toggle}
         onClick={handleToggle}
-        aria-label={visible ? "Sembunyikan password" : "Tampilkan password"}
+        aria-label={visible ? t.hidePassword : t.showPassword}
       >
         <i
           className={visible ? "ri-eye-off-line" : "ri-eye-line"}
@@ -369,18 +379,22 @@ export const FormAlert = ({ message, variant = "error" }) => {
 export const SubmitButton = ({
   loading,
   children,
-  loadingText = "Memproses...",
-}) => (
+  loadingText,
+}) => {
+  const lang = useLang();
+  const t = AUTH_TRANSLATIONS[lang] || AUTH_TRANSLATIONS.id;
+  return (
   <button type="submit" className={styles.submit} disabled={loading}>
     <span className={styles.submitContent}>
       {loading ? (
         <>
           <i className="ri-loader-4-line spinner" aria-hidden="true"></i>
-          {loadingText}
+          {loadingText || t.processing}
         </>
       ) : (
         children
       )}
     </span>
   </button>
-);
+  );
+};

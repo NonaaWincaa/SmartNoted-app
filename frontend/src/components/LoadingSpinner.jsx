@@ -1,10 +1,13 @@
 import React from "react";
+import useLang from "../hooks/useLang";
 
-function LoadingSpinner({ text = "Memuat...", fullPage = false }) {
+function LoadingSpinner({ text, fullPage = false }) {
+  const lang = useLang();
+  const resolvedText = text !== undefined ? text : lang === "en" ? "Loading..." : "Memuat...";
   return (
     <div className={fullPage ? "ds-loading-fullpage" : "ds-loading-inline"} role="status" aria-live="polite">
       <div className="ds-spinner" aria-hidden="true" />
-      {text && <span className="ds-loading-text">{text}</span>}
+      {resolvedText && <span className="ds-loading-text">{resolvedText}</span>}
     </div>
   );
 }

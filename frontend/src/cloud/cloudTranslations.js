@@ -1,7 +1,7 @@
 export const CLOUD_TRANSLATIONS = {
   id: {
     badge: "Ruang Penyimpanan",
-    title: "Cloud Materi",
+    title: "Cloud",
     subtitle: "Simpan modul, foto catatan, dan semua materi kuliahmu di sini.",
     quotaLabel: "Kapasitas Terpakai",
     quotaUsedOnlyLabel: "Total Penyimpanan",
@@ -75,7 +75,7 @@ export const CLOUD_TRANSLATIONS = {
   },
   en: {
     badge: "Storage Space",
-    title: "Material Cloud",
+    title: "Cloud",
     subtitle: "Keep your modules, note photos, and all study files organized here.",
     quotaLabel: "Storage Used",
     quotaUsedOnlyLabel: "Total Storage",
