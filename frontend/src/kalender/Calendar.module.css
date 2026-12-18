@@ -5,10 +5,10 @@
 }
 
 .pageTitle {
-  text-align: center;
-  font-size: 36px;
+  text-align: left;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
   color: var(--navy-900);
-  margin-bottom: 40px;
+  margin-bottom: 24px;
 }
 
 .layout {
@@ -30,7 +30,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 32px;
+  gap: 12px;
+  padding-top: 8px;
+  margin-bottom: 24px;
+  overflow: visible;
 }
 
 .navTitle {
@@ -128,8 +131,16 @@
 
 .placeholder {
   text-align: center;
-  padding: 60px 20px;
+  padding: 28px 20px;
   color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.placeholderNoti {
+  margin-bottom: 4px;
 }
 
 .placeholder i {

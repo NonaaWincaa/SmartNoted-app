@@ -122,11 +122,19 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  object-fit: cover;
-  background: var(--surface, #ffffff);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--page-accent, var(--violet-500, #7c5cff));
+  color: #ffffff;
+  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   border: 4px solid var(--surface, #ffffff);
-  box-shadow: 0 4px 0 var(--line-strong, #bdc9e1), 0 0 0 2px var(--line-strong, #bdc9e1);
+  box-shadow: 0 4px 0 var(--navy-900, #0f1e5c), 0 0 0 2px var(--navy-900, #0f1e5c);
   flex-shrink: 0;
+  user-select: none;
 }
 
 .profileIdentity {

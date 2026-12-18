@@ -22,9 +22,9 @@
   z-index: 1201;
   width: min(480px, 100vw);
   background: var(--bg);
-  padding: 40px;
+  padding: 36px 36px 40px;
   border-left: 2px solid var(--line);
-  box-shadow: -10px 0 30px rgba(15, 30, 92, 0.05);
+  box-shadow: -10px 0 30px rgba(15, 30, 92, 0.08);
   overflow-y: auto;
 }
 
@@ -59,11 +59,13 @@
 .drawerContent {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
 }
 
 .notiHeader {
-  margin-bottom: 24px;
+  padding-top: 12px;
+  margin-bottom: 16px;
+  overflow: visible;
 }
 
 .title {

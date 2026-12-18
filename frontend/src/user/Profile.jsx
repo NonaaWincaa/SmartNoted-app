@@ -195,13 +195,18 @@ const Profile = () => {
 
           <div className={styles.profileBody}>
             <div className={styles.profileTopRow}>
-              <img
-                src="https://api.dicebear.com/7.x/avataaars/svg?seed=wincarlinn"
-                alt={displayName}
-                width={96}
-                height={96}
+              <div
                 className={styles.avatar}
-              />
+                role="img"
+                aria-label={displayName}
+              >
+                {displayName
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((w) => w.charAt(0).toUpperCase())
+                  .join("") || "U"}
+              </div>
               {!isEditing && (
                 <button
                   type="button"

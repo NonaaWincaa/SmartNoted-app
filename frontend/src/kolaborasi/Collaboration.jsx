@@ -7,6 +7,21 @@ import Button from "../components/Button";
 import Noti from "../components/Noti";
 import { COLLABORATION_TRANSLATIONS } from "./collaborationTranslations";
 
+const getRoomMemberCount = (room) => {
+  const members = Array.isArray(room?.members) ? room.members : [];
+  const memberIds = new Set(
+    members
+      .map((m) => m?.user_id ?? m?.user?.id)
+      .filter((id) => id != null)
+      .map((id) => String(id))
+  );
+  const creatorId = room?.user_id ?? room?.user?.id;
+  if (creatorId != null && !memberIds.has(String(creatorId))) {
+    return members.length + 1;
+  }
+  return members.length || (creatorId != null || room?.user ? 1 : 0);
+};
+
 const Collaboration = () => {
   const toast = useToast();
   const [lang, setLang] = useState(getInitialLang);
@@ -246,7 +261,7 @@ const Collaboration = () => {
                 onChange={(e) => setMeetingCode(e.target.value)}
               />
             </div>
-            <Button type="submit" variant="accent" disabled={!meetingCode}>
+            <Button type="submit" variant="accent" disabled={!meetingCode.trim()}>
               <i className="ri-login-circle-line" aria-hidden="true" />
               <span>{t.joinBtn}</span>
             </Button>
@@ -279,9 +294,7 @@ const Collaboration = () => {
                 <div className={styles.roomList} role="list">
                   {rooms.map((room) => {
                     const active = selectedRoom?.id === room.id;
-                    const memberCount = Array.isArray(room.members)
-                      ? room.members.length
-                      : 0;
+                    const memberCount = getRoomMemberCount(room);
                     return (
                       <div
                         key={room.id}

@@ -79,7 +79,14 @@ footer {
 }
 
 .main-content {
-  flex: 1;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content > * {
+  width: 100%;
+  flex: 1 0 auto;
 }
 
 /* Ruang aman untuk bottom navigation mobile (<= 767px) */
