@@ -12,16 +12,22 @@ import {
   formatStorageBytes,
   getInitials,
   getStoredCurrentUser,
+  isRecentlyActive,
 } from "./adminApi";
+import { getAdminText } from "./adminTranslations";
 
-const FILTERS = [
-  { key: "all", label: "Semua" },
-  { key: "admin", label: "Admin" },
-  { key: "cloud_near_full", label: "Cloud hampir penuh" },
-  { key: "not_started", label: "Belum memulai" },
-];
+const FILTER_KEYS = ["all", "admin", "cloud_near_full", "not_started"];
 
-function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterChange, onSearchChange, onMutated }) {
+function UsersTab({
+  lang = "id",
+  filter,
+  search,
+  refreshKey: parentRefreshKey = 0,
+  onFilterChange,
+  onSearchChange,
+  onMutated,
+}) {
+  const t = getAdminText(lang);
   const toast = useToast();
   const currentUser = getStoredCurrentUser();
 
@@ -70,7 +76,7 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(extractErrorMessage(err, "Gagal memuat daftar pengguna."));
+          setError(extractErrorMessage(err, t.users.loadError));
         }
       })
       .finally(() => {
@@ -82,7 +88,7 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearch, filter, page, localRefreshKey, parentRefreshKey]);
+  }, [debouncedSearch, filter, page, localRefreshKey, parentRefreshKey, t.users.loadError]);
 
   const handleFilterClick = (nextFilter) => {
     if (nextFilter === filter) return;
@@ -109,12 +115,12 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
     setUpdatingRoleId(user.id);
     try {
       await adminApi.updateUserRole(user.id, nextRole);
-      toast.success(`Peran ${user.name} diperbarui menjadi ${nextRole}.`);
+      toast.success(t.users.roleUpdated(user.name, nextRole));
       setLoading(true);
       setLocalRefreshKey((k) => k + 1);
       onMutated?.();
     } catch (err) {
-      toast.error(extractErrorMessage(err, "Gagal memperbarui peran pengguna."));
+      toast.error(extractErrorMessage(err, t.users.roleUpdateError));
     } finally {
       setUpdatingRoleId(null);
     }
@@ -125,7 +131,7 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
     setDeleting(true);
     try {
       await adminApi.deleteUser(userToDelete.id);
-      toast.success(`Pengguna ${userToDelete.name} berhasil dihapus.`);
+      toast.success(t.users.deletedSuccess(userToDelete.name));
       const nextPage = items.length === 1 && page > 1 ? page - 1 : page;
       setUserToDelete(null);
       setLoading(true);
@@ -136,33 +142,33 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
       }
       onMutated?.();
     } catch (err) {
-      toast.error(extractErrorMessage(err, "Gagal menghapus pengguna."));
+      toast.error(extractErrorMessage(err, t.users.deleteError));
     } finally {
       setDeleting(false);
     }
   };
 
   return (
-    <section className={styles.tableCard} aria-label="Kelola Pengguna">
+    <section className={styles.tableCard} aria-label={t.users.sectionAria}>
       <div className={styles.tableCardHeader}>
         <div className={styles.toolbar} style={{ width: "100%" }}>
-          <div className={styles.filterGroup} role="group" aria-label="Filter pengguna">
-            {FILTERS.map((f) => (
+          <div className={styles.filterGroup} role="group" aria-label={t.users.filterGroupAria}>
+            {FILTER_KEYS.map((key) => (
               <button
-                key={f.key}
+                key={key}
                 type="button"
-                className={`${styles.filterChip} ${filter === f.key ? styles.filterChipActive : ""}`}
-                onClick={() => handleFilterClick(f.key)}
-                aria-pressed={filter === f.key}
+                className={`${styles.filterChip} ${filter === key ? styles.filterChipActive : ""}`}
+                onClick={() => handleFilterClick(key)}
+                aria-pressed={filter === key}
               >
-                {f.label}
+                {t.users.filters[key]}
               </button>
             ))}
           </div>
 
           <div className={styles.searchWrap}>
             <label htmlFor="admin-users-search" className={styles.srOnly}>
-              Cari nama atau email pengguna
+              {t.users.searchLabel}
             </label>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.searchIcon} aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
@@ -172,7 +178,7 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
               id="admin-users-search"
               type="search"
               className={`${styles.inputControl} ${styles.inputControlWithIcon}`}
-              placeholder="Cari nama atau email..."
+              placeholder={t.users.searchPlaceholder}
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
             />
@@ -182,7 +188,7 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
 
       {loading && (
         <div className={styles.tableCardBodyPadded}>
-          <LoadingSpinner text="Memuat daftar pengguna..." />
+          <LoadingSpinner text={t.users.loading} />
         </div>
       )}
 
@@ -191,7 +197,7 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
           <div className={styles.errorBox} role="alert">
             <span>{error}</span>
             <button type="button" className={styles.btnOutline} onClick={handleRetry}>
-              Coba lagi
+              {t.common.retry}
             </button>
           </div>
         </div>
@@ -200,9 +206,9 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
       {!loading && !error && items.length === 0 && (
         <div className={styles.tableCardBodyPadded}>
           <EmptyState
-            title="Tidak ada pengguna yang cocok"
-            description="Ubah kata kunci pencarian atau pilih filter lain."
-            actionLabel={filter !== "all" || search ? "Reset filter" : undefined}
+            title={t.users.emptyTitle}
+            description={t.users.emptyDesc}
+            actionLabel={filter !== "all" || search ? t.users.resetFilter : undefined}
             onAction={
               filter !== "all" || search
                 ? () => {
@@ -225,11 +231,11 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Pengguna</th>
-                  <th>Peran</th>
-                  <th>Terakhir aktif</th>
-                  <th>Pemakaian Cloud</th>
-                  <th>Tindakan</th>
+                  <th>{t.users.cols.user}</th>
+                  <th>{t.users.cols.role}</th>
+                  <th>{t.users.cols.lastActive}</th>
+                  <th>{t.users.cols.cloudUsage}</th>
+                  <th>{t.users.cols.actions}</th>
                 </tr>
               </thead>
               <tbody>
@@ -237,59 +243,65 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
                   const isSelf = currentUser && Number(currentUser.id) === Number(user.id);
                   const isLastAdmin = user.role === "admin" && adminCount <= 1;
                   const protectReason = isSelf
-                    ? "Tidak dapat mengubah atau menghapus akun sendiri"
+                    ? t.users.protectSelf
                     : isLastAdmin
-                    ? "Tidak dapat menurunkan atau menghapus admin terakhir"
+                    ? t.users.protectLastAdmin
                     : "";
                   const actionDisabled = Boolean(isSelf || isLastAdmin);
                   const usedPct = Math.min(100, Math.max(0, Number(user.cloud_used_percent || 0)));
                   const nearFull = Number(user.cloud_used_percent) >= 90;
-                  const lastActiveLabel = formatRelativeTime(user.last_active_at);
-                  const isJustNow = lastActiveLabel === "Baru saja";
+                  const lastActiveLabel = formatRelativeTime(user.last_active_at, lang);
+                  const isJustNow = isRecentlyActive(user.last_active_at);
+                  const neverActive = !user.last_active_at;
 
                   return (
-                    <tr key={user.id}>
-                      <td data-label="Pengguna">
+                    <tr key={user.id} className={isSelf ? styles.selfRow : undefined}>
+                      <td data-label={t.users.cols.user} className={styles.userCell}>
                         <div className={styles.identityCell}>
                           <span className={styles.avatar} aria-hidden="true">
                             {getInitials(user.name)}
                           </span>
                           <div style={{ minWidth: 0 }}>
-                            <div className={styles.userName}>
-                              {user.name} {isSelf ? "(Anda)" : ""}
+                            <div className={styles.userNameRow}>
+                              <span className={styles.userName}>{user.name}</span>
+                              {isSelf && (
+                                <span className={`${styles.pill} ${styles.pillSelf}`}>
+                                  {t.users.youTag}
+                                </span>
+                              )}
                             </div>
                             <div className={styles.userEmail}>{user.email}</div>
                           </div>
                         </div>
                       </td>
-                      <td data-label="Peran">
+                      <td data-label={t.users.cols.role}>
                         <span
                           className={`${styles.pill} ${
                             user.role === "admin" ? styles.pillInfo : styles.pillMuted
                           }`}
                         >
-                          {user.role === "admin" ? "Admin" : "User"}
+                          {user.role === "admin" ? t.common.roleAdmin : t.common.roleUser}
                         </span>
                       </td>
-                      <td data-label="Terakhir aktif">
+                      <td data-label={t.users.cols.lastActive}>
                         {isJustNow ? (
                           <span className={`${styles.pill} ${styles.pillSuccess}`}>
                             <span className={styles.statusDot} aria-hidden="true" />
                             {lastActiveLabel}
                           </span>
                         ) : (
-                          <span className={lastActiveLabel === "Belum pernah" ? styles.textMuted : undefined}>
+                          <span className={neverActive ? styles.textMuted : undefined}>
                             {lastActiveLabel}
                           </span>
                         )}
                       </td>
-                      <td data-label="Pemakaian Cloud">
+                      <td data-label={t.users.cols.cloudUsage}>
                         <div className={styles.storageCell}>
                           <div className={styles.storageTextRow}>
-                            <span>{formatStorageBytes(user.cloud_used_bytes)}</span>
+                            <span>{formatStorageBytes(user.cloud_used_bytes, lang)}</span>
                             {nearFull && (
                               <span className={`${styles.pill} ${styles.pillWarning}`}>
-                                Hampir penuh
+                                {t.users.nearFull}
                               </span>
                             )}
                           </div>
@@ -301,31 +313,35 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
                           </div>
                         </div>
                       </td>
-                      <td data-label="Tindakan">
+                      <td data-label={t.users.cols.actions}>
                         <div className={styles.actionsCell}>
-                          <label htmlFor={`role-select-${user.id}`} className={styles.srOnly}>
-                            Ubah peran {user.name}
-                          </label>
-                          <select
-                            id={`role-select-${user.id}`}
-                            className={styles.selectControl}
-                            value={user.role}
-                            disabled={actionDisabled || updatingRoleId === user.id}
-                            title={protectReason || `Ubah peran ${user.name}`}
-                            onChange={(e) => handleRoleChange(user, e.target.value)}
-                          >
-                            <option value="user">user</option>
-                            <option value="admin">admin</option>
-                          </select>
+                          <div className={styles.actionSelectWrap}>
+                            <label htmlFor={`role-select-${user.id}`} className={styles.actionSelectLabel}>
+                              {t.users.changeRoleLabel}
+                            </label>
+                            <select
+                              id={`role-select-${user.id}`}
+                              aria-label={t.users.changeRoleAria(user.name)}
+                              className={styles.selectControl}
+                              value={user.role}
+                              disabled={actionDisabled || updatingRoleId === user.id}
+                              title={protectReason || t.users.changeRoleAria(user.name)}
+                              onChange={(e) => handleRoleChange(user, e.target.value)}
+                            >
+                              <option value="user">{t.common.roleUser}</option>
+                              <option value="admin">{t.common.roleAdmin}</option>
+                            </select>
+                          </div>
 
                           <button
                             type="button"
                             className={styles.btnDangerOutline}
                             disabled={actionDisabled}
-                            title={protectReason || `Hapus pengguna ${user.name}`}
+                            aria-label={t.users.deleteAria(user.name)}
+                            title={protectReason || t.users.deleteAria(user.name)}
                             onClick={() => setUserToDelete(user)}
                           >
-                            Hapus
+                            {t.users.deleteLabel}
                           </button>
                         </div>
                       </td>
@@ -337,14 +353,16 @@ function UsersTab({ filter, search, refreshKey: parentRefreshKey = 0, onFilterCh
           </div>
 
           <AdminPagination
+            lang={lang}
             meta={meta}
-            itemLabel="pengguna"
+            itemLabel={t.common.itemLabels.users}
             onPageChange={handlePageChange}
           />
         </>
       )}
 
       <AdminConfirmDialog
+        lang={lang}
         open={userToDelete !== null}
         userName={userToDelete?.name}
         loading={deleting}

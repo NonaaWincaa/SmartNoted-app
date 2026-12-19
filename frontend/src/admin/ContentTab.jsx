@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import EmptyState from "../components/EmptyState";
 import LoadingSpinner from "../components/LoadingSpinner";
+import Noti from "../components/Noti";
 import AdminPagination from "./AdminPagination";
 import styles from "./AdminDashboard.module.css";
 import {
@@ -11,17 +11,14 @@ import {
   formatStorageBytes,
   getInitials,
 } from "./adminApi";
+import { getAdminText } from "./adminTranslations";
 
-const SUBTABS = [
-  { key: "kalender", label: "Kalender" },
-  { key: "cloud", label: "Cloud" },
-  { key: "kolaborasi", label: "Kolaborasi" },
-];
+const SUBTAB_KEYS = ["kalender", "cloud", "kolaborasi"];
 
-const PRIORITY_LABELS = {
-  high: { label: "Tinggi", cls: styles.pillDanger },
-  medium: { label: "Sedang", cls: styles.pillWarning },
-  low: { label: "Rendah", cls: styles.pillMuted },
+const PRIORITY_CLASSES = {
+  high: styles.pillDanger,
+  medium: styles.pillWarning,
+  low: styles.pillMuted,
 };
 
 function ContentTypeIcon({ module }) {
@@ -68,7 +65,8 @@ function EyeIcon() {
 /**
  * Modal detail metadata read-only (tanpa isi catatan tugas atau pesan chat).
  */
-function ContentInspectModal({ item, module, onClose }) {
+function ContentInspectModal({ item, module, lang = "id", onClose }) {
+  const t = getAdminText(lang);
   const closeBtnRef = useRef(null);
 
   useEffect(() => {
@@ -86,7 +84,7 @@ function ContentInspectModal({ item, module, onClose }) {
 
   if (!item) return null;
 
-  const pInfo = PRIORITY_LABELS[item.priority] || PRIORITY_LABELS.medium;
+  const priorityLabel = t.content.priority[item.priority] || t.content.priority.medium;
 
   return (
     <div className={styles.modalBackdrop} onClick={onClose}>
@@ -102,17 +100,17 @@ function ContentInspectModal({ item, module, onClose }) {
             <EyeIcon />
           </span>
           <h2 id="content-inspect-title" className={styles.modalTitle}>
-            Detail Metadata Konten
+            {t.content.modalTitle}
           </h2>
         </div>
 
         <div className={styles.detailList}>
           <div className={styles.detailRow}>
-            <span className={styles.detailLabel}>Judul</span>
+            <span className={styles.detailLabel}>{t.content.modalFields.title}</span>
             <span className={styles.detailValue}>{item.title}</span>
           </div>
           <div className={styles.detailRow}>
-            <span className={styles.detailLabel}>Pemilik</span>
+            <span className={styles.detailLabel}>{t.content.modalFields.owner}</span>
             <span className={styles.detailValue}>
               {item.owner?.name || "-"} {item.owner?.email ? `(${item.owner.email})` : ""}
             </span>
@@ -121,11 +119,11 @@ function ContentInspectModal({ item, module, onClose }) {
           {module === "kalender" && (
             <>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Prioritas</span>
-                <span className={styles.detailValue}>{pInfo.label}</span>
+                <span className={styles.detailLabel}>{t.content.modalFields.priority}</span>
+                <span className={styles.detailValue}>{priorityLabel}</span>
               </div>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Jadwal</span>
+                <span className={styles.detailLabel}>{t.content.modalFields.schedule}</span>
                 <span className={styles.detailValue}>
                   {item.date || "-"}{item.time ? ` · ${item.time}` : ""}
                 </span>
@@ -136,13 +134,13 @@ function ContentInspectModal({ item, module, onClose }) {
           {module === "cloud" && (
             <>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Tipe file</span>
+                <span className={styles.detailLabel}>{t.content.modalFields.fileType}</span>
                 <span className={styles.detailValue}>{item.type}</span>
               </div>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Ukuran</span>
+                <span className={styles.detailLabel}>{t.content.modalFields.size}</span>
                 <span className={styles.detailValue}>
-                  {item.size_bytes > 0 ? formatStorageBytes(item.size_bytes) : item.size_label || "0 MB"}
+                  {item.size_bytes > 0 ? formatStorageBytes(item.size_bytes, lang) : item.size_label || "0 MB"}
                 </span>
               </div>
             </>
@@ -151,39 +149,41 @@ function ContentInspectModal({ item, module, onClose }) {
           {module === "kolaborasi" && (
             <>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Kode room</span>
+                <span className={styles.detailLabel}>{t.content.modalFields.roomCode}</span>
                 <span className={styles.detailValue}>{item.meeting_code}</span>
               </div>
               <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Status</span>
-                <span className={styles.detailValue}>{item.is_active ? "Aktif" : "Nonaktif"}</span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Jumlah anggota</span>
-                <span className={styles.detailValue}>{formatNumberId(item.members_count)}</span>
-              </div>
-              <div className={styles.detailRow}>
-                <span className={styles.detailLabel}>Pesan terakhir</span>
+                <span className={styles.detailLabel}>{t.content.modalFields.status}</span>
                 <span className={styles.detailValue}>
-                  {item.last_message_at ? formatDateTimeId(item.last_message_at) : "Belum ada pesan"}
+                  {item.is_active ? t.content.statusActive : t.content.statusInactive}
+                </span>
+              </div>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>{t.content.modalFields.membersCount}</span>
+                <span className={styles.detailValue}>{formatNumberId(item.members_count, 0, lang)}</span>
+              </div>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>{t.content.modalFields.lastMessage}</span>
+                <span className={styles.detailValue}>
+                  {item.last_message_at ? formatDateTimeId(item.last_message_at, lang) : t.content.noMessages}
                 </span>
               </div>
             </>
           )}
 
           <div className={styles.detailRow}>
-            <span className={styles.detailLabel}>Dibuat</span>
-            <span className={styles.detailValue}>{formatDateTimeId(item.created_at)}</span>
+            <span className={styles.detailLabel}>{t.content.modalFields.created}</span>
+            <span className={styles.detailValue}>{formatDateTimeId(item.created_at, lang)}</span>
           </div>
         </div>
 
         <p className={styles.cardCaption} style={{ marginBottom: "16px" }}>
-          Mode baca saja: isi catatan tugas dan isi pesan chat disembunyikan demi privasi pengguna.
+          {t.content.modalPrivacyNote}
         </p>
 
         <div className={styles.modalActions}>
           <button ref={closeBtnRef} type="button" className={styles.btnPrimary} onClick={onClose}>
-            Tutup
+            {t.common.close}
           </button>
         </div>
       </div>
@@ -191,7 +191,8 @@ function ContentInspectModal({ item, module, onClose }) {
   );
 }
 
-function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }) {
+function ContentTab({ lang = "id", subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }) {
+  const t = getAdminText(lang);
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -229,7 +230,7 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(extractErrorMessage(err, "Gagal memuat konten modul."));
+          setError(extractErrorMessage(err, t.content.loadError));
         }
       })
       .finally(() => {
@@ -241,7 +242,7 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
     return () => {
       cancelled = true;
     };
-  }, [subtab, page, debouncedSearch, localRefreshKey, parentRefreshKey]);
+  }, [subtab, page, debouncedSearch, localRefreshKey, parentRefreshKey, t.content.loadError]);
 
   const handleSubtabSelect = (nextSubtab) => {
     if (nextSubtab === subtab) return;
@@ -264,33 +265,33 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
     setLocalRefreshKey((k) => k + 1);
   };
 
-  const activeLabel = SUBTABS.find((t) => t.key === subtab)?.label || subtab;
+  const activeLabel = t.content.subtabs[subtab] || subtab;
 
   return (
-    <section className={styles.tableCard} aria-label="Moderasi Konten Modul">
+    <section className={styles.tableCard} aria-label={t.content.sectionAria}>
       <div className={styles.tableCardHeader}>
         <div className={styles.toolbar} style={{ width: "100%" }}>
-          <div className={styles.filterGroup} role="group" aria-label="Pilih modul konten">
-            {SUBTABS.map((tab) => (
+          <div className={styles.filterGroup} role="group" aria-label={t.content.subtabsAria}>
+            {SUBTAB_KEYS.map((key) => (
               <button
-                key={tab.key}
+                key={key}
                 type="button"
-                className={`${styles.filterChip} ${subtab === tab.key ? styles.filterChipActive : ""}`}
-                onClick={() => handleSubtabSelect(tab.key)}
-                aria-pressed={subtab === tab.key}
+                className={`${styles.filterChip} ${subtab === key ? styles.filterChipActive : ""}`}
+                onClick={() => handleSubtabSelect(key)}
+                aria-pressed={subtab === key}
               >
-                {tab.label}
+                {t.content.subtabs[key]}
               </button>
             ))}
           </div>
 
           <div className={styles.toolbarRight}>
             <span className={styles.paginationInfo}>
-              Total {formatNumberId(meta.total)} item (read-only)
+              {t.content.totalReadOnly(formatNumberId(meta.total, 0, lang))}
             </span>
             <div className={styles.searchWrap}>
               <label htmlFor="admin-content-search" className={styles.srOnly}>
-                Cari konten modul
+                {t.content.searchLabel}
               </label>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.searchIcon} aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
@@ -300,7 +301,7 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
                 id="admin-content-search"
                 type="search"
                 className={`${styles.inputControl} ${styles.inputControlWithIcon}`}
-                placeholder="Cari konten..."
+                placeholder={t.content.searchPlaceholder}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
               />
@@ -311,7 +312,7 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
 
       {loading && (
         <div className={styles.tableCardBodyPadded}>
-          <LoadingSpinner text="Memuat daftar konten..." />
+          <LoadingSpinner text={t.content.loading} />
         </div>
       )}
 
@@ -320,7 +321,7 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
           <div className={styles.errorBox} role="alert">
             <span>{error}</span>
             <button type="button" className={styles.btnOutline} onClick={handleRetry}>
-              Coba lagi
+              {t.common.retry}
             </button>
           </div>
         </div>
@@ -328,25 +329,30 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
 
       {!loading && !error && items.length === 0 && (
         <div className={styles.tableCardBodyPadded}>
-          <EmptyState
-            title="Belum ada konten"
-            description={
-              debouncedSearch
-                ? `Tidak ada item ${activeLabel} yang cocok dengan pencarian "${debouncedSearch}".`
-                : `Belum ada data pada modul ${activeLabel}.`
-            }
-            actionLabel={debouncedSearch ? "Reset pencarian" : undefined}
-            onAction={
-              debouncedSearch
-                ? () => {
-                    setLoading(true);
-                    setSearchInput("");
-                    setDebouncedSearch("");
-                    setPage(1);
-                  }
-                : undefined
-            }
-          />
+          <div className={styles.dashedEmpty}>
+            <Noti expression={debouncedSearch ? "bingung" : "tidur"} size={64} decorative />
+            <h3 className={styles.dashedEmptyTitle}>{t.content.emptyTitle}</h3>
+            <p className={styles.dashedEmptyDesc}>
+              {debouncedSearch
+                ? t.content.emptySearchDesc(activeLabel, debouncedSearch)
+                : t.content.emptyDesc(activeLabel)}
+            </p>
+            {debouncedSearch && (
+              <button
+                type="button"
+                className={styles.btnOutline}
+                style={{ marginTop: "14px" }}
+                onClick={() => {
+                  setLoading(true);
+                  setSearchInput("");
+                  setDebouncedSearch("");
+                  setPage(1);
+                }}
+              >
+                {t.content.resetSearch}
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -357,25 +363,26 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>Judul</th>
-                    <th>Pemilik</th>
-                    <th>Prioritas</th>
-                    <th>Dibuat</th>
-                    <th>Aksi</th>
+                    <th>{t.content.cols.title}</th>
+                    <th>{t.content.cols.owner}</th>
+                    <th>{t.content.cols.priority}</th>
+                    <th>{t.content.cols.created}</th>
+                    <th>{t.content.cols.action}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.map((item) => {
-                    const pInfo = PRIORITY_LABELS[item.priority] || PRIORITY_LABELS.medium;
+                    const pCls = PRIORITY_CLASSES[item.priority] || PRIORITY_CLASSES.medium;
+                    const pLabel = t.content.priority[item.priority] || t.content.priority.medium;
                     return (
                       <tr key={item.id}>
-                        <td data-label="Judul">
+                        <td data-label={t.content.cols.title} className={styles.primaryCell}>
                           <div className={styles.identityCell}>
                             <ContentTypeIcon module="kalender" />
                             <strong>{item.title}</strong>
                           </div>
                         </td>
-                        <td data-label="Pemilik">
+                        <td data-label={t.content.cols.owner}>
                           <div className={styles.identityCell}>
                             <span className={`${styles.avatar} ${styles.avatarSm}`} aria-hidden="true">
                               {getInitials(item.owner?.name)}
@@ -383,17 +390,17 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
                             <span>{item.owner?.name || "-"}</span>
                           </div>
                         </td>
-                        <td data-label="Prioritas">
-                          <span className={`${styles.pill} ${pInfo.cls}`}>{pInfo.label}</span>
+                        <td data-label={t.content.cols.priority}>
+                          <span className={`${styles.pill} ${pCls}`}>{pLabel}</span>
                         </td>
-                        <td data-label="Dibuat">{formatDateTimeId(item.created_at)}</td>
-                        <td data-label="Aksi">
+                        <td data-label={t.content.cols.created}>{formatDateTimeId(item.created_at, lang)}</td>
+                        <td data-label={t.content.cols.action}>
                           <button
                             type="button"
                             className={styles.btnIcon}
                             onClick={() => setInspectedItem(item)}
-                            aria-label={`Lihat detail ${item.title}`}
-                            title="Lihat detail metadata"
+                            aria-label={t.content.viewDetailAria(item.title)}
+                            title={t.content.viewDetailTitle}
                           >
                             <EyeIcon />
                           </button>
@@ -409,24 +416,24 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>Judul</th>
-                    <th>Pemilik</th>
-                    <th>Tipe</th>
-                    <th>Ukuran</th>
-                    <th>Dibuat</th>
-                    <th>Aksi</th>
+                    <th>{t.content.cols.title}</th>
+                    <th>{t.content.cols.owner}</th>
+                    <th>{t.content.cols.type}</th>
+                    <th>{t.content.cols.size}</th>
+                    <th>{t.content.cols.created}</th>
+                    <th>{t.content.cols.action}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.map((item) => (
                     <tr key={item.id}>
-                      <td data-label="Judul">
+                      <td data-label={t.content.cols.title} className={styles.primaryCell}>
                         <div className={styles.identityCell}>
                           <ContentTypeIcon module="cloud" />
                           <strong>{item.title}</strong>
                         </div>
                       </td>
-                      <td data-label="Pemilik">
+                      <td data-label={t.content.cols.owner}>
                         <div className={styles.identityCell}>
                           <span className={`${styles.avatar} ${styles.avatarSm}`} aria-hidden="true">
                             {getInitials(item.owner?.name)}
@@ -434,20 +441,20 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
                           <span>{item.owner?.name || "-"}</span>
                         </div>
                       </td>
-                      <td data-label="Tipe">
+                      <td data-label={t.content.cols.type}>
                         <span className={`${styles.pill} ${styles.pillMuted}`}>{item.type}</span>
                       </td>
-                      <td data-label="Ukuran">
-                        {item.size_bytes > 0 ? formatStorageBytes(item.size_bytes) : item.size_label || "0 MB"}
+                      <td data-label={t.content.cols.size}>
+                        {item.size_bytes > 0 ? formatStorageBytes(item.size_bytes, lang) : item.size_label || "0 MB"}
                       </td>
-                      <td data-label="Dibuat">{formatDateTimeId(item.created_at)}</td>
-                      <td data-label="Aksi">
+                      <td data-label={t.content.cols.created}>{formatDateTimeId(item.created_at, lang)}</td>
+                      <td data-label={t.content.cols.action}>
                         <button
                           type="button"
                           className={styles.btnIcon}
                           onClick={() => setInspectedItem(item)}
-                          aria-label={`Lihat detail ${item.title}`}
-                          title="Lihat detail metadata"
+                          aria-label={t.content.viewDetailAria(item.title)}
+                          title={t.content.viewDetailTitle}
                         >
                           <EyeIcon />
                         </button>
@@ -462,24 +469,24 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th>Judul room</th>
-                    <th>Pemilik</th>
-                    <th>Status</th>
-                    <th>Anggota</th>
-                    <th>Pesan terakhir</th>
-                    <th>Aksi</th>
+                    <th>{t.content.cols.roomTitle}</th>
+                    <th>{t.content.cols.owner}</th>
+                    <th>{t.content.cols.status}</th>
+                    <th>{t.content.cols.members}</th>
+                    <th>{t.content.cols.lastMessage}</th>
+                    <th>{t.content.cols.action}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.map((item) => (
                     <tr key={item.id}>
-                      <td data-label="Judul room">
+                      <td data-label={t.content.cols.roomTitle} className={styles.primaryCell}>
                         <div className={styles.identityCell}>
                           <ContentTypeIcon module="kolaborasi" />
                           <strong>{item.title}</strong>
                         </div>
                       </td>
-                      <td data-label="Pemilik">
+                      <td data-label={t.content.cols.owner}>
                         <div className={styles.identityCell}>
                           <span className={`${styles.avatar} ${styles.avatarSm}`} aria-hidden="true">
                             {getInitials(item.owner?.name)}
@@ -487,27 +494,27 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
                           <span>{item.owner?.name || "-"}</span>
                         </div>
                       </td>
-                      <td data-label="Status">
+                      <td data-label={t.content.cols.status}>
                         <span
                           className={`${styles.pill} ${
                             item.is_active ? styles.pillSuccess : styles.pillMuted
                           }`}
                         >
                           <span className={styles.statusDot} aria-hidden="true" />
-                          {item.is_active ? "Aktif" : "Nonaktif"}
+                          {item.is_active ? t.content.statusActive : t.content.statusInactive}
                         </span>
                       </td>
-                      <td data-label="Anggota">{formatNumberId(item.members_count)}</td>
-                      <td data-label="Pesan terakhir">
-                        {item.last_message_at ? formatDateTimeId(item.last_message_at) : "Belum ada pesan"}
+                      <td data-label={t.content.cols.members}>{formatNumberId(item.members_count, 0, lang)}</td>
+                      <td data-label={t.content.cols.lastMessage}>
+                        {item.last_message_at ? formatDateTimeId(item.last_message_at, lang) : t.content.noMessages}
                       </td>
-                      <td data-label="Aksi">
+                      <td data-label={t.content.cols.action}>
                         <button
                           type="button"
                           className={styles.btnIcon}
                           onClick={() => setInspectedItem(item)}
-                          aria-label={`Lihat detail ${item.title}`}
-                          title="Lihat detail metadata"
+                          aria-label={t.content.viewDetailAria(item.title)}
+                          title={t.content.viewDetailTitle}
                         >
                           <EyeIcon />
                         </button>
@@ -520,14 +527,16 @@ function ContentTab({ subtab, refreshKey: parentRefreshKey = 0, onSubtabChange }
           </div>
 
           <AdminPagination
+            lang={lang}
             meta={meta}
-            itemLabel="item"
+            itemLabel={t.common.itemLabels.items}
             onPageChange={handlePageChange}
           />
         </>
       )}
 
       <ContentInspectModal
+        lang={lang}
         item={inspectedItem}
         module={subtab}
         onClose={() => setInspectedItem(null)}

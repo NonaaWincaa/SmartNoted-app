@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import LoadingSpinner from "../components/LoadingSpinner";
+import Noti from "../components/Noti";
 import AdminPagination from "./AdminPagination";
 import styles from "./AdminDashboard.module.css";
 import { adminApi, extractErrorMessage, formatDateTimeId, formatNumberId } from "./adminApi";
+import { getAdminText } from "./adminTranslations";
 
-function renderLogDescription(log) {
+function renderLogDescription(log, t) {
   const meta = log.meta || {};
   if (log.action === "update_role") {
     return (
@@ -19,12 +21,13 @@ function renderLogDescription(log) {
     );
   }
   if (log.action === "delete_user") {
-    return `Peran terakhir: ${meta.role || "-"}${meta.target_email ? ` (${meta.target_email})` : ""}`;
+    return t.logs.lastRole(meta.role, meta.target_email);
   }
   return "-";
 }
 
-function LogsTab({ refreshKey }) {
+function LogsTab({ lang = "id", refreshKey }) {
+  const t = getAdminText(lang);
   const [page, setPage] = useState(1);
   const [localRefresh, setLocalRefresh] = useState(0);
   const [items, setItems] = useState([]);
@@ -47,7 +50,7 @@ function LogsTab({ refreshKey }) {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(extractErrorMessage(err, "Gagal memuat log aktivitas admin."));
+          setError(extractErrorMessage(err, t.logs.loadError));
         }
       })
       .finally(() => {
@@ -59,7 +62,7 @@ function LogsTab({ refreshKey }) {
     return () => {
       cancelled = true;
     };
-  }, [page, refreshKey, localRefresh]);
+  }, [page, refreshKey, localRefresh, t.logs.loadError]);
 
   const handlePageChange = (nextPage) => {
     setLoading(true);
@@ -74,18 +77,20 @@ function LogsTab({ refreshKey }) {
   };
 
   return (
-    <section className={styles.tableCard} aria-label="Log Aktivitas Admin">
+    <section className={styles.tableCard} aria-label={t.logs.sectionAria}>
       <div className={styles.tableCardHeader}>
         <div className={styles.cardTitleGroup}>
-          <h2 className={styles.cardTitle}>Riwayat Tindakan Admin</h2>
-          <p className={styles.cardCaption}>Audit perubahan peran dan penghapusan akun pengguna</p>
+          <h2 className={styles.cardTitle}>{t.logs.heading}</h2>
+          <p className={styles.cardCaption}>{t.logs.caption}</p>
         </div>
-        <span className={styles.paginationInfo}>Total {formatNumberId(meta.total)} catatan</span>
+        <span className={styles.paginationInfo}>
+          {t.logs.totalRecords(formatNumberId(meta.total, 0, lang))}
+        </span>
       </div>
 
       {loading && (
         <div className={styles.tableCardBodyPadded}>
-          <LoadingSpinner text="Memuat log aktivitas..." />
+          <LoadingSpinner text={t.logs.loading} />
         </div>
       )}
 
@@ -94,7 +99,7 @@ function LogsTab({ refreshKey }) {
           <div className={styles.errorBox} role="alert">
             <span>{error}</span>
             <button type="button" className={styles.btnOutline} onClick={handleRetry}>
-              Coba lagi
+              {t.common.retry}
             </button>
           </div>
         </div>
@@ -103,53 +108,44 @@ function LogsTab({ refreshKey }) {
       {!loading && !error && items.length === 0 && (
         <div className={styles.tableCardBodyPadded}>
           <div className={styles.dashedEmpty}>
-            <span className={styles.dashedEmptyIcon} aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <circle cx="12" cy="14" r="3" />
-                <polyline points="12 12.8 12 14 13 14.5" />
-              </svg>
-            </span>
-            <h3 className={styles.dashedEmptyTitle}>Belum ada log aktivitas</h3>
-            <p className={styles.dashedEmptyDesc}>
-              Perubahan peran dan penghapusan pengguna oleh admin akan tercatat di sini.
-            </p>
+            <Noti expression="tidur" size={64} decorative />
+            <h3 className={styles.dashedEmptyTitle}>{t.logs.emptyTitle}</h3>
+            <p className={styles.dashedEmptyDesc}>{t.logs.emptyDesc}</p>
           </div>
         </div>
       )}
 
       {!loading && !error && items.length > 0 && (
         <>
-          <div className={styles.tableWrap}>
+          <div className={`${styles.tableWrap} ${styles.logsTableWrap}`}>
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Waktu</th>
-                  <th>Admin</th>
-                  <th>Tindakan</th>
-                  <th>Sasaran</th>
-                  <th>Keterangan</th>
+                  <th>{t.logs.cols.time}</th>
+                  <th>{t.logs.cols.admin}</th>
+                  <th>{t.logs.cols.action}</th>
+                  <th>{t.logs.cols.target}</th>
+                  <th>{t.logs.cols.description}</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((log) => (
                   <tr key={log.id}>
-                    <td data-label="Waktu">{formatDateTimeId(log.created_at)}</td>
-                    <td data-label="Admin">{log.admin_name}</td>
-                    <td data-label="Tindakan">
+                    <td data-label={t.logs.cols.time}>{formatDateTimeId(log.created_at, lang)}</td>
+                    <td data-label={t.logs.cols.admin}>{log.admin_name}</td>
+                    <td data-label={t.logs.cols.action}>
                       <span
                         className={`${styles.pill} ${
                           log.action === "delete_user" ? styles.pillDanger : styles.pillInfo
                         }`}
                       >
-                        {log.action_label}
+                        {t.logs.actionLabels[log.action] || log.action_label}
                       </span>
                     </td>
-                    <td data-label="Sasaran">
+                    <td data-label={t.logs.cols.target}>
                       <strong>{log.target_name}</strong>
                     </td>
-                    <td data-label="Keterangan">{renderLogDescription(log)}</td>
+                    <td data-label={t.logs.cols.description}>{renderLogDescription(log, t)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -157,8 +153,9 @@ function LogsTab({ refreshKey }) {
           </div>
 
           <AdminPagination
+            lang={lang}
             meta={meta}
-            itemLabel="catatan"
+            itemLabel={t.common.itemLabels.logs}
             onPageChange={handlePageChange}
           />
         </>

@@ -197,6 +197,21 @@
   - `Noti` di kartu fitur Landing (`size=60`) masih punya animasi watermark di `Home.module.css`.
   - Pemeriksaan visual & interaksi end-to-end (375/768/1280px, zoom 100%, ganti bahasa di semua halaman, CRUD backend nyata) perlu tes manual pengguna.
 
+### Polesan Panel Admin (i18n Penuh, Tab Pill, & Konsistensi Fase A)
+- [x] **i18n penuh (`id` + `en`):** Membuat kamus [adminTranslations.js](file:///C:/laragon/www/SmartNoted-app/frontend/src/admin/adminTranslations.js) dan memperbarui `adminApi.js`, `AdminDashboard.jsx`, `OverviewTab.jsx`, `UsersTab.jsx`, `ContentTab.jsx`, `LogsTab.jsx`, `AdminConfirmDialog.jsx`, serta `AdminPagination.jsx` agar mengikuti `useLang()` tanpa teks campur. Key tab/hash (`#ringkasan`, `#pengguna`, `#konten`, `#log`), filter, subtab, dan payload backend tidak diubah. Label modul (`Kalender/Calendar`, `Cloud`, `Kolaborasi/Collaboration`) disamakan dengan Navbar.
+- [x] **Tab Pill:** Mengubah navigasi tab menjadi pill 3D tanpa tombol panah scroll (scrollbar disembunyikan, scroll horizontal aman di mobile, tab aktif otomatis `scrollIntoView` dan memakai `--page-accent` `navy-800` `#14235F` dengan teks putih). Badge angka pada Ringkasan hanya tampil jika `attentionCount > 0` dan memiliki `aria-label`.
+- [x] **Tab Pengguna:** Kolom Peran hanya badge; kolom Tindakan berisi dropdown dengan label jelas `"Ubah peran"` / `"Change role"` (`aria-label`) + tombol Hapus (`44px`) yang tetap lewat `AdminConfirmDialog`. Baris akun sendiri diberi badge `"Akun kamu"` / `"Your account"`, latar lembut, serta kontrol nonaktif (`disabled` + tooltip). Deteksi status aktif/belum pernah tidak lagi bergantung pada teks bahasa (`isRecentlyActive` / `!user.last_active_at`).
+- [x] **Tab Ringkasan:** `.twoColGrid` diubah ke `align-items: start` agar tinggi kartu "Perlu ditindaklanjuti" mengikuti isi, ditambah empty state `Noti` ringkas (`senang`/`tidur`) saat kosong.
+- [x] **Tab Konten & Log:** Ukuran teks isi tabel `14px`, header `12px` uppercase, padding lebih lega (`16px 20px`), tombol lihat (ikon mata) punya `aria-label` dan tap target `44x44px`, empty state `Noti` (`bingung`/`tidur`), ruang rapi pada tabel log 1 baris (`.logsTableWrap`), serta perbaikan selektor mobile `.userCell` / `.primaryCell` agar bekerja di `id` maupun `en`.
+- [x] **Konsistensi Visual & Aksesibilitas:** Latar transparan di atas `PageBackground` (`--bg-admin` `#F1F4FB`), header band `--page-accent-soft` (`#E1E7F5`), aksen `--page-accent` (`navy-800`), font judul kartu `Baloo 2`, semua `:hover` dibungkus `@media (hover: hover)` tanpa `translate`/`scale`, serta rasio kontras semua pasangan warna terverifikasi `>= 5.30:1`.
+- [x] **Temuan Data & Keamanan (hanya laporan, backend tidak diubah):**
+  - (a) *Pengguna aktif* dihitung backend (`AdminMetrics::getOverview`) dari `COUNT(DISTINCT personal_access_tokens.tokenable_id)` dengan `last_used_at` dalam 7 hari terakhir dibandingkan `User::count()`.
+  - (b) *Akun admin Vanes "Belum pernah" aktif* berasal dari `MAX(personal_access_tokens.last_used_at)` yang bernilai `NULL` jika token belum pernah dipakai pada request API ber-Bearer token (atau akun di-seed/login tanpa aktivitas token).
+  - (c) *"+10 dibanding minggu lalu"* dihitung asli dari SQL (`newUsersCount - prevUsersCount`), bukan hardcode/dummy frontend.
+  - (d) *Keamanan route API admin:* seluruh route `/api/admin/*` di `routes/api.php` sudah dilindungi `auth:sanctum` dan middleware `EnsureUserIsAdmin` (403 jika `role !== 'admin'`).
+- [x] **Verifikasi:** `npm run build` lolos (0 error, `838ms`), ESLint `src/admin/*.js src/admin/*.jsx` bersih (0 error/warning), pengecekan kontras warna lolos (`>= 5.30:1`).
+- **Perlu tes manual:** Pemeriksaan visual & console browser di 4 tab pada `375/768/1280px`, uji ganti bahasa `id <-> en` live, serta uji regresi interaktif dengan backend nyata (ubah peran, hapus pengguna lewat modal konfirmasi, refresh, filter, pencarian).
+
 ---
 **LANGKAH BERIKUTNYA:**
-Fase A selesai, menunggu persetujuan pengguna sebelum Fase B.
+Polesan Panel Admin selesai, menunggu tes manual pengguna sebelum Fase B.

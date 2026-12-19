@@ -1,7 +1,9 @@
 import EmptyState from "../components/EmptyState";
 import LoadingSpinner from "../components/LoadingSpinner";
+import Noti from "../components/Noti";
 import styles from "./AdminDashboard.module.css";
 import { formatNumberId } from "./adminApi";
+import { getAdminText } from "./adminTranslations";
 
 function FeatureModuleIcon({ featureKey }) {
   if (featureKey === "cloud") {
@@ -35,6 +37,7 @@ function FeatureModuleIcon({ featureKey }) {
 }
 
 function OverviewTab({
+  lang = "id",
   data,
   loading,
   error,
@@ -42,10 +45,12 @@ function OverviewTab({
   onNavigateUsers,
   onNavigateContent,
 }) {
+  const t = getAdminText(lang);
+
   if (loading && !data) {
     return (
       <div className={styles.card}>
-        <LoadingSpinner text="Memuat ringkasan panel admin..." />
+        <LoadingSpinner text={t.overview.loading} />
       </div>
     );
   }
@@ -56,7 +61,7 @@ function OverviewTab({
         <div className={styles.errorBox} role="alert">
           <span>{error}</span>
           <button type="button" className={styles.btnOutline} onClick={onRetry}>
-            Coba lagi
+            {t.common.retry}
           </button>
         </div>
       </div>
@@ -66,7 +71,7 @@ function OverviewTab({
   if (!data) {
     return (
       <div className={styles.card}>
-        <EmptyState title="Ringkasan belum tersedia" description="Data pemantauan tidak ditemukan." />
+        <EmptyState title={t.overview.emptyTitle} description={t.overview.emptyDesc} />
       </div>
     );
   }
@@ -82,8 +87,8 @@ function OverviewTab({
       ? styles.trendNegative
       : styles.trendNeutral;
 
-  const addedGbLabel = `+${formatNumberId(kpi?.cloud_storage?.added_gb_7d ?? 0, 1)} GB`;
-  const roomsCreatedLabel = `+${kpi?.active_rooms?.created_7d ?? 0} baru`;
+  const addedGbLabel = `+${formatNumberId(kpi?.cloud_storage?.added_gb_7d ?? 0, 1, lang)} GB`;
+  const roomsCreatedLabel = t.overview.createdRooms(kpi?.active_rooms?.created_7d ?? 0);
 
   return (
     <div className={styles.stack}>
@@ -91,13 +96,13 @@ function OverviewTab({
         <div className={styles.errorBox} role="alert">
           <span>{error}</span>
           <button type="button" className={styles.btnOutline} onClick={onRetry}>
-            Coba lagi
+            {t.common.retry}
           </button>
         </div>
       )}
 
       {/* Baris 1: 4 Kartu Statistik Utama */}
-      <section aria-label="Ringkasan metrik utama" className={styles.kpiGrid}>
+      <section aria-label={t.overview.kpiSectionAria} className={styles.kpiGrid}>
         <article className={`${styles.kpiCard} ${styles.kpiCardBlue}`}>
           <div className={styles.kpiBanner}>
             <svg className={styles.kpiDecor} viewBox="0 0 120 72" fill="none" aria-hidden="true">
@@ -105,7 +110,7 @@ function OverviewTab({
               <circle cx="62" cy="58" r="18" fill="#ffffff" fillOpacity="0.1" />
             </svg>
             <div className={styles.kpiTop}>
-              <span className={styles.kpiLabel}>Pengguna aktif</span>
+              <span className={styles.kpiLabel}>{t.overview.activeUsers}</span>
               <span className={styles.kpiIcon} aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -114,11 +119,11 @@ function OverviewTab({
                 </svg>
               </span>
             </div>
-            <div className={styles.kpiValue}>{formatNumberId(kpi?.active_users?.count ?? 0)}</div>
+            <div className={styles.kpiValue}>{formatNumberId(kpi?.active_users?.count ?? 0, 0, lang)}</div>
           </div>
           <div className={styles.kpiBody}>
             <div className={styles.kpiMeta}>
-              <span>dari {formatNumberId(kpi?.active_users?.total_users ?? 0)} pengguna terdaftar</span>
+              <span>{t.overview.activeUsersMeta(formatNumberId(kpi?.active_users?.total_users ?? 0, 0, lang))}</span>
             </div>
           </div>
         </article>
@@ -130,7 +135,7 @@ function OverviewTab({
               <rect x="64" y="42" width="24" height="24" rx="6" transform="rotate(-14 64 42)" fill="#ffffff" fillOpacity="0.12" />
             </svg>
             <div className={styles.kpiTop}>
-              <span className={styles.kpiLabel}>Pengguna baru</span>
+              <span className={styles.kpiLabel}>{t.overview.newUsers}</span>
               <span className={styles.kpiIcon} aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -140,12 +145,12 @@ function OverviewTab({
                 </svg>
               </span>
             </div>
-            <div className={styles.kpiValue}>{formatNumberId(kpi?.new_users?.count ?? 0)}</div>
+            <div className={styles.kpiValue}>{formatNumberId(kpi?.new_users?.count ?? 0, 0, lang)}</div>
           </div>
           <div className={styles.kpiBody}>
             <div className={styles.kpiMeta}>
               <span className={`${styles.trendChip} ${newUsersTrendClass}`}>{newUsersTrendLabel}</span>
-              <span>dibanding minggu lalu</span>
+              <span>{t.overview.vsLastWeek}</span>
             </div>
           </div>
         </article>
@@ -157,20 +162,20 @@ function OverviewTab({
               <circle cx="58" cy="60" r="16" fill="#ffffff" fillOpacity="0.1" />
             </svg>
             <div className={styles.kpiTop}>
-              <span className={styles.kpiLabel}>Penyimpanan Cloud</span>
+              <span className={styles.kpiLabel}>{t.overview.cloudStorage}</span>
               <span className={styles.kpiIcon} aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
                 </svg>
               </span>
             </div>
-            <div className={styles.kpiValue}>{formatNumberId(kpi?.cloud_storage?.total_gb ?? 0, 1)} GB</div>
+            <div className={styles.kpiValue}>{formatNumberId(kpi?.cloud_storage?.total_gb ?? 0, 1, lang)} GB</div>
           </div>
           <div className={styles.kpiBody}>
             <div className={styles.kpiMeta}>
               <span className={`${styles.trendChip} ${styles.trendInfo}`}>{addedGbLabel}</span>
               <span>
-                {formatNumberId(kpi?.cloud_storage?.near_full_count ?? 0)} pengguna hampir penuh
+                {t.overview.nearFullCount(formatNumberId(kpi?.cloud_storage?.near_full_count ?? 0, 0, lang))}
               </span>
             </div>
           </div>
@@ -183,19 +188,19 @@ function OverviewTab({
               <rect x="64" y="42" width="24" height="24" rx="6" transform="rotate(12 64 42)" fill="#ffffff" fillOpacity="0.1" />
             </svg>
             <div className={styles.kpiTop}>
-              <span className={styles.kpiLabel}>Room aktif</span>
+              <span className={styles.kpiLabel}>{t.overview.activeRooms}</span>
               <span className={styles.kpiIcon} aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
               </span>
             </div>
-            <div className={styles.kpiValue}>{formatNumberId(kpi?.active_rooms?.count ?? 0)}</div>
+            <div className={styles.kpiValue}>{formatNumberId(kpi?.active_rooms?.count ?? 0, 0, lang)}</div>
           </div>
           <div className={styles.kpiBody}>
             <div className={styles.kpiMeta}>
               <span className={`${styles.trendChip} ${styles.trendPositive}`}>{roomsCreatedLabel}</span>
-              <span>dari {formatNumberId(kpi?.active_rooms?.total_rooms ?? 0)} room</span>
+              <span>{t.overview.fromTotalRooms(formatNumberId(kpi?.active_rooms?.total_rooms ?? 0, 0, lang))}</span>
             </div>
           </div>
         </article>
@@ -207,18 +212,16 @@ function OverviewTab({
           <div className={styles.cardHeader}>
             <div className={styles.cardTitleGroup}>
               <h2 id="attention-heading" className={styles.cardTitle}>
-                Perlu ditindaklanjuti
+                {t.overview.attentionHeading}
               </h2>
-              <p className={styles.cardCaption}>
-                Pemantauan akun dan kapasitas yang butuh perhatian
-              </p>
+              <p className={styles.cardCaption}>{t.overview.attentionCaption}</p>
             </div>
             <button
               type="button"
               className={styles.linkButton}
               onClick={() => onNavigateUsers({ filter: "all" })}
             >
-              <span>Kelola pengguna</span>
+              <span>{t.overview.manageUsers}</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <polyline points="9 18 15 12 9 6" />
               </svg>
@@ -227,21 +230,27 @@ function OverviewTab({
 
           {attention.length === 0 ? (
             <div className={styles.allClear}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.allClearIcon} aria-hidden="true">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
-              <span>Semua terpantau aman. Tidak ada yang perlu ditindaklanjuti.</span>
+              <Noti expression="senang" size={52} decorative />
+              <div className={styles.allClearText}>
+                <strong>{t.overview.allClearTitle}</strong>
+                <span>{t.overview.allClearDesc}</span>
+              </div>
             </div>
           ) : (
             <div className={styles.attentionList}>
               {attention.map((item) => {
                 const isImportant = item.severity === "important";
+                const translated = t.overview.attentionItems[item.key];
+                const badgeLabel = translated ? translated.badge : item.badge_label;
+                const itemTitle = translated ? translated.title(item.count) : item.title;
+                const itemDesc =
+                  translated && lang === "en" ? translated.description : item.description;
+                const actionLabel = translated ? translated.action : item.action_label;
                 return (
                   <div
                     key={item.key}
                     className={styles.attentionItem}
-                    title={item.description || undefined}
+                    title={itemDesc || undefined}
                   >
                     <div className={styles.attentionBody}>
                       <div className={styles.attentionTopRow}>
@@ -250,9 +259,9 @@ function OverviewTab({
                             isImportant ? styles.pillWarning : styles.pillInfo
                           }`}
                         >
-                          {item.badge_label}
+                          {badgeLabel}
                         </span>
-                        <h3 className={styles.attentionTitle}>{item.title}</h3>
+                        <h3 className={styles.attentionTitle}>{itemTitle}</h3>
                       </div>
                     </div>
                     <button
@@ -266,7 +275,7 @@ function OverviewTab({
                         }
                       }}
                     >
-                      {item.action_label}
+                      {actionLabel}
                     </button>
                   </div>
                 );
@@ -279,19 +288,26 @@ function OverviewTab({
           <div className={styles.cardHeader}>
             <div className={styles.cardTitleGroup}>
               <h2 id="features-heading" className={styles.cardTitle}>
-                Penggunaan per fitur
+                {t.overview.featuresHeading}
               </h2>
-              <p className={styles.cardCaption}>Aktivitas harian 7 hari terakhir</p>
+              <p className={styles.cardCaption}>{t.overview.featuresCaption}</p>
             </div>
           </div>
 
           {features.length === 0 ? (
-            <EmptyState title="Belum ada statistik fitur" />
+            <div className={styles.compactEmpty}>
+              <Noti expression="tidur" size={52} decorative />
+              <strong>{t.overview.featuresEmptyTitle}</strong>
+              <span>{t.overview.featuresEmptyDesc}</span>
+            </div>
           ) : (
             <div className={styles.featureList}>
               {features.map((feat) => {
                 const series = feat.daily_series || [];
                 const maxVal = Math.max(...series, 1);
+                const featText = t.overview.features[feat.key];
+                const featLabel = featText ? featText.label : feat.label;
+                const featUnit = featText ? featText.unit : feat.unit;
                 const barToneClass =
                   feat.key === "cloud"
                     ? styles.sparkBarAmber
@@ -314,9 +330,9 @@ function OverviewTab({
                     <div className={styles.featureMain}>
                       <FeatureModuleIcon featureKey={feat.key} />
                       <div>
-                        <div className={styles.featureName}>{feat.label}</div>
+                        <div className={styles.featureName}>{featLabel}</div>
                         <div className={styles.featureCaption}>
-                          {formatNumberId(feat.count_7d)} {feat.unit}
+                          {formatNumberId(feat.count_7d, 0, lang)} {featUnit}
                         </div>
                       </div>
                     </div>

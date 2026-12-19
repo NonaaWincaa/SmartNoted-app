@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
 import styles from "./AdminDashboard.module.css";
+import { getAdminText } from "./adminTranslations";
 
 /**
  * Dialog konfirmasi penghapusan pengguna di dalam halaman (tanpa window.confirm).
  */
-function AdminConfirmDialog({ open, userName, loading = false, onCancel, onConfirm }) {
+function AdminConfirmDialog({ open, userName, loading = false, lang = "id", onCancel, onConfirm }) {
+  const t = getAdminText(lang);
   const cancelRef = useRef(null);
 
   useEffect(() => {
@@ -49,13 +51,14 @@ function AdminConfirmDialog({ open, userName, loading = false, onCancel, onConfi
             </svg>
           </span>
           <h2 id="admin-delete-dialog-title" className={styles.modalTitle}>
-            Hapus Pengguna
+            {t.users.confirmDeleteTitle}
           </h2>
         </div>
 
         <p id="admin-delete-dialog-desc" className={styles.modalMessage}>
-          Anda yakin ingin menghapus <strong>{userName || "pengguna ini"}</strong>? Semua tugas, file, dan room milik
-          pengguna itu juga akan ikut terhapus secara permanen.
+          {t.users.confirmDeleteMessagePrefix}{" "}
+          <strong>{userName || t.users.confirmDeleteFallbackName}</strong>
+          {t.users.confirmDeleteMessageSuffix}
         </p>
 
         <div className={styles.modalActions}>
@@ -66,7 +69,7 @@ function AdminConfirmDialog({ open, userName, loading = false, onCancel, onConfi
             onClick={onCancel}
             disabled={loading}
           >
-            Batal
+            {t.common.cancel}
           </button>
           <button
             type="button"
@@ -74,7 +77,7 @@ function AdminConfirmDialog({ open, userName, loading = false, onCancel, onConfi
             onClick={onConfirm}
             disabled={loading}
           >
-            {loading ? "Menghapus..." : "Hapus Pengguna"}
+            {loading ? t.users.deletingBtn : t.users.confirmDeleteBtn}
           </button>
         </div>
       </div>

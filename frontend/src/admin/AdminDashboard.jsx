@@ -7,41 +7,7 @@ import ContentTab from "./ContentTab";
 import LogsTab from "./LogsTab";
 import Noti from "../components/Noti";
 import useLang from "../hooks/useLang";
-
-const ADMIN_TEXT = {
-  id: {
-    eyebrow: "Konsol Administrasi",
-    title: "Panel Admin",
-    subtitle: "Pantau statistik penggunaan utama, tindak lanjut masalah, dan kelola pengguna.",
-    period: "7 hari terakhir",
-    refresh: "Muat ulang",
-    refreshAria: "Muat ulang data panel admin",
-    tabsNavAria: "Navigasi Panel Admin",
-    attentionTitle: (count) => `${count} perlu ditindaklanjuti`,
-    tabs: {
-      ringkasan: "Ringkasan",
-      pengguna: "Pengguna",
-      konten: "Konten",
-      log: "Log aktivitas",
-    },
-  },
-  en: {
-    eyebrow: "Administration Console",
-    title: "Admin Panel",
-    subtitle: "Monitor key usage stats, follow up on issues, and manage users.",
-    period: "Last 7 days",
-    refresh: "Refresh",
-    refreshAria: "Refresh admin panel data",
-    tabsNavAria: "Admin Panel Navigation",
-    attentionTitle: (count) => `${count} need attention`,
-    tabs: {
-      ringkasan: "Overview",
-      pengguna: "Users",
-      konten: "Content",
-      log: "Activity logs",
-    },
-  },
-};
+import { getAdminText } from "./adminTranslations";
 
 function TabIcon({ tabKey }) {
   switch (tabKey) {
@@ -100,7 +66,7 @@ function parseTabFromHash() {
  */
 function AdminDashboard() {
   const lang = useLang();
-  const t = ADMIN_TEXT[lang] || ADMIN_TEXT.id;
+  const t = getAdminText(lang);
   const [activeTab, setActiveTab] = useState(parseTabFromHash);
   const [usersFilter, setUsersFilter] = useState("all");
   const [usersSearch, setUsersSearch] = useState("");
@@ -127,7 +93,7 @@ function AdminDashboard() {
       })
       .catch((err) => {
         if (!cancelled) {
-          setOverviewError(extractErrorMessage(err, "Gagal memuat ringkasan panel admin."));
+          setOverviewError(extractErrorMessage(err, t.overview.loadError));
         }
       })
       .finally(() => {
@@ -139,7 +105,14 @@ function AdminDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [overviewRefreshKey]);
+  }, [overviewRefreshKey, t.overview.loadError]);
+
+  useEffect(() => {
+    const activeEl = tabRefs.current[activeTab];
+    if (activeEl && typeof activeEl.scrollIntoView === "function") {
+      activeEl.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+    }
+  }, [activeTab]);
 
   const retryOverview = useCallback(() => {
     setOverviewLoading(true);
@@ -292,7 +265,11 @@ function AdminDashboard() {
                 <TabIcon tabKey={tab.key} />
                 <span>{t.tabs[tab.key] || tab.label}</span>
                 {tab.key === "ringkasan" && attentionCount > 0 && (
-                  <span className={styles.tabBadge} title={t.attentionTitle(attentionCount)}>
+                  <span
+                    className={styles.tabBadge}
+                    title={t.attentionBadgeAria(attentionCount)}
+                    aria-label={t.attentionBadgeAria(attentionCount)}
+                  >
                     {attentionCount}
                   </span>
                 )}
@@ -303,6 +280,7 @@ function AdminDashboard() {
 
         {activeTab === "ringkasan" && (
           <OverviewTab
+            lang={lang}
             data={overviewData}
             loading={overviewLoading}
             error={overviewError}
@@ -314,6 +292,7 @@ function AdminDashboard() {
 
         {activeTab === "pengguna" && (
           <UsersTab
+            lang={lang}
             filter={usersFilter}
             search={usersSearch}
             refreshKey={manualRefreshKey}
@@ -325,13 +304,14 @@ function AdminDashboard() {
 
         {activeTab === "konten" && (
           <ContentTab
+            lang={lang}
             subtab={contentSubtab}
             refreshKey={manualRefreshKey}
             onSubtabChange={setContentSubtab}
           />
         )}
 
-        {activeTab === "log" && <LogsTab refreshKey={manualRefreshKey} />}
+        {activeTab === "log" && <LogsTab lang={lang} refreshKey={manualRefreshKey} />}
       </div>
     </div>
   );
