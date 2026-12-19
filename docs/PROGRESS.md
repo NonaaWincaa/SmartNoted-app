@@ -212,6 +212,27 @@
 - [x] **Verifikasi:** `npm run build` lolos (0 error, `838ms`), ESLint `src/admin/*.js src/admin/*.jsx` bersih (0 error/warning), pengecekan kontras warna lolos (`>= 5.30:1`).
 - **Perlu tes manual:** Pemeriksaan visual & console browser di 4 tab pada `375/768/1280px`, uji ganti bahasa `id <-> en` live, serta uji regresi interaktif dengan backend nyata (ubah peran, hapus pengguna lewat modal konfirmasi, refresh, filter, pencarian).
 
+## Tahap B3: Notifikasi & Pesan Admin
+### B3 Tahap 1 — Audit (SELESAI)
+- [x] Badge `"2"` di lonceng Navbar terkonfirmasi hardcode dari `DashboardController::dashboardSummary()` (belum ada tabel `notifications` maupun `announcements`).
+- [x] Model `User` sudah memakai trait `Notifiable`; fitur Admin berada di core `app/` (`AdminController`, `EnsureUserIsAdmin`, `AdminMetrics`, `AdminActivityLog`).
+
+### B3 Tahap 2 — Backend (SELESAI)
+- [x] Migrasi baru (berhasil dijalankan di MySQL lokal):
+  - `2026_12_19_000001_create_announcements_table.php` (`admin_id`, `type`, `title`, `body`, `level`, `audience`, `audience_value`, `recipients_count`, `expires_at`, `revoked_at`, timestamps, index).
+  - `2026_12_19_000002_create_notifications_table.php` (schema Laravel UUID + FK nullable `announcement_id` & index untuk join `read_count`, `revoked_at`, `expires_at`).
+- [x] Model, Request, & Controller:
+  - `app/Models/Announcement.php`
+  - `app/Http/Requests/StoreAnnouncementRequest.php` (validasi ketat + sanitasi plain text: hapus isi `<script>`/`<style>` & `strip_tags`).
+  - `app/Http/Controllers/Api/AnnouncementController.php` (fan-out `chunkById(500)` bulk insert di dalam `DB::transaction`, `read_count` via SQL subquery, log `send_announcement`/`revoke_announcement`).
+  - `app/Http/Controllers/Api/NotificationController.php` (paginasi aktif + `unread_count`, `read` hanya milik sendiri, `read-all`, filter pesan ditarik/kedaluwarsa).
+- [x] Route baru di `routes/api.php`:
+  - Admin (`auth:sanctum` + `EnsureUserIsAdmin` + `throttle`): `GET /api/admin/announcements`, `POST /api/admin/announcements`, `PATCH /api/admin/announcements/{id}/revoke`, `DELETE /api/admin/announcements/{id}`.
+  - User (`auth:sanctum`): `GET /api/notifications`, `POST /api/notifications/{id}/read`, `POST /api/notifications/read-all`.
+- [x] Label log aktivitas `send_announcement` dan `revoke_announcement` ditambahkan di `AdminMetrics::getPaginatedLogs()`.
+- [x] Feature test `tests/Feature/AdminAnnouncementTest.php` (7 test baru lulus): unauthenticated 401, non-admin 403, validasi & HTML-only body, strip HTML & fan-out `all`/`role`/`users`, isolasi baca milik sendiri & `read-all`, filter pesan ditarik/kedaluwarsa, serta pencatatan activity log.
+- [x] **Hasil `php artisan test`:** 17 passed (202 assertions), 1 failed pre-existing (`Tests\Feature\ExampleTest` — `MissingAppKeyException`, tidak terkait B3 dan `.env` tidak diubah).
+
 ---
 **LANGKAH BERIKUTNYA:**
-Polesan Panel Admin selesai, menunggu tes manual pengguna sebelum Fase B.
+Menunggu persetujuan `"lanjut"` untuk B3 Tahap 3 (Frontend: tab **Pesan Admin** & lonceng notifikasi).

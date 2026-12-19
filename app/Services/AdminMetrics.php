@@ -280,6 +280,8 @@ class AdminMetrics
                 $actionLabel = match ($log->action) {
                     'update_role' => 'mengubah peran',
                     'delete_user' => 'menghapus pengguna',
+                    'send_announcement' => 'mengirim pesan',
+                    'revoke_announcement' => 'menarik pesan',
                     default => $log->action,
                 };
 
