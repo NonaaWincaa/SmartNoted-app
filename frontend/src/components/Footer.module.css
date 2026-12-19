@@ -17,12 +17,24 @@ footer.footer {
 
 .footerGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
-  gap: 40px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
 }
 
 .footerBrandCol {
-  max-width: 300px;
+  max-width: 360px;
+  min-width: 0;
+}
+
+.footerInfoCol {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+
+.footerSection {
+  min-width: 0;
 }
 
 .footerBrand {
@@ -31,82 +43,125 @@ footer.footer {
 }
 
 .footerDesc {
-  color: var(--sn-blue-pale, #dce8ff);
+  color: var(--blue-100, #e3ebff);
   font-size: 0.9375rem;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .footerHeading {
   margin-bottom: 14px;
   color: #ffffff;
   font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
   font-weight: 800;
   letter-spacing: 0.01em;
 }
 
-.footerList {
+.contactList {
   list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
+  gap: 8px;
+}
+
+.contactLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--blue-100, #e3ebff);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.contactText {
+  overflow-wrap: anywhere;
+}
+
+.iconCircle {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.0625rem;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.socialList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
-.footerLink {
+.socialLink {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
-  color: var(--blue-100, #e3ebff);
+  justify-content: center;
+  font-size: 1.2rem;
   text-decoration: none;
-  border-radius: 4px;
-  transition: color 0.15s ease;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 @media (hover: hover) {
-  .footerLink:hover {
+  .contactLink:hover {
     color: var(--sun-400, #f5a524);
+  }
+
+  .contactLink:hover .iconCircle {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: var(--sun-400, #f5a524);
+    color: #ffffff;
+  }
+
+  .socialLink:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: var(--sun-400, #f5a524);
+    color: #ffffff;
   }
 }
 
-.footerLinkBtn {
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-
 .footerBrand:focus-visible,
-.footerLink:focus-visible {
+.contactLink:focus-visible,
+.socialLink:focus-visible {
   outline: 3px solid var(--sun-400, #f5a524);
   outline-offset: 3px;
 }
 
-.footerNote {
-  color: var(--sn-blue-pale, #dce8ff);
-}
-
 .footerBottom {
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  color: var(--sn-blue-pale, #dce8ff);
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--blue-100, #e3ebff);
   font-size: 0.875rem;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 900px) {
   .footerGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 32px;
   }
-}
 
-@media (max-width: 767px) {
-  .footerList {
-    gap: 2px;
-  }
-
-  .footerLink {
-    min-height: 44px;
+  .footerBrandCol {
+    max-width: 100%;
   }
 }
 
@@ -116,12 +171,7 @@ footer.footer {
   }
 
   footer.footer {
-    padding: 48px 0 28px !important;
-  }
-
-  .footerGrid {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    padding: 44px 0 28px !important;
   }
 
   .footerBottom {
@@ -136,7 +186,9 @@ footer.footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footerLink {
+  .contactLink,
+  .iconCircle,
+  .socialLink {
     transition: none;
   }
 }

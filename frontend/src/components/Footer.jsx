@@ -1,8 +1,53 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { getInitialLang, logoutSession } from "../services/api";
+import { getInitialLang } from "../services/api";
 import Brand from "./Brand";
 import styles from "./Footer.module.css";
+
+const CONTACT_EMAIL = "halo@smartnoted.id";
+const CONTACT_PHONE = {
+  display: "0851-9921-3852",
+  href: "tel:+6285199213852",
+};
+
+// TODO: Ganti URL placeholder berikut dengan tautan akun resmi Smart Noted
+const SOCIAL_LINKS = [
+  {
+    id: "instagram",
+    name: "Instagram",
+    href: "https://instagram.com/", // TODO: isi akun resmi Instagram
+    icon: "ri-instagram-line",
+  },
+  {
+    id: "facebook",
+    name: "Facebook",
+    href: "https://facebook.com/", // TODO: isi akun resmi Facebook
+    icon: "ri-facebook-fill",
+  },
+  {
+    id: "x",
+    name: "X",
+    href: "https://x.com/", // TODO: isi akun resmi X/Twitter
+    icon: "ri-twitter-x-fill",
+  },
+  {
+    id: "youtube",
+    name: "YouTube",
+    href: "https://youtube.com/", // TODO: isi channel resmi YouTube
+    icon: "ri-youtube-fill",
+  },
+  {
+    id: "linkedin",
+    name: "LinkedIn",
+    href: "https://linkedin.com/", // TODO: isi halaman resmi LinkedIn
+    icon: "ri-linkedin-fill",
+  },
+  {
+    id: "tiktok",
+    name: "TikTok",
+    href: "https://tiktok.com/", // TODO: isi akun resmi TikTok
+    icon: "ri-tiktok-fill",
+  },
+];
 
 const getStoredUser = () => {
   try {
@@ -15,54 +60,17 @@ const getStoredUser = () => {
 const FOOTER_TEXT = {
   id: {
     desc: "Platform catatan, jadwal tugas, penyimpanan materi, dan ruang kolaborasi untuk mahasiswa.",
-    featuresHeading: "Fitur",
-    accountHeading: "Akun",
     contactHeading: "Kontak",
-    contactNote: "Platform belajar mahasiswa",
-    publicFeatures: [
-      { href: "#fitur", label: "Kalender tugas" },
-      { href: "#fitur", label: "Cloud materi" },
-      { href: "#fitur", label: "Ruang kolaborasi" },
-      { href: "#cara-kerja", label: "Cara kerja" },
-    ],
-    appFeatures: [
-      { to: "/calendar", label: "Kalender" },
-      { to: "/cloud", label: "Cloud" },
-      { to: "/collaboration", label: "Kolaborasi" },
-      { to: "/dashboard", label: "Dashboard" },
-    ],
-    profile: "Profil",
-    logout: "Keluar",
-    login: "Masuk",
-    register: "Daftar",
+    followHeading: "Ikuti Kami",
   },
   en: {
     desc: "A notes, task calendar, study cloud, and collaboration platform made for students.",
-    featuresHeading: "Features",
-    accountHeading: "Account",
     contactHeading: "Contact",
-    contactNote: "Student study platform",
-    publicFeatures: [
-      { href: "#fitur", label: "Task calendar" },
-      { href: "#fitur", label: "Material cloud" },
-      { href: "#fitur", label: "Study rooms" },
-      { href: "#cara-kerja", label: "How it works" },
-    ],
-    appFeatures: [
-      { to: "/calendar", label: "Calendar" },
-      { to: "/cloud", label: "Cloud" },
-      { to: "/collaboration", label: "Collaboration" },
-      { to: "/dashboard", label: "Dashboard" },
-    ],
-    profile: "Profile",
-    logout: "Logout",
-    login: "Sign In",
-    register: "Sign Up",
+    followHeading: "Follow Us",
   },
 };
 
 const Footer = ({ variant = "publik" }) => {
-  const navigate = useNavigate();
   const [lang, setLang] = useState(getInitialLang);
   const t = FOOTER_TEXT[lang] || FOOTER_TEXT.id;
   const isApp = variant === "aplikasi";
@@ -95,74 +103,51 @@ const Footer = ({ variant = "publik" }) => {
             <p className={styles.footerDesc}>{t.desc}</p>
           </div>
 
-          <div>
-            <h3 className={styles.footerHeading}>{t.featuresHeading}</h3>
-            <ul className={styles.footerList}>
-              {isApp
-                ? t.appFeatures.map((item) => (
-                    <li key={item.to}>
-                      <Link to={item.to} className={styles.footerLink}>
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))
-                : t.publicFeatures.map((item) => (
-                    <li key={item.label}>
-                      <a href={item.href} className={styles.footerLink}>
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
-            </ul>
-          </div>
+          <div className={styles.footerInfoCol}>
+            <section aria-labelledby="footer-contact-heading" className={styles.footerSection}>
+              <h3 id="footer-contact-heading" className={styles.footerHeading}>
+                {t.contactHeading}
+              </h3>
+              <ul className={styles.contactList}>
+                <li>
+                  <a href={`mailto:${CONTACT_EMAIL}`} className={styles.contactLink}>
+                    <span className={styles.iconCircle} aria-hidden="true">
+                      <i className="ri-mail-line" />
+                    </span>
+                    <span className={styles.contactText}>{CONTACT_EMAIL}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href={CONTACT_PHONE.href} className={styles.contactLink}>
+                    <span className={styles.iconCircle} aria-hidden="true">
+                      <i className="ri-phone-line" />
+                    </span>
+                    <span className={styles.contactText}>{CONTACT_PHONE.display}</span>
+                  </a>
+                </li>
+              </ul>
+            </section>
 
-          <div>
-            <h3 className={styles.footerHeading}>{t.accountHeading}</h3>
-            <ul className={styles.footerList}>
-              {isApp ? (
-                <>
-                  <li>
-                    <Link to="/profile" className={styles.footerLink}>
-                      {t.profile}
-                    </Link>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => logoutSession(navigate)}
-                      className={`${styles.footerLink} ${styles.footerLinkBtn}`}
+            <section aria-labelledby="footer-follow-heading" className={styles.footerSection}>
+              <h3 id="footer-follow-heading" className={styles.footerHeading}>
+                {t.followHeading}
+              </h3>
+              <ul className={styles.socialList}>
+                {SOCIAL_LINKS.map((item) => (
+                  <li key={item.id}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${item.name} Smart Noted`}
+                      className={styles.socialLink}
                     >
-                      {t.logout}
-                    </button>
+                      <i className={item.icon} aria-hidden="true" />
+                    </a>
                   </li>
-                </>
-              ) : (
-                <>
-                  <li>
-                    <Link to="/login" className={styles.footerLink}>
-                      {t.login}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/register" className={styles.footerLink}>
-                      {t.register}
-                    </Link>
-                  </li>
-                </>
-              )}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className={styles.footerHeading}>{t.contactHeading}</h3>
-            <ul className={styles.footerList}>
-              <li>
-                <a href="mailto:halo@smartnoted.id" className={styles.footerLink}>
-                  halo@smartnoted.id
-                </a>
-              </li>
-              <li className={styles.footerNote}>{t.contactNote}</li>
-            </ul>
+                ))}
+              </ul>
+            </section>
           </div>
         </div>
 

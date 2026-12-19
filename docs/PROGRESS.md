@@ -256,6 +256,25 @@
   - Pembaruan lonceng memakai polling 60 detik (bukan realtime WebSocket/SSE).
   - Uji interaktif end-to-end di browser (admin kirim/tarik, user baca/badge, 403 akses admin oleh user, ganti `id <-> en`, responsivitas `375/768/1280px`, dan regresi fitur lama) perlu tes manual pengguna.
 
+### Polesan Footer Global (Logo, Kontak, Ikon Sosial)
+- [x] **Struktur 2 kolom (`Footer.jsx` & `Footer.module.css`):**
+  - Menghapus kolom **Fitur** dan **Akun** beserta tautannya (Kalender, Cloud, Kolaborasi, Dashboard, Profil, Keluar, Masuk, Daftar) dan key i18n lokal `FOOTER_TEXT` (`id` + `en`) yang tidak dipakai lagi. Fungsi logout di `Navbar.jsx` dan `Profile.jsx` tidak disentuh.
+  - Kolom kiri menampilkan komponen logo bersama `<Brand tone="dark" />` (sama dengan `Navbar`) + deskripsi singkat.
+  - Kolom kanan menampilkan bagian **Kontak** (email `CONTACT_EMAIL` `halo@smartnoted.id` `mailto:` & telepon `CONTACT_PHONE` `0851-9921-3852` `tel:+6285199213852` dengan ikon RemixIcon di dalam lingkaran) dan **Ikuti Kami / Follow Us** (6 ikon bulat 44x44px dari array `SOCIAL_LINKS` ber-URL placeholder + komentar `TODO`).
+  - Tidak membuat badge Google Play / App Store.
+  - Terkonfirmasi tidak ada footer ganda: `Home.jsx` memakai `<Footer variant="publik" />` dan `App.jsx` (`MainLayout`) memakai `<Footer variant="aplikasi" />`.
+- [x] **Responsivitas, Aksesibilitas & Kontras:**
+  - Desktop 2 kolom; menumpuk 1 kolom rata kiri pada `<= 900px` (termasuk tablet `768px` dan mobile `375px`), `flex-wrap: wrap` pada deret ikon sosial agar bebas scroll horizontal.
+  - Semua ikon sosial memakai `aria-label`, `target="_blank"`, `rel="noopener noreferrer"`, tap target `44px`, dan `:focus-visible` (`outline: 3px solid var(--sun-400)`).
+  - Ukuran teks isi min `14px` (`0.875rem`–`0.9375rem`), hover minimal hanya di `@media (hover: hover)` tanpa `translate`/`scale`, dan `prefers-reduced-motion` dihormati.
+  - Kontras terhitung: putih/navy `15.43:1`, `blue-100`/navy `12.93:1`, `sun-400`/navy `7.56:1`, putih/lingkaran normal `10.90:1`, putih/lingkaran hover `7.76:1`. (Diperbaiki dari hover awal `sun-400` di atas putih 20% yang hanya `4.09:1`.)
+- [x] **Verifikasi otomatis:**
+  - `npm run build` lolos (0 error, `1.80s`).
+  - ESLint `src/components/Footer.jsx` bersih (0 error, 0 warning).
+  - Cek silang CSS Modules: 16/16 class terdefinisi.
+  - Ketersediaan 6 ikon sosial + email/telepon terverifikasi di `remixicon@4.7.0`.
+- **Perlu tes manual:** Pemeriksaan visual & console browser di Dashboard, Profil, dan Landing pada `375/768/1280px`, uji ganti bahasa `id <-> en` live, uji klik `mailto:`/`tel:`/fokus keyboard Tab, serta pengisian URL resmi pada `SOCIAL_LINKS`.
+
 ---
 **LANGKAH BERIKUTNYA:**
 Menunggu persetujuan pengguna untuk melanjutkan ke tahap berikutnya (setelah tes manual B3).
