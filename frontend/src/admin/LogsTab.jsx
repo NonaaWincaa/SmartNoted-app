@@ -23,6 +23,10 @@ function renderLogDescription(log, t) {
   if (log.action === "delete_user") {
     return t.logs.lastRole(meta.role, meta.target_email);
   }
+  if (log.action === "send_announcement" || log.action === "revoke_announcement") {
+    const typeLabel = t.messages.types[meta.type]?.label || meta.type || "-";
+    return t.logs.announcementMeta(typeLabel, meta.recipients_count ?? 0);
+  }
   return "-";
 }
 

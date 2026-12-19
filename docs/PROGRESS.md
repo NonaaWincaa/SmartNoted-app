@@ -233,6 +233,29 @@
 - [x] Feature test `tests/Feature/AdminAnnouncementTest.php` (7 test baru lulus): unauthenticated 401, non-admin 403, validasi & HTML-only body, strip HTML & fan-out `all`/`role`/`users`, isolasi baca milik sendiri & `read-all`, filter pesan ditarik/kedaluwarsa, serta pencatatan activity log.
 - [x] **Hasil `php artisan test`:** 17 passed (202 assertions), 1 failed pre-existing (`Tests\Feature\ExampleTest` — `MissingAppKeyException`, tidak terkait B3 dan `.env` tidak diubah).
 
+### B3 Tahap 3 & 4 — Frontend & Verifikasi (SELESAI)
+- [x] **Audit pekerjaan setengah jadi:** `MessagesTab.jsx` (752 baris), `AdminDashboard.jsx` (tab `#pesan`), `LogsTab.jsx`, `adminApi.js`, dan `adminTranslations.js` sudah cocok dengan kontrak `AnnouncementController` & `NotificationController`. Kekurangan utama yang diperbaiki: seluruh style `MessagesTab` belum ada di `AdminDashboard.module.css`, dan error validasi backend per field belum ditampilkan.
+- [x] **Tab Pesan Admin (`MessagesTab.jsx`, `AdminDashboard.module.css`, `ConfirmDialog.jsx/.module.css`):**
+  - 3 kartu jenis pesan (`Pengumuman` biru, `Pemberitahuan` kuning/amber, `Saran / Tips` mint), judul (`max 120` + penghitung), isi (`max 1000` + penghitung), level `Info`/`Penting` (coral), kedaluwarsa opsional, target (`Semua`/`Peran`/`Pengguna tertentu` dengan pencarian debounce).
+  - Pratinjau kartu identik dengan tampilan lonceng user.
+  - Tombol **Kirim** dan **Tarik** memakai `ConfirmDialog` (ditambah prop opsional `icon` dan `tone="primary"` agar dialog kirim tidak memakai ikon tong sampah merah), toast sukses dengan maskot `Noti`, error validasi backend tampil per field.
+  - Riwayat lengkap (jenis, judul, target, terkirim/terbaca, tanggal, status aktif/ditarik/kedaluwarsa, tombol Tarik via endpoint `revoke`).
+- [x] **Lonceng Notifikasi (`Navbar.jsx` & `Navbar.module.css`):**
+  - Mengambil data berhalaman dari `GET /api/notifications` (`per_page=10`) dan menggabungkan item lama dari `GET /api/dashboard-summary` berlabel `Sistem`/`System` (status sudah dilihat disimpan per user di `localStorage` `sn:system-notif-seen:<userId>`).
+  - Badge coral = `unread_count` backend + item sistem yang belum dilihat (disembunyikan saat `0`).
+  - Kartu dibedakan per jenis/level (ikon RemixIcon + badge + warna, level `penting` coral), klik tandai dibaca (`POST /api/notifications/{id}/read`), tombol **Tandai semua dibaca** (`POST /api/notifications/read-all`), empty state `Noti` (`tidur`), tombol **Muat lagi** untuk paginasi.
+  - Polling tiap 60 detik, berhenti saat tab tidak aktif (`visibilitychange`), refresh saat panel dibuka, tutup dengan `Esc` (fokus kembali ke lonceng) & klik luar, `aria-label`/`aria-expanded`/`aria-controls`, tap target min `44px`, mobile `375px` memakai panel `position: fixed` tanpa scroll horizontal.
+  - Logika logout, profil, dan bahasa di `Navbar.jsx` tidak diubah.
+- [x] **Verifikasi otomatis:**
+  - `npm run build` lolos (0 error, `817ms`).
+  - ESLint bersih (0 error, 0 warning) pada 7 file JS/JSX yang disentuh (memperbaiki 2 error `react-hooks/set-state-in-effect` di `MessagesTab.jsx` & `Navbar.jsx`).
+  - Cek silang CSS Modules: 72/72 class di `MessagesTab.jsx` & 64/64 class di `Navbar.jsx` terdefinisi.
+  - `php artisan test`: 17 passed (202 assertions), 1 failed pre-existing (`Tests\Feature\ExampleTest` — `MissingAppKeyException`, `phpunit.xml` tidak diubah agar tidak menyimpan key).
+- **Utang teknis:**
+  - Notifikasi `"system"` masih hardcode di `DashboardController::dashboardSummary()` dan status dilihatnya disimpan di `localStorage`.
+  - Pembaruan lonceng memakai polling 60 detik (bukan realtime WebSocket/SSE).
+  - Uji interaktif end-to-end di browser (admin kirim/tarik, user baca/badge, 403 akses admin oleh user, ganti `id <-> en`, responsivitas `375/768/1280px`, dan regresi fitur lama) perlu tes manual pengguna.
+
 ---
 **LANGKAH BERIKUTNYA:**
-Menunggu persetujuan `"lanjut"` untuk B3 Tahap 3 (Frontend: tab **Pesan Admin** & lonceng notifikasi).
+Menunggu persetujuan pengguna untuk melanjutkan ke tahap berikutnya (setelah tes manual B3).

@@ -1,8 +1,117 @@
-﻿import { useEffect, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import api, { getInitialLang, logoutSession, toTitleCase } from "../services/api";
 import Brand from "./Brand";
+import Noti from "./Noti";
 import styles from "./Navbar.module.css";
+
+const NOTIF_POLL_MS = 60000;
+const NOTIF_PER_PAGE = 10;
+
+const NOTIF_TYPE_META = {
+  pengumuman: { icon: "ri-megaphone-line", toneClass: "notifToneBlue" },
+  pemberitahuan: { icon: "ri-notification-3-line", toneClass: "notifToneAmber" },
+  saran: { icon: "ri-lightbulb-line", toneClass: "notifToneMint" },
+  system: { icon: "ri-information-line", toneClass: "notifToneSystem" },
+};
+
+const NOTIF_TEXT = {
+  id: {
+    bellLabel: "Notifikasi",
+    bellLabelUnread: (n) => `Notifikasi, ${n} belum dibaca`,
+    heading: "Notifikasi",
+    markAll: "Tandai semua dibaca",
+    markingAll: "Menandai...",
+    emptyTitle: "Belum ada notifikasi",
+    emptyDesc: "Semua pesan dari admin dan info sistem akan muncul di sini.",
+    loadMore: "Muat lagi",
+    loadingMore: "Memuat...",
+    loading: "Memuat notifikasi...",
+    loadError: "Gagal memuat notifikasi.",
+    retry: "Coba lagi",
+    readStatusUnread: "Belum dibaca",
+    readStatusRead: "Sudah dibaca",
+    types: {
+      pengumuman: "Pengumuman",
+      pemberitahuan: "Pemberitahuan",
+      saran: "Saran / Tips",
+      system: "Sistem",
+    },
+    levelImportant: "Penting",
+    justNow: "Baru saja",
+    minutesAgo: (m) => `${m} mnt lalu`,
+    hoursAgo: (h) => `${h} jam lalu`,
+    yesterday: "Kemarin",
+    daysAgo: (d) => `${d} hari lalu`,
+  },
+  en: {
+    bellLabel: "Notifications",
+    bellLabelUnread: (n) => `Notifications, ${n} unread`,
+    heading: "Notifications",
+    markAll: "Mark all as read",
+    markingAll: "Updating...",
+    emptyTitle: "No notifications yet",
+    emptyDesc: "Admin messages and system alerts will show up here.",
+    loadMore: "Load more",
+    loadingMore: "Loading...",
+    loading: "Loading notifications...",
+    loadError: "Failed to load notifications.",
+    retry: "Retry",
+    readStatusUnread: "Unread",
+    readStatusRead: "Read",
+    types: {
+      pengumuman: "Announcement",
+      pemberitahuan: "Notice",
+      saran: "Tips",
+      system: "System",
+    },
+    levelImportant: "Important",
+    justNow: "Just now",
+    minutesAgo: (m) => `${m}m ago`,
+    hoursAgo: (h) => `${h}h ago`,
+    yesterday: "Yesterday",
+    daysAgo: (d) => `${d}d ago`,
+  },
+};
+
+const getSystemSeenStorageKey = (userId) => `sn:system-notif-seen:${userId || "anon"}`;
+
+const readSeenSystemIds = (userId) => {
+  try {
+    const raw = localStorage.getItem(getSystemSeenStorageKey(userId));
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveSeenSystemIds = (userId, ids) => {
+  try {
+    localStorage.setItem(getSystemSeenStorageKey(userId), JSON.stringify(ids));
+  } catch {
+    // abaikan jika storage penuh / diblokir
+  }
+};
+
+const formatNotifRelativeTime = (isoString, lang, nt) => {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return "";
+  const diffMinutes = Math.floor((Date.now() - date.getTime()) / 60000);
+  if (diffMinutes < 1) return nt.justNow;
+  if (diffMinutes < 60) return nt.minutesAgo(diffMinutes);
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return nt.hoursAgo(diffHours);
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays === 1) return nt.yesterday;
+  if (diffDays < 30) return nt.daysAgo(diffDays);
+  return date.toLocaleDateString(lang === "en" ? "en-US" : "id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 const getStoredUser = () => {
   try {
@@ -16,6 +125,8 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const actionsRef = useRef(null);
+  const notifWrapRef = useRef(null);
+  const notifBtnRef = useRef(null);
   const profileWrapRef = useRef(null);
   const profileBtnRef = useRef(null);
   const profileItemRefs = useRef([]);
@@ -23,18 +134,79 @@ const Navbar = () => {
 
   const [storedUser, setStoredUser] = useState(getStoredUser);
   const [lang, setLang] = useState(getInitialLang);
-  const [notifications, setNotifications] = useState([]);
+  const [systemNotifications, setSystemNotifications] = useState([]);
+  const [seenSystemIds, setSeenSystemIds] = useState(() =>
+    readSeenSystemIds(getStoredUser()?.id)
+  );
+  const [apiNotifications, setApiNotifications] = useState([]);
+  const [apiUnreadCount, setApiUnreadCount] = useState(0);
+  const [notifMeta, setNotifMeta] = useState({ current_page: 1, last_page: 1, total: 0 });
+  const [notifLoading, setNotifLoading] = useState(false);
+  const [notifLoadingMore, setNotifLoadingMore] = useState(false);
+  const [notifError, setNotifError] = useState("");
+  const [markingAll, setMarkingAll] = useState(false);
   const [showTranslate, setShowTranslate] = useState(false);
   const [showNotif, setShowNotif] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isEn = lang === "en";
+  const nt = NOTIF_TEXT[lang] || NOTIF_TEXT.id;
+  const currentUserId = storedUser?.id ?? null;
   const isActive = (path) => location.pathname === path;
   const isDashboardPage = location.pathname === "/dashboard" || location.pathname === "/dashboard/";
   const displayName = toTitleCase(storedUser?.name) || (isEn ? "User" : "Pengguna");
   const userEmail = (storedUser?.email || "").trim();
   const homePath = storedUser?.role === "admin" ? "/admin" : "/dashboard";
+
+  const fetchNotifications = useCallback(
+    async (page = 1, { append = false, silent = false } = {}) => {
+      if (!localStorage.getItem("token")) return;
+      if (append) {
+        setNotifLoadingMore(true);
+      } else if (!silent) {
+        setNotifLoading(true);
+      }
+
+      try {
+        const res = await api.get("/notifications", {
+          params: { page, per_page: NOTIF_PER_PAGE },
+        });
+        const payload = res.data?.data || {};
+        const incoming = Array.isArray(payload.items) ? payload.items : [];
+        const incomingMeta = payload.meta || {
+          current_page: page,
+          last_page: 1,
+          total: incoming.length,
+        };
+
+        setApiUnreadCount(Number(payload.unread_count || 0));
+        setNotifMeta(incomingMeta);
+        setNotifError("");
+
+        if (append) {
+          setApiNotifications((prev) => {
+            const seen = new Set(prev.map((item) => item.id));
+            const extra = incoming.filter((item) => !seen.has(item.id));
+            return [...prev, ...extra];
+          });
+        } else {
+          setApiNotifications(incoming);
+        }
+      } catch {
+        if (!silent) {
+          setNotifError(nt.loadError);
+        }
+      } finally {
+        if (append) {
+          setNotifLoadingMore(false);
+        } else if (!silent) {
+          setNotifLoading(false);
+        }
+      }
+    },
+    [nt.loadError]
+  );
 
   useEffect(() => {
     if (!localStorage.getItem("token")) return;
@@ -44,9 +216,21 @@ const Navbar = () => {
         if (!active) return;
         if (res.data?.user) {
           setStoredUser(res.data.user);
+          setSeenSystemIds(readSeenSystemIds(res.data.user.id));
         }
         if (Array.isArray(res.data?.notifications)) {
-          setNotifications(res.data.notifications);
+          setSystemNotifications(
+            res.data.notifications.map((item) => ({
+              ...item,
+              id: `sys-${item.id}`,
+              source: "system",
+              kind: "system",
+              level: "info",
+              title: item.text || "",
+              body: "",
+              legacyTime: item.time || "",
+            }))
+          );
         }
       })
       .catch(() => {});
@@ -55,6 +239,150 @@ const Navbar = () => {
       active = false;
     };
   }, []);
+
+  // Polling notifikasi setiap 60 detik, berhenti saat tab tidak aktif
+  useEffect(() => {
+    if (!localStorage.getItem("token")) return undefined;
+
+    let active = true;
+    let intervalId = null;
+
+    const loadInitialSilent = () => {
+      api
+        .get("/notifications", { params: { page: 1, per_page: NOTIF_PER_PAGE } })
+        .then((res) => {
+          if (!active) return;
+          const payload = res.data?.data || {};
+          const incoming = Array.isArray(payload.items) ? payload.items : [];
+          setApiUnreadCount(Number(payload.unread_count || 0));
+          setNotifMeta(
+            payload.meta || {
+              current_page: 1,
+              last_page: 1,
+              total: incoming.length,
+            }
+          );
+          setNotifError("");
+          setApiNotifications(incoming);
+        })
+        .catch(() => {});
+    };
+
+    const startPolling = () => {
+      if (intervalId !== null || document.hidden) return;
+      intervalId = window.setInterval(() => {
+        if (!document.hidden) {
+          loadInitialSilent();
+        }
+      }, NOTIF_POLL_MS);
+    };
+
+    const stopPolling = () => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopPolling();
+      } else {
+        loadInitialSilent();
+        startPolling();
+      }
+    };
+
+    loadInitialSilent();
+    startPolling();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      active = false;
+      stopPolling();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
+  const unseenSystemCount = useMemo(
+    () => systemNotifications.filter((item) => !seenSystemIds.includes(item.id)).length,
+    [systemNotifications, seenSystemIds]
+  );
+
+  const totalUnreadCount = apiUnreadCount + unseenSystemCount;
+
+  const mergedNotifications = useMemo(() => {
+    const backendItems = apiNotifications.map((item) => ({
+      ...item,
+      source: "backend",
+    }));
+    const sysItems = systemNotifications.map((item) => ({
+      ...item,
+      read_at: seenSystemIds.includes(item.id) ? "seen" : null,
+    }));
+    return [...backendItems, ...sysItems];
+  }, [apiNotifications, systemNotifications, seenSystemIds]);
+
+  const handleNotifItemClick = async (item) => {
+    if (item.source === "system") {
+      if (!seenSystemIds.includes(item.id)) {
+        const nextIds = [...seenSystemIds, item.id];
+        setSeenSystemIds(nextIds);
+        saveSeenSystemIds(currentUserId, nextIds);
+      }
+      return;
+    }
+
+    if (item.read_at) return;
+
+    try {
+      const res = await api.post(`/notifications/${item.id}/read`);
+      const data = res.data?.data || {};
+      const readAt = data.read_at || new Date().toISOString();
+      setApiNotifications((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, read_at: readAt } : n))
+      );
+      if (typeof data.unread_count === "number") {
+        setApiUnreadCount(data.unread_count);
+      } else {
+        setApiUnreadCount((prev) => Math.max(0, prev - 1));
+      }
+    } catch {
+      // biarkan state tidak berubah jika request gagal
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    if (markingAll || totalUnreadCount === 0) return;
+    setMarkingAll(true);
+
+    try {
+      if (apiUnreadCount > 0) {
+        await api.post("/notifications/read-all");
+        const nowIso = new Date().toISOString();
+        setApiNotifications((prev) =>
+          prev.map((n) => (n.read_at ? n : { ...n, read_at: nowIso }))
+        );
+        setApiUnreadCount(0);
+      }
+      if (systemNotifications.length > 0) {
+        const allSysIds = Array.from(
+          new Set([...seenSystemIds, ...systemNotifications.map((s) => s.id)])
+        );
+        setSeenSystemIds(allSysIds);
+        saveSeenSystemIds(currentUserId, allSysIds);
+      }
+    } catch {
+      // abaikan, biarkan user coba lagi
+    } finally {
+      setMarkingAll(false);
+    }
+  };
+
+  const handleLoadMoreNotifs = () => {
+    if (notifLoadingMore || notifMeta.current_page >= notifMeta.last_page) return;
+    fetchNotifications(notifMeta.current_page + 1, { append: true });
+  };
 
   const closeAllMenus = () => {
     setShowTranslate(false);
@@ -75,12 +403,17 @@ const Navbar = () => {
       if (e.key === "Escape") {
         const shouldRestoreProfileFocus =
           profileWrapRef.current && profileWrapRef.current.contains(document.activeElement);
+        const shouldRestoreNotifFocus =
+          showNotif ||
+          (notifWrapRef.current && notifWrapRef.current.contains(document.activeElement));
         setShowTranslate(false);
         setShowNotif(false);
         setShowProfile(false);
         setMenuOpen(false);
         if (shouldRestoreProfileFocus) {
           profileBtnRef.current?.focus();
+        } else if (shouldRestoreNotifFocus) {
+          notifBtnRef.current?.focus();
         }
       }
     };
@@ -91,7 +424,7 @@ const Navbar = () => {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [showNotif]);
 
   useEffect(() => {
     if (showProfile && pendingProfileFocusRef.current !== null) {
@@ -271,49 +604,158 @@ const Navbar = () => {
               )}
             </div>
 
-            <div className={styles.dropdownWrap}>
+            <div className={styles.dropdownWrap} ref={notifWrapRef}>
               <button
+                ref={notifBtnRef}
+                id="navbar-notif-button"
                 type="button"
                 className={styles.utilBtn}
-                aria-label={isEn ? "Notifications" : "Notifikasi"}
+                aria-label={
+                  totalUnreadCount > 0
+                    ? nt.bellLabelUnread(totalUnreadCount)
+                    : nt.bellLabel
+                }
                 aria-expanded={showNotif}
+                aria-controls="navbar-notif-panel"
                 onClick={() => {
-                  setShowNotif((prev) => !prev);
+                  const nextOpen = !showNotif;
+                  setShowNotif(nextOpen);
                   setShowTranslate(false);
                   setShowProfile(false);
                   setMenuOpen(false);
+                  if (nextOpen) {
+                    fetchNotifications(1);
+                  }
                 }}
               >
                 <i className="ri-notification-3-line" aria-hidden="true"></i>
-                {notifications.length > 0 && (
-                  <span className={styles.notifBadge}>{notifications.length}</span>
+                {totalUnreadCount > 0 && (
+                  <span className={styles.notifBadge} aria-hidden="true">
+                    {totalUnreadCount > 99 ? "99+" : totalUnreadCount}
+                  </span>
                 )}
               </button>
 
               {showNotif && (
-                <div className={`${styles.dropdown} ${styles.notifDropdown}`}>
-                  <div className={styles.dropdownHeader}>
-                    {isEn ? "Latest Notifications" : "Notifikasi Terbaru"}
+                <div
+                  id="navbar-notif-panel"
+                  className={`${styles.dropdown} ${styles.notifDropdown}`}
+                  role="region"
+                  aria-labelledby="navbar-notif-heading"
+                >
+                  <div className={styles.notifHeader}>
+                    <span id="navbar-notif-heading" className={styles.notifHeading}>
+                      {nt.heading}
+                    </span>
+                    {totalUnreadCount > 0 && (
+                      <button
+                        type="button"
+                        className={styles.notifMarkAllBtn}
+                        onClick={handleMarkAllRead}
+                        disabled={markingAll}
+                      >
+                        {markingAll ? nt.markingAll : nt.markAll}
+                      </button>
+                    )}
                   </div>
-                  {notifications.length === 0 ? (
-                    <p className={styles.notifEmpty}>
-                      {isEn ? "No new notifications yet." : "Belum ada notifikasi baru."}
-                    </p>
-                  ) : (
-                    <div className={styles.notifList}>
-                      {notifications.map((item) => (
-                        <div key={item.id} className={styles.notifItem}>
-                          <i
-                            className={`ri-notification-2-line ${styles.notifIcon}`}
-                            aria-hidden="true"
-                          ></i>
-                          <div className={styles.notifBody}>
-                            <p>{item.text}</p>
-                            <span>{item.time}</span>
-                          </div>
-                        </div>
-                      ))}
+
+                  {notifLoading && mergedNotifications.length === 0 ? (
+                    <div className={styles.notifState}>
+                      <span className={styles.notifStateText}>{nt.loading}</span>
                     </div>
+                  ) : notifError && mergedNotifications.length === 0 ? (
+                    <div className={styles.notifState} role="alert">
+                      <span className={styles.notifStateText}>{notifError}</span>
+                      <button
+                        type="button"
+                        className={styles.notifActionBtn}
+                        onClick={() => fetchNotifications(1)}
+                      >
+                        {nt.retry}
+                      </button>
+                    </div>
+                  ) : mergedNotifications.length === 0 ? (
+                    <div className={styles.notifEmptyWrap}>
+                      <Noti expression="tidur" size={56} decorative />
+                      <strong className={styles.notifEmptyTitle}>{nt.emptyTitle}</strong>
+                      <p className={styles.notifEmptyDesc}>{nt.emptyDesc}</p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className={styles.notifList}>
+                        {mergedNotifications.map((item) => {
+                          const isImportant = item.level === "penting";
+                          const isUnread = !item.read_at;
+                          const typeKey =
+                            item.source === "system"
+                              ? "system"
+                              : NOTIF_TYPE_META[item.kind]
+                                ? item.kind
+                                : "pengumuman";
+                          const metaInfo = NOTIF_TYPE_META[typeKey];
+                          const toneCls = isImportant
+                            ? styles.notifToneCoral
+                            : styles[metaInfo.toneClass];
+                          const timeLabel =
+                            item.source === "system"
+                              ? item.legacyTime
+                              : formatNotifRelativeTime(item.created_at, lang, nt);
+
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              className={`${styles.notifCard} ${toneCls} ${
+                                isUnread ? styles.notifCardUnread : styles.notifCardRead
+                              }`}
+                              onClick={() => handleNotifItemClick(item)}
+                            >
+                              <span className={styles.notifIconWrap} aria-hidden="true">
+                                <i className={metaInfo.icon} />
+                              </span>
+                              <span className={styles.notifBody}>
+                                <span className={styles.notifMetaRow}>
+                                  <span className={styles.notifKindBadge}>
+                                    {nt.types[typeKey]}
+                                  </span>
+                                  {isImportant && (
+                                    <span className={styles.notifImportantBadge}>
+                                      {nt.levelImportant}
+                                    </span>
+                                  )}
+                                  {isUnread && (
+                                    <span
+                                      className={styles.notifUnreadDot}
+                                      aria-label={nt.readStatusUnread}
+                                    />
+                                  )}
+                                </span>
+                                <span className={styles.notifTitle}>{item.title}</span>
+                                {item.body && (
+                                  <span className={styles.notifText}>{item.body}</span>
+                                )}
+                                {timeLabel && (
+                                  <span className={styles.notifTime}>{timeLabel}</span>
+                                )}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {notifMeta.current_page < notifMeta.last_page && (
+                        <div className={styles.notifFooter}>
+                          <button
+                            type="button"
+                            className={styles.notifActionBtn}
+                            onClick={handleLoadMoreNotifs}
+                            disabled={notifLoadingMore}
+                          >
+                            {notifLoadingMore ? nt.loadingMore : nt.loadMore}
+                          </button>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               )}

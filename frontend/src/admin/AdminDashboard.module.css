@@ -1443,3 +1443,493 @@
     min-width: 0;
   }
 }
+
+/* ==========================================================================
+   Tab Pesan Admin (MessagesTab)
+   ========================================================================== */
+.toastNotiWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.msgGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.msgForm {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.msgFieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.msgField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.msgLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.msgLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ad-ink);
+}
+
+.charCounter {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ad-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.msgHint {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ad-muted);
+}
+
+.msgFieldError {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ad-danger);
+}
+
+.textareaControl {
+  width: 100%;
+  min-height: 108px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm, 12px);
+  border: 2px solid var(--ad-border);
+  background-color: var(--ad-paper);
+  color: var(--ad-ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.textareaControl::placeholder {
+  color: var(--ad-muted);
+}
+
+.textareaControl:focus-visible {
+  outline: none;
+  border-color: var(--ad-accent);
+  box-shadow: 0 0 0 3px var(--sun-400, #f5a524);
+}
+
+.msgTwoCol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* Tone Accent Tokens (Shared by type cards & preview card) */
+.msgToneBlue {
+  --msg-accent: var(--blue-600, #1d4ed8);
+  --msg-soft: var(--blue-100, #e3ebff);
+  --msg-ink: var(--blue-600, #1d4ed8);
+}
+
+.msgToneAmber {
+  --msg-accent: var(--sun-400, #f5a524);
+  --msg-soft: #fef3dc;
+  --msg-ink: #8a5100;
+}
+
+.msgToneMint {
+  --msg-accent: var(--mint-500, #12b886);
+  --msg-soft: var(--ad-tosca-soft, #e3f5ed);
+  --msg-ink: var(--ad-tosca-dark, #16653e);
+}
+
+.msgToneCoral {
+  --msg-accent: var(--coral-500, #ff6b57);
+  --msg-soft: var(--ad-danger-soft, #fff0ed);
+  --msg-ink: var(--ad-danger, #b92b1b);
+}
+
+/* 3 Kartu Jenis Pesan */
+.msgTypeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.msgTypeCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid var(--ad-border);
+  background-color: var(--ad-paper);
+  color: var(--ad-ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ad-border);
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 120ms ease;
+}
+
+.msgTypeCard:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ad-border);
+}
+
+.msgTypeCard:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--sun-400, #f5a524);
+}
+
+.msgTypeCardActive {
+  background-color: var(--msg-soft);
+  border-color: var(--msg-accent);
+  box-shadow: 0 3px 0 var(--msg-accent);
+}
+
+.msgTypeCardActive:active {
+  box-shadow: 0 1px 0 var(--msg-accent);
+}
+
+.msgTypeIconWrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--msg-soft);
+  color: var(--msg-ink);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.msgTypeCardActive .msgTypeIconWrap {
+  background-color: var(--ad-paper);
+  border: 2px solid var(--msg-accent);
+}
+
+.msgTypeText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.msgTypeText strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ad-ink);
+}
+
+.msgTypeText small {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ad-muted);
+}
+
+@media (hover: hover) {
+  .msgTypeCard:hover:not(.msgTypeCardActive) {
+    border-color: var(--msg-accent);
+    background-color: var(--msg-soft);
+  }
+}
+
+.levelGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.levelImportantActive {
+  background-color: var(--ad-danger);
+  border-color: var(--ad-danger);
+  color: #ffffff;
+  box-shadow: 0 2px 0 #7f1d1d;
+}
+
+/* Role Checkbox */
+.roleCheckRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.roleCheckItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid var(--ad-border);
+  background-color: var(--ad-paper);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ad-ink);
+  cursor: pointer;
+}
+
+.roleCheckItem input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ad-accent);
+}
+
+/* User Picker */
+.userPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.selectedChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.selectedChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ad-accent);
+  background-color: var(--ad-accent-soft);
+  color: var(--ad-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.selectedChipRemove {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ad-accent);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.selectedChipRemove:focus-visible {
+  outline: 2px solid var(--sun-400, #f5a524);
+  outline-offset: 1px;
+}
+
+.pickerStatus {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ad-ink);
+}
+
+.pickerResults {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 2px solid var(--ad-border);
+  background-color: var(--ad-paper);
+}
+
+.pickerHint {
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--ad-muted);
+}
+
+.pickerItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--ad-divider);
+  background-color: var(--ad-paper);
+  color: var(--ad-ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.pickerItem:last-child {
+  border-bottom: none;
+}
+
+.pickerItem strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ad-ink);
+}
+
+.pickerItem span {
+  display: block;
+  font-size: 12px;
+  color: var(--ad-muted);
+}
+
+.pickerItemPicked {
+  background-color: var(--ad-blue-soft);
+  color: var(--ad-muted);
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .pickerItem:hover:not(:disabled) {
+    background-color: var(--ad-accent-soft);
+  }
+
+  .selectedChipRemove:hover {
+    background-color: var(--ad-paper);
+  }
+}
+
+.msgSubmitRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: 1.5px solid var(--ad-divider);
+}
+
+/* Pratinjau Kartu Notifikasi (menyerupai lonceng) */
+.previewCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 2px solid var(--msg-accent, var(--ad-border));
+  background-color: var(--ad-paper);
+  box-shadow: 0 4px 0 var(--ad-border);
+}
+
+.previewTopBar {
+  height: 5px;
+  width: 100%;
+  background-color: var(--msg-accent, var(--blue-600));
+}
+
+.previewCardInner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.previewIconWrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 2px solid var(--msg-accent, var(--ad-border));
+  background-color: var(--msg-soft, var(--ad-blue-soft));
+  color: var(--msg-ink, var(--ad-blue));
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.previewContent {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.previewMetaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.previewTitle {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ad-ink);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.previewBody {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ad-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.previewTime {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ad-muted);
+}
+
+.msgHistoryTitleCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+  .msgGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .msgTypeGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .msgTwoCol {
+    grid-template-columns: 1fr;
+  }
+}

@@ -97,6 +97,22 @@
   cursor: not-allowed;
 }
 
+.iconWrapPrimary {
+  background: var(--blue-100, #e3ebff);
+  color: var(--blue-600, #1d4ed8);
+}
+
+.confirmBtnPrimary {
+  background: var(--navy-800, #14235f);
+  color: #ffffff;
+}
+
+@media (hover: hover) {
+  .confirmBtnPrimary:hover:not(:disabled) {
+    background: var(--navy-900, #0f1e5c);
+  }
+}
+
 .cancelBtn:focus-visible,
 .confirmBtn:focus-visible {
   outline: 3px solid var(--sn-amber, #f59e0b);

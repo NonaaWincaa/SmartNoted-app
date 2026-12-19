@@ -4,6 +4,7 @@ import { adminApi, extractErrorMessage } from "./adminApi";
 import OverviewTab from "./OverviewTab";
 import UsersTab from "./UsersTab";
 import ContentTab from "./ContentTab";
+import MessagesTab from "./MessagesTab";
 import LogsTab from "./LogsTab";
 import Noti from "../components/Noti";
 import useLang from "../hooks/useLang";
@@ -35,6 +36,13 @@ function TabIcon({ tabKey }) {
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
         </svg>
       );
+    case "pesan":
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M22 2L11 13" />
+          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+      );
     case "log":
       return (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -53,6 +61,7 @@ const TABS = [
   { key: "ringkasan", label: "Ringkasan" },
   { key: "pengguna", label: "Pengguna" },
   { key: "konten", label: "Konten" },
+  { key: "pesan", label: "Pesan Admin" },
   { key: "log", label: "Log aktivitas" },
 ];
 
@@ -308,6 +317,14 @@ function AdminDashboard() {
             subtab={contentSubtab}
             refreshKey={manualRefreshKey}
             onSubtabChange={setContentSubtab}
+          />
+        )}
+
+        {activeTab === "pesan" && (
+          <MessagesTab
+            lang={lang}
+            refreshKey={manualRefreshKey}
+            onMutated={handleDataMutated}
           />
         )}
 

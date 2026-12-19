@@ -27,6 +27,8 @@ const ConfirmDialog = ({
   cancelLabel,
   confirmLabel,
   loading = false,
+  icon = "ri-delete-bin-6-line",
+  tone = "danger",
   onCancel,
   onConfirm,
 }) => {
@@ -85,8 +87,11 @@ const ConfirmDialog = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className={styles.header}>
-          <span className={styles.iconWrap} aria-hidden="true">
-            <i className="ri-delete-bin-6-line"></i>
+          <span
+            className={`${styles.iconWrap} ${tone === "primary" ? styles.iconWrapPrimary : ""}`}
+            aria-hidden="true"
+          >
+            <i className={icon}></i>
           </span>
           <h3 id="confirm-dialog-title" className={styles.title}>
             {resolvedTitle}
@@ -109,7 +114,7 @@ const ConfirmDialog = ({
           </button>
           <button
             type="button"
-            className={styles.confirmBtn}
+            className={`${styles.confirmBtn} ${tone === "primary" ? styles.confirmBtnPrimary : ""}`}
             onClick={onConfirm}
             disabled={loading}
           >

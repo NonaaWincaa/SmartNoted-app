@@ -11,6 +11,10 @@ export const adminApi = {
     }),
   getLogs: (page = 1, perPage = 10) =>
     api.get("/admin/logs", { params: { page, per_page: perPage } }),
+  getAnnouncements: (page = 1, perPage = 10) =>
+    api.get("/admin/announcements", { params: { page, per_page: perPage } }),
+  sendAnnouncement: (payload) => api.post("/admin/announcements", payload),
+  revokeAnnouncement: (id) => api.patch(`/admin/announcements/${id}/revoke`),
 };
 
 export function getStoredCurrentUser() {
