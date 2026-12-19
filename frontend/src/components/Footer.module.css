@@ -23,7 +23,7 @@ footer.footer {
 }
 
 .footerBrandCol {
-  max-width: 360px;
+  max-width: 420px;
   min-width: 0;
 }
 
@@ -144,6 +144,62 @@ footer.footer {
 .socialLink:focus-visible {
   outline: 3px solid var(--sun-400, #f5a524);
   outline-offset: 3px;
+}
+
+.mobileAppSection {
+  margin-top: 28px;
+  min-width: 0;
+}
+
+.appBadgeList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.appBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  max-width: 100%;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #0a1440;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 3px 0 rgba(5, 10, 32, 0.65);
+  color: #ffffff;
+  cursor: default;
+  user-select: none;
+}
+
+.appBadgeIcon {
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.appBadgeText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.appBadgeLabel {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--blue-100, #e3ebff);
+  letter-spacing: 0.01em;
+}
+
+.appBadgePlatform {
+  font-family: var(--font-display, "Baloo 2", system-ui, sans-serif);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.01em;
 }
 
 .footerBottom {

@@ -62,11 +62,19 @@ const FOOTER_TEXT = {
     desc: "Platform catatan, jadwal tugas, penyimpanan materi, dan ruang kolaborasi untuk mahasiswa.",
     contactHeading: "Kontak",
     followHeading: "Ikuti Kami",
+    mobileAppHeading: "Aplikasi Mobile",
+    mobileAppComingSoon: "Segera hadir di",
+    mobileAppAndroid: "Android",
+    mobileAppIphone: "iPhone",
   },
   en: {
     desc: "A notes, task calendar, study cloud, and collaboration platform made for students.",
     contactHeading: "Contact",
     followHeading: "Follow Us",
+    mobileAppHeading: "Mobile App",
+    mobileAppComingSoon: "Coming soon on",
+    mobileAppAndroid: "Android",
+    mobileAppIphone: "iPhone",
   },
 };
 
@@ -101,6 +109,30 @@ const Footer = ({ variant = "publik" }) => {
           <div className={styles.footerBrandCol}>
             <Brand to={brandTo} tone="dark" className={styles.footerBrand} />
             <p className={styles.footerDesc}>{t.desc}</p>
+
+            {/* TODO: Setelah aplikasi mobile rilis, ganti badge ini dengan badge resmi
+                Google Play dan App Store beserta URL halaman aplikasi yang nyata. */}
+            <section aria-labelledby="footer-mobile-app-heading" className={styles.mobileAppSection}>
+              <h3 id="footer-mobile-app-heading" className={styles.footerHeading}>
+                {t.mobileAppHeading}
+              </h3>
+              <div className={styles.appBadgeList}>
+                <div className={styles.appBadge} aria-disabled="true">
+                  <i className={`ri-android-line ${styles.appBadgeIcon}`} aria-hidden="true" />
+                  <span className={styles.appBadgeText}>
+                    <span className={styles.appBadgeLabel}>{t.mobileAppComingSoon}</span>
+                    <span className={styles.appBadgePlatform}>{t.mobileAppAndroid}</span>
+                  </span>
+                </div>
+                <div className={styles.appBadge} aria-disabled="true">
+                  <i className={`ri-apple-line ${styles.appBadgeIcon}`} aria-hidden="true" />
+                  <span className={styles.appBadgeText}>
+                    <span className={styles.appBadgeLabel}>{t.mobileAppComingSoon}</span>
+                    <span className={styles.appBadgePlatform}>{t.mobileAppIphone}</span>
+                  </span>
+                </div>
+              </div>
+            </section>
           </div>
 
           <div className={styles.footerInfoCol}>

@@ -275,6 +275,20 @@
   - Ketersediaan 6 ikon sosial + email/telepon terverifikasi di `remixicon@4.7.0`.
 - **Perlu tes manual:** Pemeriksaan visual & console browser di Dashboard, Profil, dan Landing pada `375/768/1280px`, uji ganti bahasa `id <-> en` live, uji klik `mailto:`/`tel:`/fokus keyboard Tab, serta pengisian URL resmi pada `SOCIAL_LINKS`.
 
+### Badge Aplikasi Mobile Footer (Segera Hadir)
+- [x] **Penempatan & Gaya (`Footer.jsx` & `Footer.module.css`):**
+  - Menambahkan bagian **Aplikasi Mobile / Mobile App** di kolom kiri di bawah deskripsi agar kedua kolom seimbang secara visual (`.footerBrandCol` diperlebar ke `max-width: 420px`).
+  - Dua badge pil bergaya sendiri (bukan logo resmi Google Play/App Store): `ri-android-line` (`Android`) dan `ri-apple-line` (`iPhone`) dengan label kecil `"Segera hadir di"` / `"Coming soon on"` lewat `FOOTER_TEXT` (`id` + `en`).
+  - Memakai `<div>` dengan `aria-disabled="true"` (tanpa tautan, tanpa `cursor: pointer`, tanpa `:hover`), latar navy lebih gelap `#0A1440`, border `2px solid rgba(255,255,255,0.28)`, dan bayangan 3D halus `0 3px 0 rgba(5,10,32,0.65)`. Ditambahkan komentar `TODO` untuk mengganti dengan badge resmi saat aplikasi rilis.
+  - Responsif: berdampingan di desktop, `flex-wrap: wrap` & `max-width: 100%` agar membungkus/menumpuk rapi di `375px` tanpa scroll horizontal.
+  - Tipografi & kontras: label kecil `12px`, teks platform `16px`, kontras `#FFFFFF` / `#0A1440` = `17.69:1` dan `#E3EBFF` / `#0A1440` = `14.82:1`.
+- [x] **Verifikasi otomatis:**
+  - `npm run build` lolos (0 error, `2.13s`).
+  - ESLint `src/components/Footer.jsx` bersih (0 error, 0 warning).
+  - Cek silang CSS Modules: 23/23 class terdefinisi.
+  - Ikon `ri-android-line` dan `ri-apple-line` terverifikasi di `remixicon@4.7.0`.
+- **Perlu tes manual:** Pemeriksaan visual & console browser di Dashboard, Profil, dan Landing pada `375/768/1280px`, uji ganti bahasa `id <-> en`, serta konfirmasi badge tidak bisa diklik dan tidak ada efek hover.
+
 ---
 **LANGKAH BERIKUTNYA:**
 Menunggu persetujuan pengguna untuk melanjutkan ke tahap berikutnya (setelah tes manual B3).
